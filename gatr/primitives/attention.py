@@ -1,6 +1,7 @@
 # Copyright (c) 2023 Qualcomm Technologies, Inc.
 # All rights reserved.
 import math
+import os
 from typing import Callable, Optional, Tuple, Union
 
 import numpy as np
@@ -34,6 +35,12 @@ _MASKED_OUT = float("-inf")
 
 # Force the use of xformers attention, even when no xformers attention mask is provided:
 FORCE_XFORMERS = False
+
+# Auto retains xFormers for supported calls and tries native varlen when the
+# original backend has no kernel. An explicit preference permits native varlen first.
+_ATTENTION_BACKEND = os.environ.get("GATR_ATTENTION_BACKEND", "auto")
+if _ATTENTION_BACKEND not in ("auto", "xformers", "varlen"):
+    raise ValueError("GATR_ATTENTION_BACKEND must be auto, xformers, or varlen")
 
 
 @gatr_cache
@@ -508,13 +515,30 @@ def scaled_dot_product_attention(
         of shape [batch, head, item, d]
     """
     if FORCE_XFORMERS or isinstance(attn_mask, AttentionBias):
+        from ._attention_dispatch import varlen_attention, uniform_lengths, uniform_sdpa
+
+        if _ATTENTION_BACKEND == "varlen":
+            result = varlen_attention(query, key, value, attn_mask)
+            if result is not None:
+                return result
+        if (
+            query.dtype == key.dtype == value.dtype == torch.float32
+            and fused_cuda_enabled("sdpa", query.device)
+        ):
+            lengths = uniform_lengths(query, key, value, attn_mask)
+            if lengths is not None:
+                return uniform_sdpa(query, key, value, lengths)
+
         # [batch, head, item, d] -> [batch, item, head, d]
-        query = query.transpose(1, 2).contiguous()
-        key = key.transpose(1, 2).contiguous()
-        value = value.transpose(1, 2).contiguous()
-        out = memory_efficient_attention(
-            query.contiguous(), key.contiguous(), value, attn_bias=attn_mask
-        )
-        out = out.transpose(1, 2)  # [batch, item, head, d] -> [batch, head, item, d]
-        return out
+        q, k, v = (t.transpose(1, 2).contiguous() for t in (query, key, value))
+        try:
+            out = memory_efficient_attention(q, k, v, attn_bias=attn_mask)
+        except NotImplementedError:
+            if _ATTENTION_BACKEND != "auto":
+                raise
+            result = varlen_attention(query, key, value, attn_mask)
+            if result is None:
+                raise
+            return result
+        return out.transpose(1, 2)
     return torch_sdpa(query, key, value, attn_mask=attn_mask)
