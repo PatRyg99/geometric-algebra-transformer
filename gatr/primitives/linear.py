@@ -2,6 +2,8 @@
 # All rights reserved.
 
 import math
+from contextlib import contextmanager
+from contextvars import ContextVar
 
 import torch
 
@@ -112,11 +114,12 @@ def _compute_grade_involution(device=torch.device("cpu"), dtype=torch.float32) -
 NUM_PIN_LINEAR_BASIS_ELEMENTS = len(_compute_pin_equi_linear_basis())
 
 
-def _use_packed_projection(x: torch.Tensor, coeffs: torch.Tensor) -> bool:
-    """Use the layout-preserving CUDA FP32 training path."""
+_PREPARED_WEIGHTS = ContextVar("gatr_prepared_projection_weights", default=None)
+
+
+def _supports_packed_projection(x: torch.Tensor, coeffs: torch.Tensor) -> bool:
     return (
-        torch.is_grad_enabled()
-        and einsum._gatr_einsum_with_path is einsum._einsum_with_path
+        einsum._gatr_einsum_with_path is einsum._einsum_with_path
         and x.is_cuda
         and x.dtype == coeffs.dtype == torch.float32
         and not torch.is_autocast_enabled()
@@ -132,22 +135,93 @@ def _use_packed_projection(x: torch.Tensor, coeffs: torch.Tensor) -> bool:
     )
 
 
-def _packed_projection(x: torch.Tensor, coeffs: torch.Tensor) -> torch.Tensor:
-    """Return the owning BMM output before reshaping to the caller's token dimensions."""
+def _use_packed_projection(x: torch.Tensor, coeffs: torch.Tensor) -> bool:
+    """Use the layout-preserving CUDA FP32 training path."""
+    return torch.is_grad_enabled() and _supports_packed_projection(x, coeffs)
+
+
+def _reference_packed_weight(coeffs: torch.Tensor, basis: torch.Tensor) -> torch.Tensor:
     out_channels, in_channels, num_basis = coeffs.shape
-    basis = _compute_pin_equi_linear_basis(x.device, x.dtype)
     expanded = torch.bmm(
         coeffs.reshape(1, out_channels * in_channels, num_basis),
         basis.reshape(1, num_basis, 256),
     )
     # The reference einsum contracts over blade before input channel.
-    weight = (
+    return (
         expanded.reshape(out_channels, in_channels, 16, 16)
         .permute(3, 1, 0, 2)
         .reshape(1, 16 * in_channels, 16 * out_channels)
     )
-    inputs = x.transpose(-1, -2).reshape(1, math.prod(x.shape[:-2]), 16 * in_channels)
+
+
+def _project_with_packed_weight(x: torch.Tensor, weight: torch.Tensor) -> torch.Tensor:
+    inputs = x.transpose(-1, -2).reshape(1, math.prod(x.shape[:-2]), 16 * x.shape[-2])
     return torch.bmm(inputs, weight)
+
+
+def _packed_projection(x: torch.Tensor, coeffs: torch.Tensor) -> torch.Tensor:
+    """Return the owning BMM output before reshaping to the caller's token dimensions."""
+    basis = _compute_pin_equi_linear_basis(x.device, x.dtype)
+    weight = _reference_packed_weight(coeffs, basis)
+    return _project_with_packed_weight(x, weight)
+
+
+@contextmanager
+def prepared_equi_linear(model: torch.nn.Module):
+    """Prepack projections for repeated eager FP32 CUDA evaluation with fixed weights.
+
+    Enter with an evaluation-mode model and use no-grad or inference mode for the calls.
+    Parameters must stay fixed for the scope of this context. Standard in-place updates
+    invalidate their entries through the parameter version counter. The packed matrices
+    are local to the context and are released on exit.
+    """
+    from gatr.layers.linear import EquiLinear
+
+    if model.training:
+        raise ValueError("Call model.eval() before preparing its projections")
+    matrices = {}
+    with torch.inference_mode(False), torch.no_grad(), torch.autocast("cuda", enabled=False):
+        for layer in model.modules():
+            if not isinstance(layer, EquiLinear):
+                continue
+            weight = layer.weight
+            if (
+                not weight.is_cuda
+                or weight.dtype != torch.float32
+                or weight.shape[1] <= 1
+                or weight.is_inference()
+                or torch.backends.cuda.matmul.allow_tf32
+            ):
+                continue
+            basis = _compute_pin_equi_linear_basis(weight.device, weight.dtype)
+            matrices[id(weight)] = (
+                weight,
+                _reference_packed_weight(weight, basis),
+                weight._version,
+            )
+    token = _PREPARED_WEIGHTS.set(matrices)
+    try:
+        yield
+    finally:
+        _PREPARED_WEIGHTS.reset(token)
+
+
+def _prepared_projection(x: torch.Tensor, coeffs: torch.Tensor):
+    if torch.is_grad_enabled() or torch.compiler.is_compiling():
+        return None
+    matrices = _PREPARED_WEIGHTS.get()
+    if matrices is None:
+        return None
+    entry = matrices.get(id(coeffs))
+    if (
+        entry is None
+        or coeffs._version != entry[2]
+        or not _supports_packed_projection(x, coeffs)
+        or entry[1].device != x.device
+        or torch.backends.cuda.matmul.allow_tf32
+    ):
+        return None
+    return _project_with_packed_weight(x, entry[1])
 
 
 def equi_linear(x: torch.Tensor, coeffs: torch.Tensor) -> torch.Tensor:
@@ -170,6 +244,10 @@ def equi_linear(x: torch.Tensor, coeffs: torch.Tensor) -> torch.Tensor:
     """
     if _use_packed_projection(x, coeffs):
         return _packed_projection(x, coeffs).reshape(*x.shape[:-2], coeffs.shape[0], 16)
+
+    prepared = _prepared_projection(x, coeffs)
+    if prepared is not None:
+        return prepared.reshape(*x.shape[:-2], coeffs.shape[0], 16)
 
     basis = _compute_pin_equi_linear_basis(x.device, x.dtype)
     return gatr_einsum_with_path(
