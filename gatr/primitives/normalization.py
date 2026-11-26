@@ -3,6 +3,7 @@
 import torch
 
 from gatr.primitives.invariants import inner_product
+from gatr.utils.fused_cuda import enabled as fused_cuda_enabled
 from gatr.utils.misc import minimum_autocast_precision
 
 
@@ -46,6 +47,15 @@ def equi_layer_norm(
     squared_norms = torch.clamp(squared_norms, epsilon)
 
     # Rescale inputs
-    outputs = gain * x / torch.sqrt(squared_norms)
-
-    return outputs
+    if (
+        not torch.is_grad_enabled()
+        and not torch.compiler.is_compiling()
+        and not torch._C._are_functorch_transforms_active()
+        and type(gain) is float
+        and gain == 1.0
+        and x.is_contiguous()
+        and x.dtype == torch.float32
+        and fused_cuda_enabled("norm", x.device)
+    ):
+        return x / torch.sqrt(squared_norms)
+    return gain * x / torch.sqrt(squared_norms)
