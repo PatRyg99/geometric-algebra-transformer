@@ -175,12 +175,11 @@ class EquiLinear(nn.Module):
             Output scalars, if scalars are provided. Otherwise None.
         """
 
-        return self._forward_with_weight(multivectors, scalars, self.weight)
+        return EquiLinear._forward_with_weight(self, multivectors, scalars, self.weight)
 
     def _forward_with_weight(self, multivectors, scalars, weight):
         if (
-            torch.is_grad_enabled()
-            and self.bias is None
+            self.bias is None
             and self.s2mvs is not None
             and scalars is not None
             and multivectors.shape[:-2] == scalars.shape[:-1]

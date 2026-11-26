@@ -113,9 +113,10 @@ NUM_PIN_LINEAR_BASIS_ELEMENTS = len(_compute_pin_equi_linear_basis())
 
 
 def _use_packed_projection(x: torch.Tensor, coeffs: torch.Tensor) -> bool:
-    """Use the eager CUDA FP32 layout where the native contraction has two BMMs."""
+    """Use the layout-preserving CUDA FP32 training path."""
     return (
-        einsum._gatr_einsum_with_path is einsum._einsum_with_path
+        torch.is_grad_enabled()
+        and einsum._gatr_einsum_with_path is einsum._einsum_with_path
         and x.is_cuda
         and x.dtype == coeffs.dtype == torch.float32
         and not torch.is_autocast_enabled()
