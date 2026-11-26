@@ -7,6 +7,16 @@ published at NeurIPS 2023.
 
 ![GATr = geometric algebra representations + equivariant layers + Transformer architecture](img/gatr.png)
 
+## Optional runtime backends in this branch
+
+The `runtime-tolerant-optimisations` branch adds optional FP32 normalization and
+feedforward CUDA graph backends, tested at `atol=1e-5`, `rtol=1.3e-6`.
+On the measured AB-GATr workload they reduce combined forward/backward runtime by
+approximately 43–44% against native Qualcomm GATr, with extra resident graph memory.
+See the [complete runtime report](docs/runtime/tolerance-optimisations.md) for
+forward/backward measurements, channel widths, memory/FLOP tables, tests, and limitations.
+Experimental scalar and flash-clifford kernels are separate from the recommended profile.
+
 ## 1. Abstract
 
 Problems involving geometric data arise in physics, chemistry, robotics, computer vision, and many

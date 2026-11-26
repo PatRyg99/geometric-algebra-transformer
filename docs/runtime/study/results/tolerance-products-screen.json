@@ -1,0 +1,4322 @@
+[
+  {
+    "width": 8,
+    "scalars": 32,
+    "variant": "flash",
+    "case": "inference",
+    "tokens": 1024,
+    "atol": 1e-05,
+    "rtol": 1.3e-06,
+    "config": {
+      "real_features": 160,
+      "heads": 4,
+      "params": 410480
+    },
+    "precision": {
+      "passed": true,
+      "outputs": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 9.5367431640625e-07,
+        "max_relative_l2": 6.956278871015172e-07,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      },
+      "gradients": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 4.76837158203125e-07,
+        "max_relative_l2": 1.611762320498211,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      }
+    },
+    "validation_and_warmup_ms": 4991.25606380403,
+    "samples": [
+      [
+        {
+          "ms": 205.496374,
+          "peak_bytes": 21604352,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 233.807594,
+          "peak_bytes": 21604352,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 196.572513,
+          "peak_bytes": 21604352,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 223.705332,
+          "peak_bytes": 21604352,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 197.820969,
+          "peak_bytes": 21604352,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 221.188381,
+          "peak_bytes": 21604352,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 192.930118,
+          "peak_bytes": 21604352,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 210.741557,
+          "peak_bytes": 21604352,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 210.338438,
+          "peak_bytes": 21604352,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 210.503948,
+          "peak_bytes": 21604352,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 203.762413,
+          "peak_bytes": 21604352,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 351.808138,
+          "peak_bytes": 21604352,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 201.898643,
+          "peak_bytes": 21604352,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 210.488437,
+          "peak_bytes": 21604352,
+          "retained_graph_bytes": 0
+        }
+      ]
+    ]
+  },
+  {
+    "width": 8,
+    "scalars": 32,
+    "variant": "flash",
+    "case": "forward",
+    "tokens": 1024,
+    "atol": 1e-05,
+    "rtol": 1.3e-06,
+    "config": {
+      "real_features": 160,
+      "heads": 4,
+      "params": 410480
+    },
+    "precision": {
+      "passed": true,
+      "outputs": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 9.5367431640625e-07,
+        "max_relative_l2": 6.956278871015172e-07,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      },
+      "gradients": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 4.76837158203125e-07,
+        "max_relative_l2": 1.611762320498211,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      }
+    },
+    "validation_and_warmup_ms": 4991.25606380403,
+    "samples": [
+      [
+        {
+          "ms": 224.222613,
+          "peak_bytes": 436533248,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 251.948582,
+          "peak_bytes": 436533248,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 220.063245,
+          "peak_bytes": 436533248,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 242.369559,
+          "peak_bytes": 436533248,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 217.710031,
+          "peak_bytes": 436533248,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 234.861311,
+          "peak_bytes": 436533248,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 216.086013,
+          "peak_bytes": 436533248,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 240.261335,
+          "peak_bytes": 436533248,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 218.210479,
+          "peak_bytes": 436533248,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 235.672539,
+          "peak_bytes": 436533248,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 218.476606,
+          "peak_bytes": 436533248,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 300.425481,
+          "peak_bytes": 436533248,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 290.271368,
+          "peak_bytes": 436533248,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 229.15749,
+          "peak_bytes": 436533248,
+          "retained_graph_bytes": 0
+        }
+      ]
+    ]
+  },
+  {
+    "width": 8,
+    "scalars": 32,
+    "variant": "flash",
+    "case": "backward",
+    "tokens": 1024,
+    "atol": 1e-05,
+    "rtol": 1.3e-06,
+    "config": {
+      "real_features": 160,
+      "heads": 4,
+      "params": 410480
+    },
+    "precision": {
+      "passed": true,
+      "outputs": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 9.5367431640625e-07,
+        "max_relative_l2": 6.956278871015172e-07,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      },
+      "gradients": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 4.76837158203125e-07,
+        "max_relative_l2": 1.611762320498211,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      }
+    },
+    "validation_and_warmup_ms": 4991.25606380403,
+    "samples": [
+      [
+        {
+          "ms": 297.465195,
+          "peak_bytes": 6781952,
+          "retained_graph_bytes": 433629696
+        },
+        {
+          "ms": 322.191407,
+          "peak_bytes": 6781952,
+          "retained_graph_bytes": 433629696
+        }
+      ],
+      [
+        {
+          "ms": 300.722793,
+          "peak_bytes": 6781952,
+          "retained_graph_bytes": 433629696
+        },
+        {
+          "ms": 319.549297,
+          "peak_bytes": 6781952,
+          "retained_graph_bytes": 433629696
+        }
+      ],
+      [
+        {
+          "ms": 297.82743,
+          "peak_bytes": 6781952,
+          "retained_graph_bytes": 433629696
+        },
+        {
+          "ms": 318.211163,
+          "peak_bytes": 6781952,
+          "retained_graph_bytes": 433629696
+        }
+      ],
+      [
+        {
+          "ms": 299.897155,
+          "peak_bytes": 6781952,
+          "retained_graph_bytes": 433629696
+        },
+        {
+          "ms": 330.1182,
+          "peak_bytes": 6781952,
+          "retained_graph_bytes": 433629696
+        }
+      ],
+      [
+        {
+          "ms": 306.455925,
+          "peak_bytes": 6781952,
+          "retained_graph_bytes": 433629696
+        },
+        {
+          "ms": 323.766255,
+          "peak_bytes": 6781952,
+          "retained_graph_bytes": 433629696
+        }
+      ],
+      [
+        {
+          "ms": 303.186314,
+          "peak_bytes": 6781952,
+          "retained_graph_bytes": 433629696
+        },
+        {
+          "ms": 321.221771,
+          "peak_bytes": 6781952,
+          "retained_graph_bytes": 433629696
+        }
+      ],
+      [
+        {
+          "ms": 319.974466,
+          "peak_bytes": 6781952,
+          "retained_graph_bytes": 433629696
+        },
+        {
+          "ms": 352.536105,
+          "peak_bytes": 6781952,
+          "retained_graph_bytes": 433629696
+        }
+      ]
+    ]
+  },
+  {
+    "width": 8,
+    "scalars": 32,
+    "variant": "flash",
+    "case": "train",
+    "tokens": 1024,
+    "atol": 1e-05,
+    "rtol": 1.3e-06,
+    "config": {
+      "real_features": 160,
+      "heads": 4,
+      "params": 410480
+    },
+    "precision": {
+      "passed": true,
+      "outputs": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 9.5367431640625e-07,
+        "max_relative_l2": 6.956278871015172e-07,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      },
+      "gradients": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 4.76837158203125e-07,
+        "max_relative_l2": 1.611762320498211,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      }
+    },
+    "validation_and_warmup_ms": 4991.25606380403,
+    "samples": [
+      [
+        {
+          "ms": 543.763301,
+          "peak_bytes": 440517632,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 565.358549,
+          "peak_bytes": 440517632,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 538.294987,
+          "peak_bytes": 440517632,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 585.695668,
+          "peak_bytes": 440517632,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 558.38045,
+          "peak_bytes": 440517632,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 578.302918,
+          "peak_bytes": 440517632,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 550.478525,
+          "peak_bytes": 440517632,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 569.282068,
+          "peak_bytes": 440517632,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 544.644828,
+          "peak_bytes": 440517632,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 559.505553,
+          "peak_bytes": 440517632,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 531.009815,
+          "peak_bytes": 440517632,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 696.299697,
+          "peak_bytes": 440517632,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 534.416123,
+          "peak_bytes": 440517632,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 573.374283,
+          "peak_bytes": 440517632,
+          "retained_graph_bytes": 0
+        }
+      ]
+    ]
+  },
+  {
+    "width": 8,
+    "scalars": 32,
+    "variant": "sparse_gp",
+    "case": "inference",
+    "tokens": 1024,
+    "atol": 1e-05,
+    "rtol": 1.3e-06,
+    "config": {
+      "real_features": 160,
+      "heads": 4,
+      "params": 410480
+    },
+    "precision": {
+      "passed": true,
+      "outputs": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 2.384185791015625e-06,
+        "max_relative_l2": 8.01455138294966e-07,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      },
+      "gradients": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 2.384185791015625e-07,
+        "max_relative_l2": 2.402138686726949,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      }
+    },
+    "validation_and_warmup_ms": 2101.162383100018,
+    "samples": [
+      [
+        {
+          "ms": 201.625892,
+          "peak_bytes": 21604352,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 199.840861,
+          "peak_bytes": 21604352,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 197.770766,
+          "peak_bytes": 21604352,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 195.33026,
+          "peak_bytes": 21604352,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 194.879049,
+          "peak_bytes": 21604352,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 211.882019,
+          "peak_bytes": 21604352,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 241.999643,
+          "peak_bytes": 21604352,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 212.241947,
+          "peak_bytes": 21604352,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 215.739694,
+          "peak_bytes": 21604352,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 191.242674,
+          "peak_bytes": 21604352,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 207.237183,
+          "peak_bytes": 21604352,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 192.510879,
+          "peak_bytes": 21604352,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 198.486376,
+          "peak_bytes": 21604352,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 192.911712,
+          "peak_bytes": 21604352,
+          "retained_graph_bytes": 0
+        }
+      ]
+    ]
+  },
+  {
+    "width": 8,
+    "scalars": 32,
+    "variant": "sparse_gp",
+    "case": "forward",
+    "tokens": 1024,
+    "atol": 1e-05,
+    "rtol": 1.3e-06,
+    "config": {
+      "real_features": 160,
+      "heads": 4,
+      "params": 410480
+    },
+    "precision": {
+      "passed": true,
+      "outputs": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 2.384185791015625e-06,
+        "max_relative_l2": 8.01455138294966e-07,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      },
+      "gradients": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 2.384185791015625e-07,
+        "max_relative_l2": 2.402138686726949,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      }
+    },
+    "validation_and_warmup_ms": 2101.162383100018,
+    "samples": [
+      [
+        {
+          "ms": 218.285174,
+          "peak_bytes": 436533248,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 257.990021,
+          "peak_bytes": 436533248,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 290.665961,
+          "peak_bytes": 436533248,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 283.331991,
+          "peak_bytes": 436533248,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 221.418249,
+          "peak_bytes": 436533248,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 227.596906,
+          "peak_bytes": 436533248,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 233.845671,
+          "peak_bytes": 436533248,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 223.909673,
+          "peak_bytes": 436533248,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 217.415626,
+          "peak_bytes": 436533248,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 217.324008,
+          "peak_bytes": 436533248,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 218.041008,
+          "peak_bytes": 436533248,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 220.881449,
+          "peak_bytes": 436533248,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 216.303233,
+          "peak_bytes": 436533248,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 225.949823,
+          "peak_bytes": 436533248,
+          "retained_graph_bytes": 0
+        }
+      ]
+    ]
+  },
+  {
+    "width": 8,
+    "scalars": 32,
+    "variant": "sparse_gp",
+    "case": "backward",
+    "tokens": 1024,
+    "atol": 1e-05,
+    "rtol": 1.3e-06,
+    "config": {
+      "real_features": 160,
+      "heads": 4,
+      "params": 410480
+    },
+    "precision": {
+      "passed": true,
+      "outputs": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 2.384185791015625e-06,
+        "max_relative_l2": 8.01455138294966e-07,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      },
+      "gradients": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 2.384185791015625e-07,
+        "max_relative_l2": 2.402138686726949,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      }
+    },
+    "validation_and_warmup_ms": 2101.162383100018,
+    "samples": [
+      [
+        {
+          "ms": 329.091591,
+          "peak_bytes": 6781952,
+          "retained_graph_bytes": 433629696
+        },
+        {
+          "ms": 461.547268,
+          "peak_bytes": 6781952,
+          "retained_graph_bytes": 433629696
+        }
+      ],
+      [
+        {
+          "ms": 344.265393,
+          "peak_bytes": 6781952,
+          "retained_graph_bytes": 433629696
+        },
+        {
+          "ms": 343.264476,
+          "peak_bytes": 6781952,
+          "retained_graph_bytes": 433629696
+        }
+      ],
+      [
+        {
+          "ms": 315.618531,
+          "peak_bytes": 6781952,
+          "retained_graph_bytes": 433629696
+        },
+        {
+          "ms": 320.924901,
+          "peak_bytes": 6781952,
+          "retained_graph_bytes": 433629696
+        }
+      ],
+      [
+        {
+          "ms": 361.778405,
+          "peak_bytes": 6781952,
+          "retained_graph_bytes": 433629696
+        },
+        {
+          "ms": 351.263354,
+          "peak_bytes": 6781952,
+          "retained_graph_bytes": 433629696
+        }
+      ],
+      [
+        {
+          "ms": 382.904457,
+          "peak_bytes": 6781952,
+          "retained_graph_bytes": 433629696
+        },
+        {
+          "ms": 344.965541,
+          "peak_bytes": 6781952,
+          "retained_graph_bytes": 433629696
+        }
+      ],
+      [
+        {
+          "ms": 367.177608,
+          "peak_bytes": 6781952,
+          "retained_graph_bytes": 433629696
+        },
+        {
+          "ms": 323.152858,
+          "peak_bytes": 6781952,
+          "retained_graph_bytes": 433629696
+        }
+      ],
+      [
+        {
+          "ms": 334.071099,
+          "peak_bytes": 6781952,
+          "retained_graph_bytes": 433629696
+        },
+        {
+          "ms": 337.418044,
+          "peak_bytes": 6781952,
+          "retained_graph_bytes": 433629696
+        }
+      ]
+    ]
+  },
+  {
+    "width": 8,
+    "scalars": 32,
+    "variant": "sparse_gp",
+    "case": "train",
+    "tokens": 1024,
+    "atol": 1e-05,
+    "rtol": 1.3e-06,
+    "config": {
+      "real_features": 160,
+      "heads": 4,
+      "params": 410480
+    },
+    "precision": {
+      "passed": true,
+      "outputs": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 2.384185791015625e-06,
+        "max_relative_l2": 8.01455138294966e-07,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      },
+      "gradients": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 2.384185791015625e-07,
+        "max_relative_l2": 2.402138686726949,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      }
+    },
+    "validation_and_warmup_ms": 2101.162383100018,
+    "samples": [
+      [
+        {
+          "ms": 608.921944,
+          "peak_bytes": 440517632,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 630.377374,
+          "peak_bytes": 440517632,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 603.851413,
+          "peak_bytes": 440517632,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 626.023554,
+          "peak_bytes": 440517632,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 586.55545,
+          "peak_bytes": 440517632,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 655.203604,
+          "peak_bytes": 440517632,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 588.154696,
+          "peak_bytes": 440517632,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 592.433189,
+          "peak_bytes": 440517632,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 599.699457,
+          "peak_bytes": 440517632,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 590.574119,
+          "peak_bytes": 440517632,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 632.83926,
+          "peak_bytes": 440517632,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 636.411827,
+          "peak_bytes": 440517632,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 645.928482,
+          "peak_bytes": 440517632,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 719.745369,
+          "peak_bytes": 440517632,
+          "retained_graph_bytes": 0
+        }
+      ]
+    ]
+  },
+  {
+    "width": 8,
+    "scalars": 32,
+    "variant": "sparse_all",
+    "case": "inference",
+    "tokens": 1024,
+    "atol": 1e-05,
+    "rtol": 1.3e-06,
+    "config": {
+      "real_features": 160,
+      "heads": 4,
+      "params": 410480
+    },
+    "precision": {
+      "passed": true,
+      "outputs": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 1.7881393432617188e-06,
+        "max_relative_l2": 8.055310268083448e-07,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      },
+      "gradients": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 4.76837158203125e-07,
+        "max_relative_l2": 1.7991241636046515,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      }
+    },
+    "validation_and_warmup_ms": 2052.496816031635,
+    "samples": [
+      [
+        {
+          "ms": 194.962667,
+          "peak_bytes": 21604352,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 194.013892,
+          "peak_bytes": 17272832,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 197.340749,
+          "peak_bytes": 21604352,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 196.319825,
+          "peak_bytes": 17272832,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 198.355237,
+          "peak_bytes": 21604352,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 189.967603,
+          "peak_bytes": 17272832,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 193.03409,
+          "peak_bytes": 21604352,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 191.601503,
+          "peak_bytes": 17272832,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 198.372889,
+          "peak_bytes": 21604352,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 192.639679,
+          "peak_bytes": 17272832,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 196.965002,
+          "peak_bytes": 21604352,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 192.055738,
+          "peak_bytes": 17272832,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 193.713721,
+          "peak_bytes": 21604352,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 191.42586,
+          "peak_bytes": 17272832,
+          "retained_graph_bytes": 0
+        }
+      ]
+    ]
+  },
+  {
+    "width": 8,
+    "scalars": 32,
+    "variant": "sparse_all",
+    "case": "forward",
+    "tokens": 1024,
+    "atol": 1e-05,
+    "rtol": 1.3e-06,
+    "config": {
+      "real_features": 160,
+      "heads": 4,
+      "params": 410480
+    },
+    "precision": {
+      "passed": true,
+      "outputs": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 1.7881393432617188e-06,
+        "max_relative_l2": 8.055310268083448e-07,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      },
+      "gradients": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 4.76837158203125e-07,
+        "max_relative_l2": 1.7991241636046515,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      }
+    },
+    "validation_and_warmup_ms": 2052.496816031635,
+    "samples": [
+      [
+        {
+          "ms": 220.487185,
+          "peak_bytes": 438237184,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 207.909848,
+          "peak_bytes": 437907456,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 220.547604,
+          "peak_bytes": 438237184,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 214.387892,
+          "peak_bytes": 437907456,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 214.827652,
+          "peak_bytes": 438237184,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 212.130208,
+          "peak_bytes": 437907456,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 220.667677,
+          "peak_bytes": 438237184,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 217.072966,
+          "peak_bytes": 437907456,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 224.203037,
+          "peak_bytes": 438237184,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 282.431575,
+          "peak_bytes": 437907456,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 214.672601,
+          "peak_bytes": 438237184,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 211.924796,
+          "peak_bytes": 437907456,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 221.55919,
+          "peak_bytes": 438237184,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 210.290158,
+          "peak_bytes": 437907456,
+          "retained_graph_bytes": 0
+        }
+      ]
+    ]
+  },
+  {
+    "width": 8,
+    "scalars": 32,
+    "variant": "sparse_all",
+    "case": "backward",
+    "tokens": 1024,
+    "atol": 1e-05,
+    "rtol": 1.3e-06,
+    "config": {
+      "real_features": 160,
+      "heads": 4,
+      "params": 410480
+    },
+    "precision": {
+      "passed": true,
+      "outputs": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 1.7881393432617188e-06,
+        "max_relative_l2": 8.055310268083448e-07,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      },
+      "gradients": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 4.76837158203125e-07,
+        "max_relative_l2": 1.7991241636046515,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      }
+    },
+    "validation_and_warmup_ms": 2052.496816031635,
+    "samples": [
+      [
+        {
+          "ms": 302.485703,
+          "peak_bytes": 6781952,
+          "retained_graph_bytes": 433629696
+        },
+        {
+          "ms": 319.814963,
+          "peak_bytes": 567808,
+          "retained_graph_bytes": 433629696
+        }
+      ],
+      [
+        {
+          "ms": 301.050144,
+          "peak_bytes": 6781952,
+          "retained_graph_bytes": 433629696
+        },
+        {
+          "ms": 303.33253,
+          "peak_bytes": 567808,
+          "retained_graph_bytes": 433629696
+        }
+      ],
+      [
+        {
+          "ms": 303.81841,
+          "peak_bytes": 6781952,
+          "retained_graph_bytes": 433629696
+        },
+        {
+          "ms": 318.062279,
+          "peak_bytes": 567808,
+          "retained_graph_bytes": 433629696
+        }
+      ],
+      [
+        {
+          "ms": 300.135859,
+          "peak_bytes": 6781952,
+          "retained_graph_bytes": 433629696
+        },
+        {
+          "ms": 302.630672,
+          "peak_bytes": 567808,
+          "retained_graph_bytes": 433629696
+        }
+      ],
+      [
+        {
+          "ms": 302.435926,
+          "peak_bytes": 6781952,
+          "retained_graph_bytes": 433629696
+        },
+        {
+          "ms": 299.319661,
+          "peak_bytes": 567808,
+          "retained_graph_bytes": 433629696
+        }
+      ],
+      [
+        {
+          "ms": 308.081886,
+          "peak_bytes": 6781952,
+          "retained_graph_bytes": 433629696
+        },
+        {
+          "ms": 302.784886,
+          "peak_bytes": 567808,
+          "retained_graph_bytes": 433629696
+        }
+      ],
+      [
+        {
+          "ms": 306.713138,
+          "peak_bytes": 6781952,
+          "retained_graph_bytes": 433629696
+        },
+        {
+          "ms": 305.198987,
+          "peak_bytes": 567808,
+          "retained_graph_bytes": 433629696
+        }
+      ]
+    ]
+  },
+  {
+    "width": 8,
+    "scalars": 32,
+    "variant": "sparse_all",
+    "case": "train",
+    "tokens": 1024,
+    "atol": 1e-05,
+    "rtol": 1.3e-06,
+    "config": {
+      "real_features": 160,
+      "heads": 4,
+      "params": 410480
+    },
+    "precision": {
+      "passed": true,
+      "outputs": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 1.7881393432617188e-06,
+        "max_relative_l2": 8.055310268083448e-07,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      },
+      "gradients": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 4.76837158203125e-07,
+        "max_relative_l2": 1.7991241636046515,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      }
+    },
+    "validation_and_warmup_ms": 2052.496816031635,
+    "samples": [
+      [
+        {
+          "ms": 620.432915,
+          "peak_bytes": 440517632,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 553.706097,
+          "peak_bytes": 436203520,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 524.769897,
+          "peak_bytes": 440517632,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 587.107456,
+          "peak_bytes": 436203520,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 553.709537,
+          "peak_bytes": 440517632,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 533.376528,
+          "peak_bytes": 436203520,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 569.906478,
+          "peak_bytes": 440517632,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 560.980386,
+          "peak_bytes": 436203520,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 539.734315,
+          "peak_bytes": 440517632,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 542.178597,
+          "peak_bytes": 436203520,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 533.54555,
+          "peak_bytes": 440517632,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 522.919073,
+          "peak_bytes": 436203520,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 568.239148,
+          "peak_bytes": 440517632,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 531.018556,
+          "peak_bytes": 436203520,
+          "retained_graph_bytes": 0
+        }
+      ]
+    ]
+  },
+  {
+    "width": 16,
+    "scalars": 64,
+    "variant": "flash",
+    "case": "inference",
+    "tokens": 1024,
+    "atol": 1e-05,
+    "rtol": 1.3e-06,
+    "config": {
+      "real_features": 320,
+      "heads": 4,
+      "params": 1619932
+    },
+    "precision": {
+      "passed": true,
+      "outputs": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 1.7881393432617188e-06,
+        "max_relative_l2": 6.7288825058649e-07,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      },
+      "gradients": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 4.76837158203125e-07,
+        "max_relative_l2": 1.6591650660341273,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      }
+    },
+    "validation_and_warmup_ms": 2997.8574360720813,
+    "samples": [
+      [
+        {
+          "ms": 198.331598,
+          "peak_bytes": 43763712,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 213.682451,
+          "peak_bytes": 43763712,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 208.567068,
+          "peak_bytes": 43763712,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 219.208261,
+          "peak_bytes": 43763712,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 197.592493,
+          "peak_bytes": 43763712,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 222.845108,
+          "peak_bytes": 43763712,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 195.801834,
+          "peak_bytes": 43763712,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 213.026761,
+          "peak_bytes": 43763712,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 199.178819,
+          "peak_bytes": 43763712,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 212.707347,
+          "peak_bytes": 43763712,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 192.861238,
+          "peak_bytes": 43763712,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 209.710099,
+          "peak_bytes": 43763712,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 198.984194,
+          "peak_bytes": 43763712,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 220.196871,
+          "peak_bytes": 43763712,
+          "retained_graph_bytes": 0
+        }
+      ]
+    ]
+  },
+  {
+    "width": 16,
+    "scalars": 64,
+    "variant": "flash",
+    "case": "forward",
+    "tokens": 1024,
+    "atol": 1e-05,
+    "rtol": 1.3e-06,
+    "config": {
+      "real_features": 320,
+      "heads": 4,
+      "params": 1619932
+    },
+    "precision": {
+      "passed": true,
+      "outputs": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 1.7881393432617188e-06,
+        "max_relative_l2": 6.7288825058649e-07,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      },
+      "gradients": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 4.76837158203125e-07,
+        "max_relative_l2": 1.6591650660341273,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      }
+    },
+    "validation_and_warmup_ms": 2997.8574360720813,
+    "samples": [
+      [
+        {
+          "ms": 216.842678,
+          "peak_bytes": 899952640,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 232.628925,
+          "peak_bytes": 890351616,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 216.982868,
+          "peak_bytes": 899952640,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 237.421523,
+          "peak_bytes": 890351616,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 217.337966,
+          "peak_bytes": 899952640,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 236.094325,
+          "peak_bytes": 890351616,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 214.365703,
+          "peak_bytes": 899952640,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 237.727097,
+          "peak_bytes": 890351616,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 218.946127,
+          "peak_bytes": 899952640,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 231.169794,
+          "peak_bytes": 890351616,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 225.798934,
+          "peak_bytes": 899952640,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 245.248883,
+          "peak_bytes": 890351616,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 218.362963,
+          "peak_bytes": 899952640,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 239.337599,
+          "peak_bytes": 890351616,
+          "retained_graph_bytes": 0
+        }
+      ]
+    ]
+  },
+  {
+    "width": 16,
+    "scalars": 64,
+    "variant": "flash",
+    "case": "backward",
+    "tokens": 1024,
+    "atol": 1e-05,
+    "rtol": 1.3e-06,
+    "config": {
+      "real_features": 320,
+      "heads": 4,
+      "params": 1619932
+    },
+    "precision": {
+      "passed": true,
+      "outputs": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 1.7881393432617188e-06,
+        "max_relative_l2": 6.7288825058649e-07,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      },
+      "gradients": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 4.76837158203125e-07,
+        "max_relative_l2": 1.6591650660341273,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      }
+    },
+    "validation_and_warmup_ms": 2997.8574360720813,
+    "samples": [
+      [
+        {
+          "ms": 304.182203,
+          "peak_bytes": 12542464,
+          "retained_graph_bytes": 895189504
+        },
+        {
+          "ms": 318.893358,
+          "peak_bytes": 12542464,
+          "retained_graph_bytes": 885588480
+        }
+      ],
+      [
+        {
+          "ms": 302.632787,
+          "peak_bytes": 12542464,
+          "retained_graph_bytes": 895189504
+        },
+        {
+          "ms": 317.032618,
+          "peak_bytes": 12542464,
+          "retained_graph_bytes": 885588480
+        }
+      ],
+      [
+        {
+          "ms": 310.455295,
+          "peak_bytes": 12542464,
+          "retained_graph_bytes": 895189504
+        },
+        {
+          "ms": 334.118381,
+          "peak_bytes": 12542464,
+          "retained_graph_bytes": 885588480
+        }
+      ],
+      [
+        {
+          "ms": 309.224348,
+          "peak_bytes": 12542464,
+          "retained_graph_bytes": 895189504
+        },
+        {
+          "ms": 320.926736,
+          "peak_bytes": 12542464,
+          "retained_graph_bytes": 885588480
+        }
+      ],
+      [
+        {
+          "ms": 377.008346,
+          "peak_bytes": 12542464,
+          "retained_graph_bytes": 895189504
+        },
+        {
+          "ms": 321.088388,
+          "peak_bytes": 12542464,
+          "retained_graph_bytes": 885588480
+        }
+      ],
+      [
+        {
+          "ms": 318.923218,
+          "peak_bytes": 12542464,
+          "retained_graph_bytes": 895189504
+        },
+        {
+          "ms": 324.37625,
+          "peak_bytes": 12542464,
+          "retained_graph_bytes": 885588480
+        }
+      ],
+      [
+        {
+          "ms": 322.927358,
+          "peak_bytes": 12542464,
+          "retained_graph_bytes": 895189504
+        },
+        {
+          "ms": 397.370136,
+          "peak_bytes": 12542464,
+          "retained_graph_bytes": 885588480
+        }
+      ]
+    ]
+  },
+  {
+    "width": 16,
+    "scalars": 64,
+    "variant": "flash",
+    "case": "train",
+    "tokens": 1024,
+    "atol": 1e-05,
+    "rtol": 1.3e-06,
+    "config": {
+      "real_features": 320,
+      "heads": 4,
+      "params": 1619932
+    },
+    "precision": {
+      "passed": true,
+      "outputs": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 1.7881393432617188e-06,
+        "max_relative_l2": 6.7288825058649e-07,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      },
+      "gradients": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 4.76837158203125e-07,
+        "max_relative_l2": 1.6591650660341273,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      }
+    },
+    "validation_and_warmup_ms": 2997.8574360720813,
+    "samples": [
+      [
+        {
+          "ms": 523.090346,
+          "peak_bytes": 907837952,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 557.609671,
+          "peak_bytes": 898236928,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 523.803535,
+          "peak_bytes": 907837952,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 554.967684,
+          "peak_bytes": 898236928,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 523.72875,
+          "peak_bytes": 907837952,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 555.029609,
+          "peak_bytes": 898236928,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 526.310924,
+          "peak_bytes": 907837952,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 556.307515,
+          "peak_bytes": 898236928,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 542.82105,
+          "peak_bytes": 907837952,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 580.990657,
+          "peak_bytes": 898236928,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 534.210112,
+          "peak_bytes": 907837952,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 569.439973,
+          "peak_bytes": 898236928,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 541.661302,
+          "peak_bytes": 907837952,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 927.479765,
+          "peak_bytes": 898236928,
+          "retained_graph_bytes": 0
+        }
+      ]
+    ]
+  },
+  {
+    "width": 16,
+    "scalars": 64,
+    "variant": "sparse_gp",
+    "case": "inference",
+    "tokens": 1024,
+    "atol": 1e-05,
+    "rtol": 1.3e-06,
+    "config": {
+      "real_features": 320,
+      "heads": 4,
+      "params": 1619932
+    },
+    "precision": {
+      "passed": true,
+      "outputs": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 1.4901161193847656e-06,
+        "max_relative_l2": 6.010671217759618e-07,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      },
+      "gradients": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 9.5367431640625e-07,
+        "max_relative_l2": 1.9271308149583175,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      }
+    },
+    "validation_and_warmup_ms": 1915.644844993949,
+    "samples": [
+      [
+        {
+          "ms": 201.754585,
+          "peak_bytes": 43763712,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 195.974273,
+          "peak_bytes": 43763712,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 202.657601,
+          "peak_bytes": 43763712,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 197.307567,
+          "peak_bytes": 43763712,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 200.346791,
+          "peak_bytes": 43763712,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 204.712615,
+          "peak_bytes": 43763712,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 203.158302,
+          "peak_bytes": 43763712,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 202.299878,
+          "peak_bytes": 43763712,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 200.534688,
+          "peak_bytes": 43763712,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 199.171037,
+          "peak_bytes": 43763712,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 204.502585,
+          "peak_bytes": 43763712,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 196.121989,
+          "peak_bytes": 43763712,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 201.074753,
+          "peak_bytes": 43763712,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 204.840088,
+          "peak_bytes": 43763712,
+          "retained_graph_bytes": 0
+        }
+      ]
+    ]
+  },
+  {
+    "width": 16,
+    "scalars": 64,
+    "variant": "sparse_gp",
+    "case": "forward",
+    "tokens": 1024,
+    "atol": 1e-05,
+    "rtol": 1.3e-06,
+    "config": {
+      "real_features": 320,
+      "heads": 4,
+      "params": 1619932
+    },
+    "precision": {
+      "passed": true,
+      "outputs": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 1.4901161193847656e-06,
+        "max_relative_l2": 6.010671217759618e-07,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      },
+      "gradients": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 9.5367431640625e-07,
+        "max_relative_l2": 1.9271308149583175,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      }
+    },
+    "validation_and_warmup_ms": 1915.644844993949,
+    "samples": [
+      [
+        {
+          "ms": 217.364097,
+          "peak_bytes": 899952640,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 220.689689,
+          "peak_bytes": 899952640,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 218.717964,
+          "peak_bytes": 899952640,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 216.399239,
+          "peak_bytes": 899952640,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 227.216599,
+          "peak_bytes": 899952640,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 218.648783,
+          "peak_bytes": 899952640,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 278.841835,
+          "peak_bytes": 899952640,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 273.622801,
+          "peak_bytes": 899952640,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 221.345419,
+          "peak_bytes": 899952640,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 225.549357,
+          "peak_bytes": 899952640,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 220.999138,
+          "peak_bytes": 899952640,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 212.221709,
+          "peak_bytes": 899952640,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 217.324094,
+          "peak_bytes": 899952640,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 213.270227,
+          "peak_bytes": 899952640,
+          "retained_graph_bytes": 0
+        }
+      ]
+    ]
+  },
+  {
+    "width": 16,
+    "scalars": 64,
+    "variant": "sparse_gp",
+    "case": "backward",
+    "tokens": 1024,
+    "atol": 1e-05,
+    "rtol": 1.3e-06,
+    "config": {
+      "real_features": 320,
+      "heads": 4,
+      "params": 1619932
+    },
+    "precision": {
+      "passed": true,
+      "outputs": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 1.4901161193847656e-06,
+        "max_relative_l2": 6.010671217759618e-07,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      },
+      "gradients": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 9.5367431640625e-07,
+        "max_relative_l2": 1.9271308149583175,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      }
+    },
+    "validation_and_warmup_ms": 1915.644844993949,
+    "samples": [
+      [
+        {
+          "ms": 302.510387,
+          "peak_bytes": 12542464,
+          "retained_graph_bytes": 895189504
+        },
+        {
+          "ms": 304.353829,
+          "peak_bytes": 12542464,
+          "retained_graph_bytes": 895189504
+        }
+      ],
+      [
+        {
+          "ms": 301.214671,
+          "peak_bytes": 12542464,
+          "retained_graph_bytes": 895189504
+        },
+        {
+          "ms": 304.198768,
+          "peak_bytes": 12542464,
+          "retained_graph_bytes": 895189504
+        }
+      ],
+      [
+        {
+          "ms": 309.065329,
+          "peak_bytes": 12542464,
+          "retained_graph_bytes": 895189504
+        },
+        {
+          "ms": 374.442718,
+          "peak_bytes": 12542464,
+          "retained_graph_bytes": 895189504
+        }
+      ],
+      [
+        {
+          "ms": 324.75915,
+          "peak_bytes": 12542464,
+          "retained_graph_bytes": 895189504
+        },
+        {
+          "ms": 305.128693,
+          "peak_bytes": 12542464,
+          "retained_graph_bytes": 895189504
+        }
+      ],
+      [
+        {
+          "ms": 312.344458,
+          "peak_bytes": 12542464,
+          "retained_graph_bytes": 895189504
+        },
+        {
+          "ms": 315.862174,
+          "peak_bytes": 12542464,
+          "retained_graph_bytes": 895189504
+        }
+      ],
+      [
+        {
+          "ms": 335.83708,
+          "peak_bytes": 12542464,
+          "retained_graph_bytes": 895189504
+        },
+        {
+          "ms": 314.639329,
+          "peak_bytes": 12542464,
+          "retained_graph_bytes": 895189504
+        }
+      ],
+      [
+        {
+          "ms": 369.234091,
+          "peak_bytes": 12542464,
+          "retained_graph_bytes": 895189504
+        },
+        {
+          "ms": 328.673054,
+          "peak_bytes": 12542464,
+          "retained_graph_bytes": 895189504
+        }
+      ]
+    ]
+  },
+  {
+    "width": 16,
+    "scalars": 64,
+    "variant": "sparse_gp",
+    "case": "train",
+    "tokens": 1024,
+    "atol": 1e-05,
+    "rtol": 1.3e-06,
+    "config": {
+      "real_features": 320,
+      "heads": 4,
+      "params": 1619932
+    },
+    "precision": {
+      "passed": true,
+      "outputs": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 1.4901161193847656e-06,
+        "max_relative_l2": 6.010671217759618e-07,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      },
+      "gradients": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 9.5367431640625e-07,
+        "max_relative_l2": 1.9271308149583175,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      }
+    },
+    "validation_and_warmup_ms": 1915.644844993949,
+    "samples": [
+      [
+        {
+          "ms": 532.601852,
+          "peak_bytes": 907837952,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 522.610892,
+          "peak_bytes": 907837952,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 529.991744,
+          "peak_bytes": 907837952,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 542.204438,
+          "peak_bytes": 907837952,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 532.150385,
+          "peak_bytes": 907837952,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 528.283498,
+          "peak_bytes": 907837952,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 526.515503,
+          "peak_bytes": 907837952,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 531.155374,
+          "peak_bytes": 907837952,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 537.732307,
+          "peak_bytes": 907837952,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 526.347168,
+          "peak_bytes": 907837952,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 522.396669,
+          "peak_bytes": 907837952,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 534.953356,
+          "peak_bytes": 907837952,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 513.330278,
+          "peak_bytes": 907837952,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 524.59426,
+          "peak_bytes": 907837952,
+          "retained_graph_bytes": 0
+        }
+      ]
+    ]
+  },
+  {
+    "width": 16,
+    "scalars": 64,
+    "variant": "sparse_all",
+    "case": "inference",
+    "tokens": 1024,
+    "atol": 1e-05,
+    "rtol": 1.3e-06,
+    "config": {
+      "real_features": 320,
+      "heads": 4,
+      "params": 1619932
+    },
+    "precision": {
+      "passed": true,
+      "outputs": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 1.6391277313232422e-06,
+        "max_relative_l2": 6.7737710554185e-07,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      },
+      "gradients": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 9.5367431640625e-07,
+        "max_relative_l2": 2.256594561816713,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      }
+    },
+    "validation_and_warmup_ms": 1852.5616759434342,
+    "samples": [
+      [
+        {
+          "ms": 217.766165,
+          "peak_bytes": 43763712,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 190.564825,
+          "peak_bytes": 35106816,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 213.19518,
+          "peak_bytes": 43763712,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 198.974462,
+          "peak_bytes": 35106816,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 191.306915,
+          "peak_bytes": 43763712,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 241.886796,
+          "peak_bytes": 35106816,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 255.912146,
+          "peak_bytes": 43763712,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 193.79173,
+          "peak_bytes": 35106816,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 193.655972,
+          "peak_bytes": 43763712,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 202.157807,
+          "peak_bytes": 35106816,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 192.123106,
+          "peak_bytes": 43763712,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 190.62867,
+          "peak_bytes": 35106816,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 200.04568,
+          "peak_bytes": 43763712,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 189.909537,
+          "peak_bytes": 35106816,
+          "retained_graph_bytes": 0
+        }
+      ]
+    ]
+  },
+  {
+    "width": 16,
+    "scalars": 64,
+    "variant": "sparse_all",
+    "case": "forward",
+    "tokens": 1024,
+    "atol": 1e-05,
+    "rtol": 1.3e-06,
+    "config": {
+      "real_features": 320,
+      "heads": 4,
+      "params": 1619932
+    },
+    "precision": {
+      "passed": true,
+      "outputs": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 1.6391277313232422e-06,
+        "max_relative_l2": 6.7737710554185e-07,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      },
+      "gradients": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 9.5367431640625e-07,
+        "max_relative_l2": 2.256594561816713,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      }
+    },
+    "validation_and_warmup_ms": 1852.5616759434342,
+    "samples": [
+      [
+        {
+          "ms": 234.551358,
+          "peak_bytes": 899952640,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 204.290034,
+          "peak_bytes": 899719680,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 275.626322,
+          "peak_bytes": 899952640,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 202.452838,
+          "peak_bytes": 899719680,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 211.475327,
+          "peak_bytes": 899952640,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 207.815673,
+          "peak_bytes": 899719680,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 226.05068,
+          "peak_bytes": 899952640,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 204.016707,
+          "peak_bytes": 899719680,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 215.144512,
+          "peak_bytes": 899952640,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 212.980215,
+          "peak_bytes": 899719680,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 212.645169,
+          "peak_bytes": 899952640,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 216.805255,
+          "peak_bytes": 899719680,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 277.44871,
+          "peak_bytes": 899952640,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 209.986123,
+          "peak_bytes": 899719680,
+          "retained_graph_bytes": 0
+        }
+      ]
+    ]
+  },
+  {
+    "width": 16,
+    "scalars": 64,
+    "variant": "sparse_all",
+    "case": "backward",
+    "tokens": 1024,
+    "atol": 1e-05,
+    "rtol": 1.3e-06,
+    "config": {
+      "real_features": 320,
+      "heads": 4,
+      "params": 1619932
+    },
+    "precision": {
+      "passed": true,
+      "outputs": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 1.6391277313232422e-06,
+        "max_relative_l2": 6.7737710554185e-07,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      },
+      "gradients": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 9.5367431640625e-07,
+        "max_relative_l2": 2.256594561816713,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      }
+    },
+    "validation_and_warmup_ms": 1852.5616759434342,
+    "samples": [
+      [
+        {
+          "ms": 312.981414,
+          "peak_bytes": 12542464,
+          "retained_graph_bytes": 895189504
+        },
+        {
+          "ms": 301.757716,
+          "peak_bytes": 1182720,
+          "retained_graph_bytes": 895189504
+        }
+      ],
+      [
+        {
+          "ms": 302.903804,
+          "peak_bytes": 12542464,
+          "retained_graph_bytes": 895189504
+        },
+        {
+          "ms": 312.311834,
+          "peak_bytes": 1182720,
+          "retained_graph_bytes": 895189504
+        }
+      ],
+      [
+        {
+          "ms": 317.067361,
+          "peak_bytes": 12542464,
+          "retained_graph_bytes": 895189504
+        },
+        {
+          "ms": 296.678083,
+          "peak_bytes": 1182720,
+          "retained_graph_bytes": 895189504
+        }
+      ],
+      [
+        {
+          "ms": 310.195773,
+          "peak_bytes": 12542464,
+          "retained_graph_bytes": 895189504
+        },
+        {
+          "ms": 305.19711,
+          "peak_bytes": 1182720,
+          "retained_graph_bytes": 895189504
+        }
+      ],
+      [
+        {
+          "ms": 305.694605,
+          "peak_bytes": 12542464,
+          "retained_graph_bytes": 895189504
+        },
+        {
+          "ms": 298.742093,
+          "peak_bytes": 1182720,
+          "retained_graph_bytes": 895189504
+        }
+      ],
+      [
+        {
+          "ms": 305.566915,
+          "peak_bytes": 12542464,
+          "retained_graph_bytes": 895189504
+        },
+        {
+          "ms": 305.537291,
+          "peak_bytes": 1182720,
+          "retained_graph_bytes": 895189504
+        }
+      ],
+      [
+        {
+          "ms": 331.889985,
+          "peak_bytes": 12542464,
+          "retained_graph_bytes": 895189504
+        },
+        {
+          "ms": 308.584006,
+          "peak_bytes": 1182720,
+          "retained_graph_bytes": 895189504
+        }
+      ]
+    ]
+  },
+  {
+    "width": 16,
+    "scalars": 64,
+    "variant": "sparse_all",
+    "case": "train",
+    "tokens": 1024,
+    "atol": 1e-05,
+    "rtol": 1.3e-06,
+    "config": {
+      "real_features": 320,
+      "heads": 4,
+      "params": 1619932
+    },
+    "precision": {
+      "passed": true,
+      "outputs": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 1.6391277313232422e-06,
+        "max_relative_l2": 6.7737710554185e-07,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      },
+      "gradients": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 9.5367431640625e-07,
+        "max_relative_l2": 2.256594561816713,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      }
+    },
+    "validation_and_warmup_ms": 1852.5616759434342,
+    "samples": [
+      [
+        {
+          "ms": 525.613862,
+          "peak_bytes": 907837952,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 598.892513,
+          "peak_bytes": 899719680,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 607.674851,
+          "peak_bytes": 907837952,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 528.338652,
+          "peak_bytes": 899719680,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 519.476195,
+          "peak_bytes": 907837952,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 503.478625,
+          "peak_bytes": 899719680,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 510.647422,
+          "peak_bytes": 907837952,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 510.110319,
+          "peak_bytes": 899719680,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 514.777822,
+          "peak_bytes": 907837952,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 516.625975,
+          "peak_bytes": 899719680,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 517.06152,
+          "peak_bytes": 907837952,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 548.196718,
+          "peak_bytes": 899719680,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 590.103754,
+          "peak_bytes": 907837952,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 536.009522,
+          "peak_bytes": 899719680,
+          "retained_graph_bytes": 0
+        }
+      ]
+    ]
+  },
+  {
+    "width": 32,
+    "scalars": 128,
+    "variant": "flash",
+    "case": "inference",
+    "tokens": 1024,
+    "atol": 1e-05,
+    "rtol": 1.3e-06,
+    "config": {
+      "real_features": 640,
+      "heads": 4,
+      "params": 6435764
+    },
+    "precision": {
+      "passed": true,
+      "outputs": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 1.9669532775878906e-06,
+        "max_relative_l2": 8.248835668990701e-07,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      },
+      "gradients": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 5.960464477539062e-07,
+        "max_relative_l2": 1.9380421547828475,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      }
+    },
+    "validation_and_warmup_ms": 3246.3022070005536,
+    "samples": [
+      [
+        {
+          "ms": 195.444847,
+          "peak_bytes": 86270464,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 214.445917,
+          "peak_bytes": 86270464,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 197.00769,
+          "peak_bytes": 86270464,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 226.35894,
+          "peak_bytes": 86270464,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 208.958231,
+          "peak_bytes": 86270464,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 283.734201,
+          "peak_bytes": 86270464,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 201.396427,
+          "peak_bytes": 86270464,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 249.720027,
+          "peak_bytes": 86270464,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 191.654461,
+          "peak_bytes": 86270464,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 280.329288,
+          "peak_bytes": 86270464,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 254.885948,
+          "peak_bytes": 86270464,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 212.309883,
+          "peak_bytes": 86270464,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 193.084777,
+          "peak_bytes": 86270464,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 218.930908,
+          "peak_bytes": 86270464,
+          "retained_graph_bytes": 0
+        }
+      ]
+    ]
+  },
+  {
+    "width": 32,
+    "scalars": 128,
+    "variant": "flash",
+    "case": "forward",
+    "tokens": 1024,
+    "atol": 1e-05,
+    "rtol": 1.3e-06,
+    "config": {
+      "real_features": 640,
+      "heads": 4,
+      "params": 6435764
+    },
+    "precision": {
+      "passed": true,
+      "outputs": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 1.9669532775878906e-06,
+        "max_relative_l2": 8.248835668990701e-07,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      },
+      "gradients": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 5.960464477539062e-07,
+        "max_relative_l2": 1.9380421547828475,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      }
+    },
+    "validation_and_warmup_ms": 3246.3022070005536,
+    "samples": [
+      [
+        {
+          "ms": 215.027213,
+          "peak_bytes": 1952240128,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 240.464288,
+          "peak_bytes": 1950929408,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 215.552388,
+          "peak_bytes": 1952240128,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 240.343953,
+          "peak_bytes": 1950929408,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 218.056023,
+          "peak_bytes": 1952240128,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 252.072527,
+          "peak_bytes": 1950929408,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 213.225968,
+          "peak_bytes": 1952240128,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 234.894531,
+          "peak_bytes": 1950929408,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 214.025663,
+          "peak_bytes": 1952240128,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 246.763964,
+          "peak_bytes": 1950929408,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 215.548926,
+          "peak_bytes": 1952240128,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 231.195175,
+          "peak_bytes": 1950929408,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 224.317049,
+          "peak_bytes": 1952240128,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 237.944866,
+          "peak_bytes": 1950929408,
+          "retained_graph_bytes": 0
+        }
+      ]
+    ]
+  },
+  {
+    "width": 32,
+    "scalars": 128,
+    "variant": "flash",
+    "case": "backward",
+    "tokens": 1024,
+    "atol": 1e-05,
+    "rtol": 1.3e-06,
+    "config": {
+      "real_features": 640,
+      "heads": 4,
+      "params": 6435764
+    },
+    "precision": {
+      "passed": true,
+      "outputs": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 1.9669532775878906e-06,
+        "max_relative_l2": 8.248835668990701e-07,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      },
+      "gradients": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 5.960464477539062e-07,
+        "max_relative_l2": 1.9380421547828475,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      }
+    },
+    "validation_and_warmup_ms": 3246.3022070005536,
+    "samples": [
+      [
+        {
+          "ms": 306.059123,
+          "peak_bytes": 20795904,
+          "retained_graph_bytes": 1943613952
+        },
+        {
+          "ms": 398.008618,
+          "peak_bytes": 20861440,
+          "retained_graph_bytes": 1941778944
+        }
+      ],
+      [
+        {
+          "ms": 329.90371,
+          "peak_bytes": 20795904,
+          "retained_graph_bytes": 1943613952
+        },
+        {
+          "ms": 329.057939,
+          "peak_bytes": 20861440,
+          "retained_graph_bytes": 1941778944
+        }
+      ],
+      [
+        {
+          "ms": 313.86421,
+          "peak_bytes": 20795904,
+          "retained_graph_bytes": 1943613952
+        },
+        {
+          "ms": 333.07625,
+          "peak_bytes": 20861440,
+          "retained_graph_bytes": 1941778944
+        }
+      ],
+      [
+        {
+          "ms": 305.589994,
+          "peak_bytes": 20795904,
+          "retained_graph_bytes": 1943613952
+        },
+        {
+          "ms": 320.206127,
+          "peak_bytes": 20861440,
+          "retained_graph_bytes": 1941778944
+        }
+      ],
+      [
+        {
+          "ms": 312.664227,
+          "peak_bytes": 20795904,
+          "retained_graph_bytes": 1943613952
+        },
+        {
+          "ms": 322.074508,
+          "peak_bytes": 20861440,
+          "retained_graph_bytes": 1941778944
+        }
+      ],
+      [
+        {
+          "ms": 305.015078,
+          "peak_bytes": 20795904,
+          "retained_graph_bytes": 1943613952
+        },
+        {
+          "ms": 400.912021,
+          "peak_bytes": 20861440,
+          "retained_graph_bytes": 1941778944
+        }
+      ],
+      [
+        {
+          "ms": 377.165092,
+          "peak_bytes": 20795904,
+          "retained_graph_bytes": 1943613952
+        },
+        {
+          "ms": 449.247379,
+          "peak_bytes": 20861440,
+          "retained_graph_bytes": 1941778944
+        }
+      ]
+    ]
+  },
+  {
+    "width": 32,
+    "scalars": 128,
+    "variant": "flash",
+    "case": "train",
+    "tokens": 1024,
+    "atol": 1e-05,
+    "rtol": 1.3e-06,
+    "config": {
+      "real_features": 640,
+      "heads": 4,
+      "params": 6435764
+    },
+    "precision": {
+      "passed": true,
+      "outputs": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 1.9669532775878906e-06,
+        "max_relative_l2": 8.248835668990701e-07,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      },
+      "gradients": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 5.960464477539062e-07,
+        "max_relative_l2": 1.9380421547828475,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      }
+    },
+    "validation_and_warmup_ms": 3246.3022070005536,
+    "samples": [
+      [
+        {
+          "ms": 551.971666,
+          "peak_bytes": 1964515840,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 561.23346,
+          "peak_bytes": 1962746368,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 601.637771,
+          "peak_bytes": 1964515840,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 616.525664,
+          "peak_bytes": 1962746368,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 527.481735,
+          "peak_bytes": 1964515840,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 563.377903,
+          "peak_bytes": 1962746368,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 528.759277,
+          "peak_bytes": 1964515840,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 562.000821,
+          "peak_bytes": 1962746368,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 522.337159,
+          "peak_bytes": 1964515840,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 563.108916,
+          "peak_bytes": 1962746368,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 529.0502,
+          "peak_bytes": 1964515840,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 565.227683,
+          "peak_bytes": 1962746368,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 538.894873,
+          "peak_bytes": 1964515840,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 803.119546,
+          "peak_bytes": 1962746368,
+          "retained_graph_bytes": 0
+        }
+      ]
+    ]
+  },
+  {
+    "width": 32,
+    "scalars": 128,
+    "variant": "sparse_gp",
+    "case": "inference",
+    "tokens": 1024,
+    "atol": 1e-05,
+    "rtol": 1.3e-06,
+    "config": {
+      "real_features": 640,
+      "heads": 4,
+      "params": 6435764
+    },
+    "precision": {
+      "passed": true,
+      "outputs": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 2.1457672119140625e-06,
+        "max_relative_l2": 7.883356285846969e-07,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      },
+      "gradients": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 4.76837158203125e-07,
+        "max_relative_l2": 1.431810274488517,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      }
+    },
+    "validation_and_warmup_ms": 2043.6090119183064,
+    "samples": [
+      [
+        {
+          "ms": 198.240956,
+          "peak_bytes": 88082432,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 207.265484,
+          "peak_bytes": 88082432,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 201.930245,
+          "peak_bytes": 88082432,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 197.379653,
+          "peak_bytes": 88082432,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 196.783502,
+          "peak_bytes": 88082432,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 199.721044,
+          "peak_bytes": 88082432,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 192.914264,
+          "peak_bytes": 88082432,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 192.46044,
+          "peak_bytes": 88082432,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 195.183576,
+          "peak_bytes": 88082432,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 197.669831,
+          "peak_bytes": 88082432,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 197.917789,
+          "peak_bytes": 88082432,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 192.837126,
+          "peak_bytes": 88082432,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 195.508426,
+          "peak_bytes": 88082432,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 194.261815,
+          "peak_bytes": 88082432,
+          "retained_graph_bytes": 0
+        }
+      ]
+    ]
+  },
+  {
+    "width": 32,
+    "scalars": 128,
+    "variant": "sparse_gp",
+    "case": "forward",
+    "tokens": 1024,
+    "atol": 1e-05,
+    "rtol": 1.3e-06,
+    "config": {
+      "real_features": 640,
+      "heads": 4,
+      "params": 6435764
+    },
+    "precision": {
+      "passed": true,
+      "outputs": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 2.1457672119140625e-06,
+        "max_relative_l2": 7.883356285846969e-07,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      },
+      "gradients": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 4.76837158203125e-07,
+        "max_relative_l2": 1.431810274488517,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      }
+    },
+    "validation_and_warmup_ms": 2043.6090119183064,
+    "samples": [
+      [
+        {
+          "ms": 213.142733,
+          "peak_bytes": 1949815296,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 213.371773,
+          "peak_bytes": 1949815296,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 213.48964,
+          "peak_bytes": 1949815296,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 211.988439,
+          "peak_bytes": 1949815296,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 214.28761,
+          "peak_bytes": 1949815296,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 212.460471,
+          "peak_bytes": 1949815296,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 222.4475,
+          "peak_bytes": 1949815296,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 210.998538,
+          "peak_bytes": 1949815296,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 215.739961,
+          "peak_bytes": 1949815296,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 210.710004,
+          "peak_bytes": 1949815296,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 221.138673,
+          "peak_bytes": 1949815296,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 209.656742,
+          "peak_bytes": 1949815296,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 217.979212,
+          "peak_bytes": 1949815296,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 274.022465,
+          "peak_bytes": 1949815296,
+          "retained_graph_bytes": 0
+        }
+      ]
+    ]
+  },
+  {
+    "width": 32,
+    "scalars": 128,
+    "variant": "sparse_gp",
+    "case": "backward",
+    "tokens": 1024,
+    "atol": 1e-05,
+    "rtol": 1.3e-06,
+    "config": {
+      "real_features": 640,
+      "heads": 4,
+      "params": 6435764
+    },
+    "precision": {
+      "passed": true,
+      "outputs": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 2.1457672119140625e-06,
+        "max_relative_l2": 7.883356285846969e-07,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      },
+      "gradients": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 4.76837158203125e-07,
+        "max_relative_l2": 1.431810274488517,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      }
+    },
+    "validation_and_warmup_ms": 2043.6090119183064,
+    "samples": [
+      [
+        {
+          "ms": 301.325349,
+          "peak_bytes": 20795904,
+          "retained_graph_bytes": 1941189120
+        },
+        {
+          "ms": 301.236021,
+          "peak_bytes": 20795904,
+          "retained_graph_bytes": 1941189120
+        }
+      ],
+      [
+        {
+          "ms": 298.198655,
+          "peak_bytes": 20795904,
+          "retained_graph_bytes": 1941189120
+        },
+        {
+          "ms": 305.851371,
+          "peak_bytes": 20795904,
+          "retained_graph_bytes": 1941189120
+        }
+      ],
+      [
+        {
+          "ms": 300.381106,
+          "peak_bytes": 20795904,
+          "retained_graph_bytes": 1941189120
+        },
+        {
+          "ms": 298.495826,
+          "peak_bytes": 20795904,
+          "retained_graph_bytes": 1941189120
+        }
+      ],
+      [
+        {
+          "ms": 294.658942,
+          "peak_bytes": 20795904,
+          "retained_graph_bytes": 1941189120
+        },
+        {
+          "ms": 298.900694,
+          "peak_bytes": 20795904,
+          "retained_graph_bytes": 1941189120
+        }
+      ],
+      [
+        {
+          "ms": 299.800685,
+          "peak_bytes": 20795904,
+          "retained_graph_bytes": 1941189120
+        },
+        {
+          "ms": 300.508111,
+          "peak_bytes": 20795904,
+          "retained_graph_bytes": 1941189120
+        }
+      ],
+      [
+        {
+          "ms": 300.006414,
+          "peak_bytes": 20795904,
+          "retained_graph_bytes": 1941189120
+        },
+        {
+          "ms": 296.315367,
+          "peak_bytes": 20795904,
+          "retained_graph_bytes": 1941189120
+        }
+      ],
+      [
+        {
+          "ms": 303.279352,
+          "peak_bytes": 20795904,
+          "retained_graph_bytes": 1941189120
+        },
+        {
+          "ms": 299.612993,
+          "peak_bytes": 20795904,
+          "retained_graph_bytes": 1941189120
+        }
+      ]
+    ]
+  },
+  {
+    "width": 32,
+    "scalars": 128,
+    "variant": "sparse_gp",
+    "case": "train",
+    "tokens": 1024,
+    "atol": 1e-05,
+    "rtol": 1.3e-06,
+    "config": {
+      "real_features": 640,
+      "heads": 4,
+      "params": 6435764
+    },
+    "precision": {
+      "passed": true,
+      "outputs": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 2.1457672119140625e-06,
+        "max_relative_l2": 7.883356285846969e-07,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      },
+      "gradients": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 4.76837158203125e-07,
+        "max_relative_l2": 1.431810274488517,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      }
+    },
+    "validation_and_warmup_ms": 2043.6090119183064,
+    "samples": [
+      [
+        {
+          "ms": 520.020155,
+          "peak_bytes": 1962091008,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 508.803015,
+          "peak_bytes": 1962091008,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 513.390381,
+          "peak_bytes": 1962091008,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 530.112103,
+          "peak_bytes": 1962091008,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 528.003918,
+          "peak_bytes": 1962091008,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 535.447352,
+          "peak_bytes": 1962091008,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 523.815778,
+          "peak_bytes": 1962091008,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 598.997392,
+          "peak_bytes": 1962091008,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 524.097401,
+          "peak_bytes": 1962091008,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 538.354007,
+          "peak_bytes": 1962091008,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 523.769802,
+          "peak_bytes": 1962091008,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 525.462682,
+          "peak_bytes": 1962091008,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 529.18358,
+          "peak_bytes": 1962091008,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 522.788667,
+          "peak_bytes": 1962091008,
+          "retained_graph_bytes": 0
+        }
+      ]
+    ]
+  },
+  {
+    "width": 32,
+    "scalars": 128,
+    "variant": "sparse_all",
+    "case": "inference",
+    "tokens": 1024,
+    "atol": 1e-05,
+    "rtol": 1.3e-06,
+    "config": {
+      "real_features": 640,
+      "heads": 4,
+      "params": 6435764
+    },
+    "precision": {
+      "passed": true,
+      "outputs": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 1.7881393432617188e-06,
+        "max_relative_l2": 8.559615501587293e-07,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      },
+      "gradients": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 4.76837158203125e-07,
+        "max_relative_l2": 1.4537141317954785,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      }
+    },
+    "validation_and_warmup_ms": 1936.833743005991,
+    "samples": [
+      [
+        {
+          "ms": 258.470253,
+          "peak_bytes": 88082432,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 201.579218,
+          "peak_bytes": 69660672,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 192.42293,
+          "peak_bytes": 88082432,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 248.868003,
+          "peak_bytes": 69660672,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 192.730831,
+          "peak_bytes": 88082432,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 195.407638,
+          "peak_bytes": 69660672,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 198.771507,
+          "peak_bytes": 88082432,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 202.367384,
+          "peak_bytes": 69660672,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 185.781634,
+          "peak_bytes": 88082432,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 189.351792,
+          "peak_bytes": 69660672,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 191.481171,
+          "peak_bytes": 88082432,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 193.091429,
+          "peak_bytes": 69660672,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 196.653205,
+          "peak_bytes": 88082432,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 196.690916,
+          "peak_bytes": 69660672,
+          "retained_graph_bytes": 0
+        }
+      ]
+    ]
+  },
+  {
+    "width": 32,
+    "scalars": 128,
+    "variant": "sparse_all",
+    "case": "forward",
+    "tokens": 1024,
+    "atol": 1e-05,
+    "rtol": 1.3e-06,
+    "config": {
+      "real_features": 640,
+      "heads": 4,
+      "params": 6435764
+    },
+    "precision": {
+      "passed": true,
+      "outputs": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 1.7881393432617188e-06,
+        "max_relative_l2": 8.559615501587293e-07,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      },
+      "gradients": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 4.76837158203125e-07,
+        "max_relative_l2": 1.4537141317954785,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      }
+    },
+    "validation_and_warmup_ms": 1936.833743005991,
+    "samples": [
+      [
+        {
+          "ms": 230.427896,
+          "peak_bytes": 1949815296,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 255.996733,
+          "peak_bytes": 1949815296,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 219.41974,
+          "peak_bytes": 1949815296,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 216.908445,
+          "peak_bytes": 1949815296,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 221.264376,
+          "peak_bytes": 1949815296,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 215.4997,
+          "peak_bytes": 1949815296,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 222.066602,
+          "peak_bytes": 1949815296,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 221.634311,
+          "peak_bytes": 1949815296,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 217.112066,
+          "peak_bytes": 1949815296,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 216.611667,
+          "peak_bytes": 1949815296,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 224.645115,
+          "peak_bytes": 1949815296,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 277.420253,
+          "peak_bytes": 1949815296,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 217.976047,
+          "peak_bytes": 1949815296,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 216.648121,
+          "peak_bytes": 1949815296,
+          "retained_graph_bytes": 0
+        }
+      ]
+    ]
+  },
+  {
+    "width": 32,
+    "scalars": 128,
+    "variant": "sparse_all",
+    "case": "backward",
+    "tokens": 1024,
+    "atol": 1e-05,
+    "rtol": 1.3e-06,
+    "config": {
+      "real_features": 640,
+      "heads": 4,
+      "params": 6435764
+    },
+    "precision": {
+      "passed": true,
+      "outputs": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 1.7881393432617188e-06,
+        "max_relative_l2": 8.559615501587293e-07,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      },
+      "gradients": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 4.76837158203125e-07,
+        "max_relative_l2": 1.4537141317954785,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      }
+    },
+    "validation_and_warmup_ms": 1936.833743005991,
+    "samples": [
+      [
+        {
+          "ms": 294.238806,
+          "peak_bytes": 20795904,
+          "retained_graph_bytes": 1941189120
+        },
+        {
+          "ms": 304.384123,
+          "peak_bytes": 2412032,
+          "retained_graph_bytes": 1941189120
+        }
+      ],
+      [
+        {
+          "ms": 297.650672,
+          "peak_bytes": 20795904,
+          "retained_graph_bytes": 1941189120
+        },
+        {
+          "ms": 305.659655,
+          "peak_bytes": 2412032,
+          "retained_graph_bytes": 1941189120
+        }
+      ],
+      [
+        {
+          "ms": 296.488412,
+          "peak_bytes": 20795904,
+          "retained_graph_bytes": 1941189120
+        },
+        {
+          "ms": 306.814463,
+          "peak_bytes": 2412032,
+          "retained_graph_bytes": 1941189120
+        }
+      ],
+      [
+        {
+          "ms": 298.99573,
+          "peak_bytes": 20795904,
+          "retained_graph_bytes": 1941189120
+        },
+        {
+          "ms": 302.172451,
+          "peak_bytes": 2412032,
+          "retained_graph_bytes": 1941189120
+        }
+      ],
+      [
+        {
+          "ms": 302.689443,
+          "peak_bytes": 20795904,
+          "retained_graph_bytes": 1941189120
+        },
+        {
+          "ms": 302.222837,
+          "peak_bytes": 2412032,
+          "retained_graph_bytes": 1941189120
+        }
+      ],
+      [
+        {
+          "ms": 299.549798,
+          "peak_bytes": 20795904,
+          "retained_graph_bytes": 1941189120
+        },
+        {
+          "ms": 301.436858,
+          "peak_bytes": 2412032,
+          "retained_graph_bytes": 1941189120
+        }
+      ],
+      [
+        {
+          "ms": 307.247564,
+          "peak_bytes": 20795904,
+          "retained_graph_bytes": 1941189120
+        },
+        {
+          "ms": 305.943525,
+          "peak_bytes": 2412032,
+          "retained_graph_bytes": 1941189120
+        }
+      ]
+    ]
+  },
+  {
+    "width": 32,
+    "scalars": 128,
+    "variant": "sparse_all",
+    "case": "train",
+    "tokens": 1024,
+    "atol": 1e-05,
+    "rtol": 1.3e-06,
+    "config": {
+      "real_features": 640,
+      "heads": 4,
+      "params": 6435764
+    },
+    "precision": {
+      "passed": true,
+      "outputs": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 1.7881393432617188e-06,
+        "max_relative_l2": 8.559615501587293e-07,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      },
+      "gradients": {
+        "passed": true,
+        "mismatched": 0,
+        "max_absolute": 4.76837158203125e-07,
+        "max_relative_l2": 1.4537141317954785,
+        "presence_mismatches": 0,
+        "tensors_failed": 0
+      }
+    },
+    "validation_and_warmup_ms": 1936.833743005991,
+    "samples": [
+      [
+        {
+          "ms": 526.263451,
+          "peak_bytes": 1962091008,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 523.020363,
+          "peak_bytes": 1949815296,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 536.419988,
+          "peak_bytes": 1962091008,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 523.126531,
+          "peak_bytes": 1949815296,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 526.872295,
+          "peak_bytes": 1962091008,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 533.060947,
+          "peak_bytes": 1949815296,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 599.405966,
+          "peak_bytes": 1962091008,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 512.096439,
+          "peak_bytes": 1949815296,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 587.781929,
+          "peak_bytes": 1962091008,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 564.523074,
+          "peak_bytes": 1949815296,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 524.496144,
+          "peak_bytes": 1962091008,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 515.779412,
+          "peak_bytes": 1949815296,
+          "retained_graph_bytes": 0
+        }
+      ],
+      [
+        {
+          "ms": 518.073556,
+          "peak_bytes": 1962091008,
+          "retained_graph_bytes": 0
+        },
+        {
+          "ms": 510.342182,
+          "peak_bytes": 1949815296,
+          "retained_graph_bytes": 0
+        }
+      ]
+    ]
+  }
+]

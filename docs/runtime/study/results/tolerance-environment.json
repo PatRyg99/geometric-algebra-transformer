@@ -1,0 +1,18 @@
+{
+  "date": "2026-11-26",
+  "implementation_commit": "a1e0d3d20647414f1afe7d19368f3917d6711337",
+  "base": "8f3122f",
+  "native": "6afc26f",
+  "branch": "runtime-tolerant-optimisations",
+  "atol": 1e-05,
+  "rtol": 1.3e-06,
+  "torch": "2.5.1+cu124",
+  "triton": "3.1.0",
+  "xformers": "0.0.29.post1",
+  "gpu": "Quadro RTX 6000 SM75",
+  "tf32": false,
+  "mixed_precision": false,
+  "tests_passed": 1608,
+  "tests_skipped": 1,
+  "recommended_flags": "attention,routing,norm,norm_fused,views,mlp_graph"
+}

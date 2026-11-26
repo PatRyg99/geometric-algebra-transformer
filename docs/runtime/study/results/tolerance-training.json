@@ -1,0 +1,530 @@
+[
+  {
+    "width": 8,
+    "scalars": 32,
+    "variant": "base",
+    "steps": [
+      {
+        "step": 0,
+        "precision": {
+          "passed": true,
+          "outputs": {
+            "global_relative_l2": 3.9762265600871066e-07,
+            "passed": true,
+            "mismatched": 0,
+            "max_absolute": 1.1920928955078125e-06,
+            "max_relative_l2": 1.2370089482249195e-06,
+            "presence_mismatches": 0,
+            "tensors_failed": 0
+          },
+          "gradients": {
+            "global_relative_l2": 2.680940478542284e-07,
+            "passed": true,
+            "mismatched": 0,
+            "max_absolute": 8.344650268554688e-07,
+            "max_relative_l2": 2.497062713610545,
+            "presence_mismatches": 0,
+            "tensors_failed": 0
+          }
+        },
+        "max_weight_absolute": 5.51566481590271e-05,
+        "weights_within_tolerance": false,
+        "finite": true
+      },
+      {
+        "step": 1,
+        "precision": {
+          "passed": true,
+          "outputs": {
+            "global_relative_l2": 7.150386852240088e-07,
+            "passed": true,
+            "mismatched": 0,
+            "max_absolute": 6.556510925292969e-07,
+            "max_relative_l2": 7.717598511749284e-07,
+            "presence_mismatches": 0,
+            "tensors_failed": 0
+          },
+          "gradients": {
+            "global_relative_l2": 4.645854723951267e-07,
+            "passed": true,
+            "mismatched": 0,
+            "max_absolute": 7.152557373046875e-07,
+            "max_relative_l2": 3.2742309379904952,
+            "presence_mismatches": 0,
+            "tensors_failed": 0
+          }
+        },
+        "max_weight_absolute": 0.00010276958346366882,
+        "weights_within_tolerance": false,
+        "finite": true
+      },
+      {
+        "step": 2,
+        "precision": {
+          "passed": true,
+          "outputs": {
+            "global_relative_l2": 5.675975691759822e-07,
+            "passed": true,
+            "mismatched": 0,
+            "max_absolute": 2.980232238769531e-07,
+            "max_relative_l2": 1.7057862492393449e-06,
+            "presence_mismatches": 0,
+            "tensors_failed": 0
+          },
+          "gradients": {
+            "global_relative_l2": 3.3958384101962277e-07,
+            "passed": true,
+            "mismatched": 0,
+            "max_absolute": 2.980232238769531e-07,
+            "max_relative_l2": 3.2065755925939436,
+            "presence_mismatches": 0,
+            "tensors_failed": 0
+          }
+        },
+        "max_weight_absolute": 0.00013387203216552734,
+        "weights_within_tolerance": false,
+        "finite": true
+      }
+    ]
+  },
+  {
+    "width": 8,
+    "scalars": 32,
+    "variant": "checkpointed_lora",
+    "steps": [
+      {
+        "step": 0,
+        "precision": {
+          "passed": true,
+          "outputs": {
+            "global_relative_l2": 3.7378898257335583e-07,
+            "passed": true,
+            "mismatched": 0,
+            "max_absolute": 7.152557373046875e-07,
+            "max_relative_l2": 8.564876121859674e-07,
+            "presence_mismatches": 0,
+            "tensors_failed": 0
+          },
+          "gradients": {
+            "global_relative_l2": 2.2539564250034407e-07,
+            "passed": true,
+            "mismatched": 0,
+            "max_absolute": 6.109476089477539e-07,
+            "max_relative_l2": 1.638852470517667,
+            "presence_mismatches": 0,
+            "tensors_failed": 0
+          }
+        },
+        "max_weight_absolute": 4.8277899622917175e-05,
+        "weights_within_tolerance": false,
+        "finite": true
+      },
+      {
+        "step": 1,
+        "precision": {
+          "passed": true,
+          "outputs": {
+            "global_relative_l2": 8.208247477687145e-07,
+            "passed": true,
+            "mismatched": 0,
+            "max_absolute": 1.1026859283447266e-06,
+            "max_relative_l2": 1.0111075017011088e-06,
+            "presence_mismatches": 0,
+            "tensors_failed": 0
+          },
+          "gradients": {
+            "global_relative_l2": 4.556666095040645e-07,
+            "passed": true,
+            "mismatched": 0,
+            "max_absolute": 2.682209014892578e-07,
+            "max_relative_l2": 3.396597304035498,
+            "presence_mismatches": 0,
+            "tensors_failed": 0
+          }
+        },
+        "max_weight_absolute": 7.583200931549072e-05,
+        "weights_within_tolerance": false,
+        "finite": true
+      },
+      {
+        "step": 2,
+        "precision": {
+          "passed": true,
+          "outputs": {
+            "global_relative_l2": 6.516368757777646e-07,
+            "passed": true,
+            "mismatched": 0,
+            "max_absolute": 3.725290298461914e-07,
+            "max_relative_l2": 8.795454268897457e-07,
+            "presence_mismatches": 0,
+            "tensors_failed": 0
+          },
+          "gradients": {
+            "global_relative_l2": 3.602507013379391e-07,
+            "passed": true,
+            "mismatched": 0,
+            "max_absolute": 2.980232238769531e-07,
+            "max_relative_l2": 5.970051041152183,
+            "presence_mismatches": 0,
+            "tensors_failed": 0
+          }
+        },
+        "max_weight_absolute": 9.37432050704956e-05,
+        "weights_within_tolerance": false,
+        "finite": true
+      }
+    ]
+  },
+  {
+    "width": 16,
+    "scalars": 64,
+    "variant": "base",
+    "steps": [
+      {
+        "step": 0,
+        "precision": {
+          "passed": true,
+          "outputs": {
+            "global_relative_l2": 4.0379649725474347e-07,
+            "passed": true,
+            "mismatched": 0,
+            "max_absolute": 1.0728836059570312e-06,
+            "max_relative_l2": 6.237220125314473e-07,
+            "presence_mismatches": 0,
+            "tensors_failed": 0
+          },
+          "gradients": {
+            "global_relative_l2": 1.8852362758589936e-07,
+            "passed": true,
+            "mismatched": 0,
+            "max_absolute": 1.430511474609375e-06,
+            "max_relative_l2": 2.0018788167600157,
+            "presence_mismatches": 0,
+            "tensors_failed": 0
+          }
+        },
+        "max_weight_absolute": 5.621463060379028e-05,
+        "weights_within_tolerance": false,
+        "finite": true
+      },
+      {
+        "step": 1,
+        "precision": {
+          "passed": true,
+          "outputs": {
+            "global_relative_l2": 1.9314246983747786e-07,
+            "passed": true,
+            "mismatched": 0,
+            "max_absolute": 3.5762786865234375e-07,
+            "max_relative_l2": 5.896121739756146e-07,
+            "presence_mismatches": 0,
+            "tensors_failed": 0
+          },
+          "gradients": {
+            "global_relative_l2": 3.728191378953814e-07,
+            "passed": true,
+            "mismatched": 0,
+            "max_absolute": 2.086162567138672e-06,
+            "max_relative_l2": 3.067429795328316,
+            "presence_mismatches": 0,
+            "tensors_failed": 0
+          }
+        },
+        "max_weight_absolute": 8.741766214370728e-05,
+        "weights_within_tolerance": false,
+        "finite": true
+      },
+      {
+        "step": 2,
+        "precision": {
+          "passed": true,
+          "outputs": {
+            "global_relative_l2": 2.5141385639536487e-07,
+            "passed": true,
+            "mismatched": 0,
+            "max_absolute": 2.980232238769531e-07,
+            "max_relative_l2": 9.932835788547427e-07,
+            "presence_mismatches": 0,
+            "tensors_failed": 0
+          },
+          "gradients": {
+            "global_relative_l2": 2.4633706721213905e-07,
+            "passed": true,
+            "mismatched": 0,
+            "max_absolute": 5.960464477539062e-07,
+            "max_relative_l2": 2.11331385153073,
+            "presence_mismatches": 0,
+            "tensors_failed": 0
+          }
+        },
+        "max_weight_absolute": 0.00011016149073839188,
+        "weights_within_tolerance": false,
+        "finite": true
+      }
+    ]
+  },
+  {
+    "width": 16,
+    "scalars": 64,
+    "variant": "checkpointed_lora",
+    "steps": [
+      {
+        "step": 0,
+        "precision": {
+          "passed": true,
+          "outputs": {
+            "global_relative_l2": 3.6976831202583993e-07,
+            "passed": true,
+            "mismatched": 0,
+            "max_absolute": 8.344650268554688e-07,
+            "max_relative_l2": 5.861723576042876e-07,
+            "presence_mismatches": 0,
+            "tensors_failed": 0
+          },
+          "gradients": {
+            "global_relative_l2": 2.7740224358516977e-07,
+            "passed": true,
+            "mismatched": 0,
+            "max_absolute": 1.9073486328125e-06,
+            "max_relative_l2": 1.5719782243557339,
+            "presence_mismatches": 0,
+            "tensors_failed": 0
+          }
+        },
+        "max_weight_absolute": 0.00011232495307922363,
+        "weights_within_tolerance": false,
+        "finite": true
+      },
+      {
+        "step": 1,
+        "precision": {
+          "passed": true,
+          "outputs": {
+            "global_relative_l2": 2.866686012161264e-07,
+            "passed": true,
+            "mismatched": 0,
+            "max_absolute": 6.556510925292969e-07,
+            "max_relative_l2": 7.067801002697835e-07,
+            "presence_mismatches": 0,
+            "tensors_failed": 0
+          },
+          "gradients": {
+            "global_relative_l2": 5.511155937291455e-07,
+            "passed": true,
+            "mismatched": 0,
+            "max_absolute": 1.6689300537109375e-06,
+            "max_relative_l2": 1.6205703665964086,
+            "presence_mismatches": 0,
+            "tensors_failed": 0
+          }
+        },
+        "max_weight_absolute": 0.00011232588440179825,
+        "weights_within_tolerance": false,
+        "finite": true
+      },
+      {
+        "step": 2,
+        "precision": {
+          "passed": true,
+          "outputs": {
+            "global_relative_l2": 5.171471996515372e-07,
+            "passed": true,
+            "mismatched": 0,
+            "max_absolute": 3.8743019104003906e-07,
+            "max_relative_l2": 1.5301962183162034e-06,
+            "presence_mismatches": 0,
+            "tensors_failed": 0
+          },
+          "gradients": {
+            "global_relative_l2": 5.145524240933868e-07,
+            "passed": true,
+            "mismatched": 0,
+            "max_absolute": 9.5367431640625e-07,
+            "max_relative_l2": 3.919183588453085,
+            "presence_mismatches": 0,
+            "tensors_failed": 0
+          }
+        },
+        "max_weight_absolute": 0.00011232215911149979,
+        "weights_within_tolerance": false,
+        "finite": true
+      }
+    ]
+  },
+  {
+    "width": 32,
+    "scalars": 128,
+    "variant": "base",
+    "steps": [
+      {
+        "step": 0,
+        "precision": {
+          "passed": true,
+          "outputs": {
+            "global_relative_l2": 6.106565291055511e-07,
+            "passed": true,
+            "mismatched": 0,
+            "max_absolute": 2.0265579223632812e-06,
+            "max_relative_l2": 8.089060905701653e-07,
+            "presence_mismatches": 0,
+            "tensors_failed": 0
+          },
+          "gradients": {
+            "global_relative_l2": 2.799335938615582e-07,
+            "passed": true,
+            "mismatched": 0,
+            "max_absolute": 7.972121238708496e-07,
+            "max_relative_l2": 1.555653581457633,
+            "presence_mismatches": 0,
+            "tensors_failed": 0
+          }
+        },
+        "max_weight_absolute": 5.714641883969307e-05,
+        "weights_within_tolerance": false,
+        "finite": true
+      },
+      {
+        "step": 1,
+        "precision": {
+          "passed": false,
+          "outputs": {
+            "global_relative_l2": 6.307422225768937e-07,
+            "passed": true,
+            "mismatched": 0,
+            "max_absolute": 1.2516975402832031e-06,
+            "max_relative_l2": 1.1432870555243615e-06,
+            "presence_mismatches": 0,
+            "tensors_failed": 0
+          },
+          "gradients": {
+            "global_relative_l2": 2.355935587761213e-06,
+            "passed": false,
+            "mismatched": 14,
+            "max_absolute": 2.3663043975830078e-05,
+            "max_relative_l2": 1.8178490934268379,
+            "presence_mismatches": 0,
+            "tensors_failed": 8
+          }
+        },
+        "max_weight_absolute": 5.714595317840576e-05,
+        "weights_within_tolerance": false,
+        "finite": true
+      },
+      {
+        "step": 2,
+        "precision": {
+          "passed": false,
+          "outputs": {
+            "global_relative_l2": 5.663425101529748e-07,
+            "passed": true,
+            "mismatched": 0,
+            "max_absolute": 9.834766387939453e-07,
+            "max_relative_l2": 4.656691989623063e-06,
+            "presence_mismatches": 0,
+            "tensors_failed": 0
+          },
+          "gradients": {
+            "global_relative_l2": 2.6347161314625796e-06,
+            "passed": false,
+            "mismatched": 5,
+            "max_absolute": 5.7220458984375e-05,
+            "max_relative_l2": 2.135255868850147,
+            "presence_mismatches": 0,
+            "tensors_failed": 3
+          }
+        },
+        "max_weight_absolute": 5.713547579944134e-05,
+        "weights_within_tolerance": false,
+        "finite": true
+      }
+    ]
+  },
+  {
+    "width": 32,
+    "scalars": 128,
+    "variant": "checkpointed_lora",
+    "steps": [
+      {
+        "step": 0,
+        "precision": {
+          "passed": true,
+          "outputs": {
+            "global_relative_l2": 6.371821585499291e-07,
+            "passed": true,
+            "mismatched": 0,
+            "max_absolute": 1.1771917343139648e-06,
+            "max_relative_l2": 6.802912477486341e-07,
+            "presence_mismatches": 0,
+            "tensors_failed": 0
+          },
+          "gradients": {
+            "global_relative_l2": 3.1541550261347017e-07,
+            "passed": true,
+            "mismatched": 0,
+            "max_absolute": 9.5367431640625e-07,
+            "max_relative_l2": 1.2538913526162365,
+            "presence_mismatches": 0,
+            "tensors_failed": 0
+          }
+        },
+        "max_weight_absolute": 0.00010156631469726562,
+        "weights_within_tolerance": false,
+        "finite": true
+      },
+      {
+        "step": 1,
+        "precision": {
+          "passed": false,
+          "outputs": {
+            "global_relative_l2": 1.0808185799971126e-06,
+            "passed": true,
+            "mismatched": 0,
+            "max_absolute": 4.410743713378906e-06,
+            "max_relative_l2": 2.359629987018088e-06,
+            "presence_mismatches": 0,
+            "tensors_failed": 0
+          },
+          "gradients": {
+            "global_relative_l2": 3.147768094388761e-06,
+            "passed": false,
+            "mismatched": 11,
+            "max_absolute": 2.454221248626709e-05,
+            "max_relative_l2": 2.8548218639110923,
+            "presence_mismatches": 0,
+            "tensors_failed": 6
+          }
+        },
+        "max_weight_absolute": 0.00010156631469726562,
+        "weights_within_tolerance": false,
+        "finite": true
+      },
+      {
+        "step": 2,
+        "precision": {
+          "passed": false,
+          "outputs": {
+            "global_relative_l2": 1.0221282345241193e-06,
+            "passed": true,
+            "mismatched": 0,
+            "max_absolute": 1.7881393432617188e-06,
+            "max_relative_l2": 6.532639863904508e-06,
+            "presence_mismatches": 0,
+            "tensors_failed": 0
+          },
+          "gradients": {
+            "global_relative_l2": 4.307724018298695e-06,
+            "passed": false,
+            "mismatched": 13,
+            "max_absolute": 2.7179718017578125e-05,
+            "max_relative_l2": 2.058212365372189,
+            "presence_mismatches": 0,
+            "tensors_failed": 3
+          }
+        },
+        "max_weight_absolute": 0.0001015644520521164,
+        "weights_within_tolerance": false,
+        "finite": true
+      }
+    ]
+  }
+]

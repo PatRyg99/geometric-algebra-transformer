@@ -1,0 +1,1406 @@
+[
+  {
+    "width": 8,
+    "scalars": 32,
+    "variant": "accepted_graph",
+    "case": "inference",
+    "counted_dispatcher_flops": 4122126357,
+    "cuda_events": 3172,
+    "cuda_kernel_us": 17294.87700000019,
+    "copy_calls": 600,
+    "top_operators": [
+      {
+        "name": "aten::einsum",
+        "calls": 155,
+        "cpu_us": 207741.76800000007,
+        "cuda_us": 2842.8860000004115,
+        "flops": 0
+      },
+      {
+        "name": "aten::clone",
+        "calls": 388,
+        "cpu_us": 149004.02900000027,
+        "cuda_us": 1146.0000000005866,
+        "flops": 0
+      },
+      {
+        "name": "aten::reshape",
+        "calls": 889,
+        "cpu_us": 148339.3050000001,
+        "cuda_us": 781.1090000003678,
+        "flops": 0
+      },
+      {
+        "name": "aten::empty",
+        "calls": 796,
+        "cpu_us": 142841.6259999999,
+        "cuda_us": 0,
+        "flops": 0
+      },
+      {
+        "name": "aten::empty_like",
+        "calls": 407,
+        "cpu_us": 140119.28100000002,
+        "cuda_us": 0,
+        "flops": 0
+      },
+      {
+        "name": "cudaMalloc",
+        "calls": 2,
+        "cpu_us": 135806.443,
+        "cuda_us": 0,
+        "flops": 0
+      },
+      {
+        "name": "aten::linear",
+        "calls": 242,
+        "cpu_us": 42860.93299999992,
+        "cuda_us": 1512.9529999996757,
+        "flops": 0
+      },
+      {
+        "name": "aten::bmm",
+        "calls": 249,
+        "cpu_us": 38752.875999999786,
+        "cuda_us": 1968.2089999998993,
+        "flops": 3839866880
+      },
+      {
+        "name": "aten::addmm",
+        "calls": 168,
+        "cpu_us": 28514.94000000036,
+        "cuda_us": 1132.5140000000874,
+        "flops": 93605888
+      },
+      {
+        "name": "cudaLaunchKernel",
+        "calls": 2019,
+        "cpu_us": 16556.808000000856,
+        "cuda_us": 0,
+        "flops": 0
+      },
+      {
+        "name": "aten::matmul",
+        "calls": 81,
+        "cpu_us": 12500.19300000004,
+        "cuda_us": 393.94399999961934,
+        "flops": 0
+      },
+      {
+        "name": "aten::mm",
+        "calls": 81,
+        "cpu_us": 11838.53900000005,
+        "cuda_us": 393.94399999961934,
+        "flops": 175044608
+      },
+      {
+        "name": "aten::copy_",
+        "calls": 600,
+        "cpu_us": 9647.904999999795,
+        "cuda_us": 1308.4970000005233,
+        "flops": 0
+      },
+      {
+        "name": "aten::index",
+        "calls": 159,
+        "cpu_us": 7546.595000000133,
+        "cuda_us": 1020.5060000000867,
+        "flops": 0
+      },
+      {
+        "name": "aten::permute",
+        "calls": 1257,
+        "cpu_us": 6081.694999999265,
+        "cuda_us": 0,
+        "flops": 0
+      }
+    ]
+  },
+  {
+    "width": 8,
+    "scalars": 32,
+    "variant": "accepted_graph",
+    "case": "forward",
+    "counted_dispatcher_flops": 4122126357,
+    "cuda_events": 3202,
+    "cuda_kernel_us": 17547.92999999994,
+    "copy_calls": 506,
+    "top_operators": [
+      {
+        "name": "aten::linear",
+        "calls": 242,
+        "cpu_us": 40048.25099999996,
+        "cuda_us": 1511.0820000000504,
+        "flops": 0
+      },
+      {
+        "name": "aten::bmm",
+        "calls": 249,
+        "cpu_us": 32665.18699999996,
+        "cuda_us": 1963.1159999999932,
+        "flops": 3839866880
+      },
+      {
+        "name": "aten::addmm",
+        "calls": 168,
+        "cpu_us": 26580.020999999906,
+        "cuda_us": 1130.0950000000867,
+        "flops": 93605888
+      },
+      {
+        "name": "aten::einsum",
+        "calls": 61,
+        "cpu_us": 17131.45000000005,
+        "cuda_us": 892.5999999999617,
+        "flops": 0
+      },
+      {
+        "name": "cudaLaunchKernel",
+        "calls": 2049,
+        "cpu_us": 14919.663000000943,
+        "cuda_us": 0,
+        "flops": 0
+      },
+      {
+        "name": "aten::reshape",
+        "calls": 1216,
+        "cpu_us": 13885.756000000008,
+        "cuda_us": 778.3039999998759,
+        "flops": 0
+      },
+      {
+        "name": "aten::clone",
+        "calls": 388,
+        "cpu_us": 12183.662000000273,
+        "cuda_us": 1140.1259999998597,
+        "flops": 0
+      },
+      {
+        "name": "aten::matmul",
+        "calls": 81,
+        "cpu_us": 11227.340999999986,
+        "cuda_us": 394.5549999999639,
+        "flops": 0
+      },
+      {
+        "name": "aten::mm",
+        "calls": 81,
+        "cpu_us": 10706.737999999903,
+        "cuda_us": 394.5549999999639,
+        "flops": 175044608
+      },
+      {
+        "name": "aten::copy_",
+        "calls": 506,
+        "cpu_us": 8608.456000000026,
+        "cuda_us": 1305.0199999998908,
+        "flops": 0
+      },
+      {
+        "name": "aten::index",
+        "calls": 189,
+        "cpu_us": 7721.098999999888,
+        "cuda_us": 1143.6939999999458,
+        "flops": 0
+      },
+      {
+        "name": "aten::empty",
+        "calls": 796,
+        "cpu_us": 6222.2369999999055,
+        "cuda_us": 0,
+        "flops": 0
+      },
+      {
+        "name": "GraphFeedforward",
+        "calls": 15,
+        "cpu_us": 5464.951000000041,
+        "cuda_us": 7863.108999999928,
+        "flops": 0
+      },
+      {
+        "name": "_AddScalarCorrection",
+        "calls": 94,
+        "cpu_us": 4906.93099999997,
+        "cuda_us": 292.7599999999602,
+        "flops": 0
+      },
+      {
+        "name": "_fMHA",
+        "calls": 15,
+        "cpu_us": 4269.055000000011,
+        "cuda_us": 1221.59400000003,
+        "flops": 0
+      }
+    ]
+  },
+  {
+    "width": 8,
+    "scalars": 32,
+    "variant": "accepted_graph",
+    "case": "backward",
+    "counted_dispatcher_flops": 7460825745,
+    "cuda_events": 5863,
+    "cuda_kernel_us": 50540.267999999465,
+    "copy_calls": 584,
+    "top_operators": [
+      {
+        "name": "aten::mm",
+        "calls": 461,
+        "cpu_us": 62698.690000000264,
+        "cuda_us": 3697.4910000000855,
+        "flops": 529981440
+      },
+      {
+        "name": "autograd::engine::evaluate_function: AddmmBackward0",
+        "calls": 166,
+        "cpu_us": 59665.02200000018,
+        "cuda_us": 4254.415000000021,
+        "flops": 0
+      },
+      {
+        "name": "autograd::engine::evaluate_function: BmmBackward0",
+        "calls": 243,
+        "cpu_us": 51493.749000000025,
+        "cuda_us": 3523.0369999998647,
+        "flops": 0
+      },
+      {
+        "name": "AddmmBackward0",
+        "calls": 166,
+        "cpu_us": 50573.84599999974,
+        "cuda_us": 2625.370000000039,
+        "flops": 0
+      },
+      {
+        "name": "BmmBackward0",
+        "calls": 243,
+        "cpu_us": 48709.833999999915,
+        "cuda_us": 3523.0369999998647,
+        "flops": 0
+      },
+      {
+        "name": "aten::bmm",
+        "calls": 328,
+        "cpu_us": 44148.01299999987,
+        "cuda_us": 3523.0369999998647,
+        "flops": 6888863744
+      },
+      {
+        "name": "autograd::engine::evaluate_function: IndexBackward0",
+        "calls": 129,
+        "cpu_us": 27511.546000000093,
+        "cuda_us": 4320.107000000064,
+        "flops": 0
+      },
+      {
+        "name": "cudaLaunchKernel",
+        "calls": 3942,
+        "cpu_us": 25558.642000000393,
+        "cuda_us": 0,
+        "flops": 0
+      },
+      {
+        "name": "IndexBackward0",
+        "calls": 129,
+        "cpu_us": 24450.486999999972,
+        "cuda_us": 4075.3130000001956,
+        "flops": 0
+      },
+      {
+        "name": "autograd::engine::evaluate_function: MmBackward0",
+        "calls": 72,
+        "cpu_us": 22491.958000000057,
+        "cuda_us": 1096.1210000000647,
+        "flops": 0
+      },
+      {
+        "name": "MmBackward0",
+        "calls": 72,
+        "cpu_us": 21590.732999999967,
+        "cuda_us": 1072.1210000000465,
+        "flops": 0
+      },
+      {
+        "name": "aten::_index_put_impl_",
+        "calls": 129,
+        "cpu_us": 19882.01499999989,
+        "cuda_us": 3893.242000000103,
+        "flops": 0
+      },
+      {
+        "name": "autograd::engine::evaluate_function: ViewBackward0",
+        "calls": 805,
+        "cpu_us": 16671.388999999708,
+        "cuda_us": 640.0060000000931,
+        "flops": 0
+      },
+      {
+        "name": "autograd::engine::evaluate_function: GraphFeedforwardBackward",
+        "calls": 15,
+        "cpu_us": 14470.62700000007,
+        "cuda_us": 19379.23099999939,
+        "flops": 0
+      },
+      {
+        "name": "GraphFeedforwardBackward",
+        "calls": 15,
+        "cpu_us": 13884.057999999939,
+        "cuda_us": 19379.23099999939,
+        "flops": 0
+      }
+    ]
+  },
+  {
+    "width": 8,
+    "scalars": 32,
+    "variant": "accepted_graph",
+    "case": "train",
+    "counted_dispatcher_flops": 11582952110,
+    "cuda_events": 9089,
+    "cuda_kernel_us": 67842.31900000105,
+    "copy_calls": 1090,
+    "top_operators": [
+      {
+        "name": "aten::bmm",
+        "calls": 577,
+        "cpu_us": 78278.63899999893,
+        "cuda_us": 5452.235999999391,
+        "flops": 10728730624
+      },
+      {
+        "name": "aten::mm",
+        "calls": 542,
+        "cpu_us": 75959.62700000146,
+        "cuda_us": 4067.5840000004555,
+        "flops": 705026048
+      },
+      {
+        "name": "autograd::engine::evaluate_function: AddmmBackward0",
+        "calls": 166,
+        "cpu_us": 61385.517999999895,
+        "cuda_us": 4229.689000000653,
+        "flops": 0
+      },
+      {
+        "name": "AddmmBackward0",
+        "calls": 166,
+        "cpu_us": 52481.709999999905,
+        "cuda_us": 2607.272000000201,
+        "flops": 0
+      },
+      {
+        "name": "autograd::engine::evaluate_function: BmmBackward0",
+        "calls": 243,
+        "cpu_us": 50614.3299999999,
+        "cuda_us": 3502.0239999993355,
+        "flops": 0
+      },
+      {
+        "name": "BmmBackward0",
+        "calls": 243,
+        "cpu_us": 47917.973999999376,
+        "cuda_us": 3502.0239999993355,
+        "flops": 0
+      },
+      {
+        "name": "aten::linear",
+        "calls": 242,
+        "cpu_us": 42203.17100000002,
+        "cuda_us": 1501.6839999998501,
+        "flops": 0
+      },
+      {
+        "name": "cudaLaunchKernel",
+        "calls": 6015,
+        "cpu_us": 42029.61000000026,
+        "cuda_us": 0,
+        "flops": 0
+      },
+      {
+        "name": "aten::clone",
+        "calls": 798,
+        "cpu_us": 28986.607999999917,
+        "cuda_us": 2465.7480000000223,
+        "flops": 0
+      },
+      {
+        "name": "aten::addmm",
+        "calls": 168,
+        "cpu_us": 28049.829999999994,
+        "cuda_us": 1123.316999999849,
+        "flops": 93605888
+      },
+      {
+        "name": "aten::reshape",
+        "calls": 2883,
+        "cpu_us": 27156.80200000106,
+        "cuda_us": 1410.5549999996847,
+        "flops": 0
+      },
+      {
+        "name": "autograd::engine::evaluate_function: IndexBackward0",
+        "calls": 129,
+        "cpu_us": 26422.453000000183,
+        "cuda_us": 4297.977000000974,
+        "flops": 0
+      },
+      {
+        "name": "IndexBackward0",
+        "calls": 129,
+        "cpu_us": 23475.646999999997,
+        "cuda_us": 4053.913000000728,
+        "flops": 0
+      },
+      {
+        "name": "autograd::engine::evaluate_function: MmBackward0",
+        "calls": 72,
+        "cpu_us": 21633.13700000019,
+        "cuda_us": 1092.1870000003546,
+        "flops": 0
+      },
+      {
+        "name": "MmBackward0",
+        "calls": 72,
+        "cpu_us": 20739.560000000405,
+        "cuda_us": 1068.2510000002512,
+        "flops": 0
+      }
+    ]
+  },
+  {
+    "width": 16,
+    "scalars": 64,
+    "variant": "accepted_graph",
+    "case": "inference",
+    "counted_dispatcher_flops": 14618063402,
+    "cuda_events": 3211,
+    "cuda_kernel_us": 26823.25399999982,
+    "copy_calls": 600,
+    "top_operators": [
+      {
+        "name": "aten::einsum",
+        "calls": 155,
+        "cpu_us": 58670.60299999996,
+        "cuda_us": 4648.731999999976,
+        "flops": 0
+      },
+      {
+        "name": "aten::linear",
+        "calls": 242,
+        "cpu_us": 36003.277999999904,
+        "cuda_us": 2026.389000000052,
+        "flops": 0
+      },
+      {
+        "name": "aten::bmm",
+        "calls": 249,
+        "cpu_us": 32227.392000000193,
+        "cuda_us": 3331.0780000000436,
+        "flops": 13522137088
+      },
+      {
+        "name": "aten::addmm",
+        "calls": 168,
+        "cpu_us": 23925.1519999999,
+        "cuda_us": 1482.9330000001964,
+        "flops": 369008640
+      },
+      {
+        "name": "cudaLaunchKernel",
+        "calls": 2032,
+        "cpu_us": 14254.13799999969,
+        "cuda_us": 0,
+        "flops": 0
+      },
+      {
+        "name": "aten::clone",
+        "calls": 388,
+        "cpu_us": 11004.483000000073,
+        "cuda_us": 1748.118000000126,
+        "flops": 0
+      },
+      {
+        "name": "aten::matmul",
+        "calls": 81,
+        "cpu_us": 10460.454000000049,
+        "cuda_us": 557.2469999998511,
+        "flops": 0
+      },
+      {
+        "name": "aten::reshape",
+        "calls": 889,
+        "cpu_us": 10400.049999999737,
+        "cuda_us": 1213.525999999987,
+        "flops": 0
+      },
+      {
+        "name": "aten::mm",
+        "calls": 81,
+        "cpu_us": 9949.248000000025,
+        "cuda_us": 557.2469999998511,
+        "flops": 699795456
+      },
+      {
+        "name": "aten::copy_",
+        "calls": 600,
+        "cpu_us": 8076.756999999841,
+        "cuda_us": 1923.0330000001718,
+        "flops": 0
+      },
+      {
+        "name": "aten::index",
+        "calls": 159,
+        "cpu_us": 7110.843999999922,
+        "cuda_us": 1084.563999999853,
+        "flops": 0
+      },
+      {
+        "name": "aten::empty",
+        "calls": 796,
+        "cpu_us": 4875.9070000000065,
+        "cuda_us": 0,
+        "flops": 0
+      },
+      {
+        "name": "aten::permute",
+        "calls": 1257,
+        "cpu_us": 4709.415000000101,
+        "cuda_us": 0,
+        "flops": 0
+      },
+      {
+        "name": "aten::unsqueeze",
+        "calls": 1350,
+        "cpu_us": 4305.917999999743,
+        "cuda_us": 0,
+        "flops": 0
+      },
+      {
+        "name": "FusedNorm",
+        "calls": 40,
+        "cpu_us": 4077.6830000000555,
+        "cuda_us": 159.42499999998836,
+        "flops": 0
+      }
+    ]
+  },
+  {
+    "width": 16,
+    "scalars": 64,
+    "variant": "accepted_graph",
+    "case": "forward",
+    "counted_dispatcher_flops": 14618063402,
+    "cuda_events": 3241,
+    "cuda_kernel_us": 26953.696999999276,
+    "copy_calls": 506,
+    "top_operators": [
+      {
+        "name": "aten::linear",
+        "calls": 242,
+        "cpu_us": 40957.500000000175,
+        "cuda_us": 2016.0180000000082,
+        "flops": 0
+      },
+      {
+        "name": "aten::bmm",
+        "calls": 249,
+        "cpu_us": 33787.19500000013,
+        "cuda_us": 3324.4959999999587,
+        "flops": 13522137088
+      },
+      {
+        "name": "aten::addmm",
+        "calls": 168,
+        "cpu_us": 27261.457999999802,
+        "cuda_us": 1468.726000000026,
+        "flops": 369008640
+      },
+      {
+        "name": "aten::einsum",
+        "calls": 61,
+        "cpu_us": 17715.608000000015,
+        "cuda_us": 1357.9430000000448,
+        "flops": 0
+      },
+      {
+        "name": "cudaLaunchKernel",
+        "calls": 2062,
+        "cpu_us": 15882.920000000157,
+        "cuda_us": 0,
+        "flops": 0
+      },
+      {
+        "name": "aten::reshape",
+        "calls": 1216,
+        "cpu_us": 14267.916999999834,
+        "cuda_us": 1205.7830000000354,
+        "flops": 0
+      },
+      {
+        "name": "aten::clone",
+        "calls": 388,
+        "cpu_us": 12612.631999999961,
+        "cuda_us": 1729.7440000001857,
+        "flops": 0
+      },
+      {
+        "name": "aten::matmul",
+        "calls": 81,
+        "cpu_us": 11321.769000000142,
+        "cuda_us": 561.5959999999877,
+        "flops": 0
+      },
+      {
+        "name": "aten::mm",
+        "calls": 81,
+        "cpu_us": 10796.209999999934,
+        "cuda_us": 561.5959999999877,
+        "flops": 699795456
+      },
+      {
+        "name": "aten::copy_",
+        "calls": 506,
+        "cpu_us": 8904.146999999968,
+        "cuda_us": 1909.4610000001294,
+        "flops": 0
+      },
+      {
+        "name": "aten::index",
+        "calls": 189,
+        "cpu_us": 8522.432999999832,
+        "cuda_us": 1229.8469999995905,
+        "flops": 0
+      },
+      {
+        "name": "aten::empty",
+        "calls": 796,
+        "cpu_us": 6021.707000000104,
+        "cuda_us": 0,
+        "flops": 0
+      },
+      {
+        "name": "GraphFeedforward",
+        "calls": 15,
+        "cpu_us": 5892.958999999984,
+        "cuda_us": 13238.172999999762,
+        "flops": 0
+      },
+      {
+        "name": "_AddScalarCorrection",
+        "calls": 94,
+        "cpu_us": 5045.613999999917,
+        "cuda_us": 386.781999999921,
+        "flops": 0
+      },
+      {
+        "name": "_fMHA",
+        "calls": 15,
+        "cpu_us": 4562.363000000012,
+        "cuda_us": 2174.768000000011,
+        "flops": 0
+      }
+    ]
+  },
+  {
+    "width": 16,
+    "scalars": 64,
+    "variant": "accepted_graph",
+    "case": "backward",
+    "counted_dispatcher_flops": 27668619649,
+    "cuda_events": 5992,
+    "cuda_kernel_us": 78966.94499999855,
+    "copy_calls": 584,
+    "top_operators": [
+      {
+        "name": "aten::mm",
+        "calls": 461,
+        "cpu_us": 60838.79500000006,
+        "cuda_us": 3863.078000000255,
+        "flops": 2109325312
+      },
+      {
+        "name": "autograd::engine::evaluate_function: AddmmBackward0",
+        "calls": 166,
+        "cpu_us": 57312.64900000019,
+        "cuda_us": 4479.8790000000035,
+        "flops": 0
+      },
+      {
+        "name": "autograd::engine::evaluate_function: BmmBackward0",
+        "calls": 243,
+        "cpu_us": 51857.71100000036,
+        "cuda_us": 5943.256999999989,
+        "flops": 0
+      },
+      {
+        "name": "AddmmBackward0",
+        "calls": 166,
+        "cpu_us": 48389.603,
+        "cuda_us": 2670.2220000000734,
+        "flops": 0
+      },
+      {
+        "name": "BmmBackward0",
+        "calls": 243,
+        "cpu_us": 47436.84300000002,
+        "cuda_us": 5943.256999999989,
+        "flops": 0
+      },
+      {
+        "name": "aten::bmm",
+        "calls": 328,
+        "cpu_us": 43635.76500000036,
+        "cuda_us": 5943.256999999989,
+        "flops": 25475379200
+      },
+      {
+        "name": "autograd::engine::evaluate_function: IndexBackward0",
+        "calls": 129,
+        "cpu_us": 25961.367999999977,
+        "cuda_us": 5928.940999999334,
+        "flops": 0
+      },
+      {
+        "name": "cudaLaunchKernel",
+        "calls": 3987,
+        "cpu_us": 25088.789999999797,
+        "cuda_us": 0,
+        "flops": 0
+      },
+      {
+        "name": "IndexBackward0",
+        "calls": 129,
+        "cpu_us": 23011.651999999885,
+        "cuda_us": 5577.9019999993525,
+        "flops": 0
+      },
+      {
+        "name": "autograd::engine::evaluate_function: MmBackward0",
+        "calls": 72,
+        "cpu_us": 21499.442000000097,
+        "cuda_us": 1216.6990000002297,
+        "flops": 0
+      },
+      {
+        "name": "MmBackward0",
+        "calls": 72,
+        "cpu_us": 20630.516999999894,
+        "cuda_us": 1192.8560000001817,
+        "flops": 0
+      },
+      {
+        "name": "aten::_index_put_impl_",
+        "calls": 129,
+        "cpu_us": 18755.214999999986,
+        "cuda_us": 5356.10999999926,
+        "flops": 0
+      },
+      {
+        "name": "autograd::engine::evaluate_function: ViewBackward0",
+        "calls": 805,
+        "cpu_us": 14976.112000000056,
+        "cuda_us": 1032.601000000116,
+        "flops": 0
+      },
+      {
+        "name": "autograd::engine::evaluate_function: GraphFeedforwardBackward",
+        "calls": 15,
+        "cpu_us": 12801.08599999992,
+        "cuda_us": 33443.01499999952,
+        "flops": 0
+      },
+      {
+        "name": "GraphFeedforwardBackward",
+        "calls": 15,
+        "cpu_us": 12152.29000000002,
+        "cuda_us": 33443.01499999952,
+        "flops": 0
+      }
+    ]
+  },
+  {
+    "width": 16,
+    "scalars": 64,
+    "variant": "accepted_graph",
+    "case": "train",
+    "counted_dispatcher_flops": 42286683059,
+    "cuda_events": 9257,
+    "cuda_kernel_us": 106012.65100000323,
+    "copy_calls": 1090,
+    "top_operators": [
+      {
+        "name": "aten::mm",
+        "calls": 542,
+        "cpu_us": 113392.57700000094,
+        "cuda_us": 4426.834999999261,
+        "flops": 2809120768
+      },
+      {
+        "name": "aten::bmm",
+        "calls": 577,
+        "cpu_us": 104503.54500000103,
+        "cuda_us": 9287.231999999267,
+        "flops": 38997516288
+      },
+      {
+        "name": "autograd::engine::evaluate_function: AddmmBackward0",
+        "calls": 166,
+        "cpu_us": 96386.58699999948,
+        "cuda_us": 4483.274999999645,
+        "flops": 0
+      },
+      {
+        "name": "autograd::engine::evaluate_function: BmmBackward0",
+        "calls": 243,
+        "cpu_us": 82645.43700000056,
+        "cuda_us": 5962.4549999992305,
+        "flops": 0
+      },
+      {
+        "name": "AddmmBackward0",
+        "calls": 166,
+        "cpu_us": 81800.40699999957,
+        "cuda_us": 2672.0959999993793,
+        "flops": 0
+      },
+      {
+        "name": "BmmBackward0",
+        "calls": 243,
+        "cpu_us": 78072.12200000038,
+        "cuda_us": 5962.4549999992305,
+        "flops": 0
+      },
+      {
+        "name": "cudaLaunchKernel",
+        "calls": 6073,
+        "cpu_us": 55550.556999996086,
+        "cuda_us": 0,
+        "flops": 0
+      },
+      {
+        "name": "autograd::engine::evaluate_function: IndexBackward0",
+        "calls": 129,
+        "cpu_us": 42144.21099999966,
+        "cuda_us": 5935.911000000255,
+        "flops": 0
+      },
+      {
+        "name": "aten::linear",
+        "calls": 242,
+        "cpu_us": 41323.937999999675,
+        "cuda_us": 2015.5619999999808,
+        "flops": 0
+      },
+      {
+        "name": "IndexBackward0",
+        "calls": 129,
+        "cpu_us": 37467.04099999988,
+        "cuda_us": 5584.489000000001,
+        "flops": 0
+      },
+      {
+        "name": "autograd::engine::evaluate_function: MmBackward0",
+        "calls": 72,
+        "cpu_us": 37132.43100000007,
+        "cuda_us": 1217.8509999997914,
+        "flops": 0
+      },
+      {
+        "name": "MmBackward0",
+        "calls": 72,
+        "cpu_us": 35643.82899999927,
+        "cuda_us": 1194.2339999998803,
+        "flops": 0
+      },
+      {
+        "name": "aten::reshape",
+        "calls": 2883,
+        "cpu_us": 34362.614000002155,
+        "cuda_us": 2243.2519999998385,
+        "flops": 0
+      },
+      {
+        "name": "aten::clone",
+        "calls": 798,
+        "cpu_us": 32519.25599999936,
+        "cuda_us": 3766.6739999992833,
+        "flops": 0
+      },
+      {
+        "name": "aten::_index_put_impl_",
+        "calls": 132,
+        "cpu_us": 30462.511000000257,
+        "cuda_us": 5365.258999999583,
+        "flops": 0
+      }
+    ]
+  },
+  {
+    "width": 32,
+    "scalars": 128,
+    "variant": "accepted_graph",
+    "case": "inference",
+    "counted_dispatcher_flops": 54832301653,
+    "cuda_events": 3313,
+    "cuda_kernel_us": 50579.36900000008,
+    "copy_calls": 600,
+    "top_operators": [
+      {
+        "name": "aten::einsum",
+        "calls": 155,
+        "cpu_us": 61365.93599999991,
+        "cuda_us": 10097.857000000204,
+        "flops": 0
+      },
+      {
+        "name": "aten::linear",
+        "calls": 242,
+        "cpu_us": 37493.63400000002,
+        "cuda_us": 3090.5729999999057,
+        "flops": 0
+      },
+      {
+        "name": "aten::bmm",
+        "calls": 249,
+        "cpu_us": 33858.58799999999,
+        "cuda_us": 7180.979000000134,
+        "flops": 50514550784
+      },
+      {
+        "name": "aten::addmm",
+        "calls": 168,
+        "cpu_us": 25070.27399999999,
+        "cuda_us": 2138.6729999999416,
+        "flops": 1465204736
+      },
+      {
+        "name": "cudaLaunchKernel",
+        "calls": 2060,
+        "cpu_us": 14889.995999999905,
+        "cuda_us": 0,
+        "flops": 0
+      },
+      {
+        "name": "aten::clone",
+        "calls": 388,
+        "cpu_us": 11464.445999999843,
+        "cuda_us": 3578.0200000000154,
+        "flops": 0
+      },
+      {
+        "name": "aten::reshape",
+        "calls": 889,
+        "cpu_us": 10855.313999999895,
+        "cuda_us": 2745.356000000135,
+        "flops": 0
+      },
+      {
+        "name": "aten::matmul",
+        "calls": 81,
+        "cpu_us": 10731.456000000064,
+        "cuda_us": 965.9479999999567,
+        "flops": 0
+      },
+      {
+        "name": "aten::mm",
+        "calls": 81,
+        "cpu_us": 10214.768000000051,
+        "cuda_us": 965.9479999999567,
+        "flops": 2798397440
+      },
+      {
+        "name": "aten::index",
+        "calls": 159,
+        "cpu_us": 9932.994999999932,
+        "cuda_us": 1241.8149999999077,
+        "flops": 0
+      },
+      {
+        "name": "aten::copy_",
+        "calls": 600,
+        "cpu_us": 8397.967000000124,
+        "cuda_us": 3812.0330000001277,
+        "flops": 0
+      },
+      {
+        "name": "aten::nonzero",
+        "calls": 32,
+        "cpu_us": 7474.589000000058,
+        "cuda_us": 225.0489999998681,
+        "flops": 0
+      },
+      {
+        "name": "aten::empty",
+        "calls": 796,
+        "cpu_us": 6110.898999999772,
+        "cuda_us": 0,
+        "flops": 0
+      },
+      {
+        "name": "cudaStreamSynchronize",
+        "calls": 93,
+        "cpu_us": 5275.215000000046,
+        "cuda_us": 0,
+        "flops": 0
+      },
+      {
+        "name": "aten::permute",
+        "calls": 1257,
+        "cpu_us": 4921.178000000033,
+        "cuda_us": 0,
+        "flops": 0
+      }
+    ]
+  },
+  {
+    "width": 32,
+    "scalars": 128,
+    "variant": "accepted_graph",
+    "case": "forward",
+    "counted_dispatcher_flops": 54832301653,
+    "cuda_events": 3343,
+    "cuda_kernel_us": 50297.37599999956,
+    "copy_calls": 506,
+    "top_operators": [
+      {
+        "name": "aten::linear",
+        "calls": 242,
+        "cpu_us": 38847.781999999905,
+        "cuda_us": 3067.138999999971,
+        "flops": 0
+      },
+      {
+        "name": "aten::bmm",
+        "calls": 249,
+        "cpu_us": 31676.13799999999,
+        "cuda_us": 7182.362000000091,
+        "flops": 50514550784
+      },
+      {
+        "name": "aten::addmm",
+        "calls": 168,
+        "cpu_us": 25970.285999999982,
+        "cuda_us": 2107.1449999999368,
+        "flops": 1465204736
+      },
+      {
+        "name": "aten::einsum",
+        "calls": 61,
+        "cpu_us": 16688.64599999987,
+        "cuda_us": 2814.160000000005,
+        "flops": 0
+      },
+      {
+        "name": "cudaLaunchKernel",
+        "calls": 2090,
+        "cpu_us": 14923.673999999894,
+        "cuda_us": 0,
+        "flops": 0
+      },
+      {
+        "name": "aten::reshape",
+        "calls": 1216,
+        "cpu_us": 13490.741000000355,
+        "cuda_us": 2684.7569999997563,
+        "flops": 0
+      },
+      {
+        "name": "aten::clone",
+        "calls": 388,
+        "cpu_us": 11922.90700000005,
+        "cuda_us": 3514.4449999997637,
+        "flops": 0
+      },
+      {
+        "name": "aten::matmul",
+        "calls": 81,
+        "cpu_us": 10614.87100000001,
+        "cuda_us": 973.9470000000333,
+        "flops": 0
+      },
+      {
+        "name": "aten::index",
+        "calls": 189,
+        "cpu_us": 10492.874999999942,
+        "cuda_us": 1408.949000000126,
+        "flops": 0
+      },
+      {
+        "name": "aten::mm",
+        "calls": 81,
+        "cpu_us": 10112.941999999903,
+        "cuda_us": 973.9470000000333,
+        "flops": 2798397440
+      },
+      {
+        "name": "aten::copy_",
+        "calls": 506,
+        "cpu_us": 8415.991000000213,
+        "cuda_us": 3753.3259999997363,
+        "flops": 0
+      },
+      {
+        "name": "aten::nonzero",
+        "calls": 32,
+        "cpu_us": 7078.637000000024,
+        "cuda_us": 231.99500000014814,
+        "flops": 0
+      },
+      {
+        "name": "GraphFeedforward",
+        "calls": 15,
+        "cpu_us": 5655.237000000001,
+        "cuda_us": 27300.302999999632,
+        "flops": 0
+      },
+      {
+        "name": "cudaStreamSynchronize",
+        "calls": 93,
+        "cpu_us": 5218.845999999975,
+        "cuda_us": 0,
+        "flops": 0
+      },
+      {
+        "name": "aten::empty",
+        "calls": 796,
+        "cpu_us": 5090.947000000086,
+        "cuda_us": 0,
+        "flops": 0
+      }
+    ]
+  },
+  {
+    "width": 32,
+    "scalars": 128,
+    "variant": "accepted_graph",
+    "case": "backward",
+    "counted_dispatcher_flops": 106325249889,
+    "cuda_events": 6088,
+    "cuda_kernel_us": 124678.95199999989,
+    "copy_calls": 584,
+    "top_operators": [
+      {
+        "name": "aten::mm",
+        "calls": 461,
+        "cpu_us": 58874.47000000047,
+        "cuda_us": 4058.085000000141,
+        "flops": 8416100352
+      },
+      {
+        "name": "autograd::engine::evaluate_function: AddmmBackward0",
+        "calls": 166,
+        "cpu_us": 56296.02000000014,
+        "cuda_us": 4305.06999999992,
+        "flops": 0
+      },
+      {
+        "name": "autograd::engine::evaluate_function: BmmBackward0",
+        "calls": 243,
+        "cpu_us": 50005.35199999992,
+        "cuda_us": 10546.228999999395,
+        "flops": 0
+      },
+      {
+        "name": "AddmmBackward0",
+        "calls": 166,
+        "cpu_us": 47273.54299999989,
+        "cuda_us": 2658.5489999998863,
+        "flops": 0
+      },
+      {
+        "name": "BmmBackward0",
+        "calls": 243,
+        "cpu_us": 46417.59200000022,
+        "cuda_us": 10546.228999999395,
+        "flops": 0
+      },
+      {
+        "name": "aten::bmm",
+        "calls": 328,
+        "cpu_us": 42277.32399999989,
+        "cuda_us": 10546.228999999395,
+        "flops": 97741365248
+      },
+      {
+        "name": "autograd::engine::evaluate_function: IndexBackward0",
+        "calls": 129,
+        "cpu_us": 25092.31300000007,
+        "cuda_us": 7495.699000000052,
+        "flops": 0
+      },
+      {
+        "name": "cudaLaunchKernel",
+        "calls": 3938,
+        "cpu_us": 24132.78000000074,
+        "cuda_us": 0,
+        "flops": 0
+      },
+      {
+        "name": "IndexBackward0",
+        "calls": 129,
+        "cpu_us": 22186.850000000024,
+        "cuda_us": 6775.230000000142,
+        "flops": 0
+      },
+      {
+        "name": "autograd::engine::evaluate_function: MmBackward0",
+        "calls": 72,
+        "cpu_us": 20942.962999999927,
+        "cuda_us": 1419.6650000002955,
+        "flops": 0
+      },
+      {
+        "name": "MmBackward0",
+        "calls": 72,
+        "cpu_us": 20117.003999999877,
+        "cuda_us": 1399.5360000002547,
+        "flops": 0
+      },
+      {
+        "name": "aten::_index_put_impl_",
+        "calls": 129,
+        "cpu_us": 18004.293000000023,
+        "cuda_us": 6464.9580000000815,
+        "flops": 0
+      },
+      {
+        "name": "autograd::engine::evaluate_function: ViewBackward0",
+        "calls": 805,
+        "cpu_us": 16908.840000000706,
+        "cuda_us": 1693.11600000012,
+        "flops": 0
+      },
+      {
+        "name": "aten::clone",
+        "calls": 410,
+        "cpu_us": 13798.61799999994,
+        "cuda_us": 3207.6610000001892,
+        "flops": 0
+      },
+      {
+        "name": "aten::reshape",
+        "calls": 1667,
+        "cpu_us": 13464.241000000253,
+        "cuda_us": 1693.11600000012,
+        "flops": 0
+      }
+    ]
+  },
+  {
+    "width": 32,
+    "scalars": 128,
+    "variant": "accepted_graph",
+    "case": "train",
+    "counted_dispatcher_flops": 161157551550,
+    "cuda_events": 9455,
+    "cuda_kernel_us": 167067.11299999864,
+    "copy_calls": 1090,
+    "top_operators": [
+      {
+        "name": "aten::mm",
+        "calls": 542,
+        "cpu_us": 91037.34299999978,
+        "cuda_us": 4828.016999999416,
+        "flops": 11214497792
+      },
+      {
+        "name": "aten::bmm",
+        "calls": 577,
+        "cpu_us": 88865.50199999921,
+        "cuda_us": 16250.95100000002,
+        "flops": 148255916032
+      },
+      {
+        "name": "autograd::engine::evaluate_function: AddmmBackward0",
+        "calls": 166,
+        "cpu_us": 73659.49599999996,
+        "cuda_us": 4305.597999998776,
+        "flops": 0
+      },
+      {
+        "name": "autograd::engine::evaluate_function: BmmBackward0",
+        "calls": 243,
+        "cpu_us": 63770.43000000011,
+        "cuda_us": 10526.213999999774,
+        "flops": 0
+      },
+      {
+        "name": "AddmmBackward0",
+        "calls": 166,
+        "cpu_us": 62881.5959999997,
+        "cuda_us": 2656.294999999227,
+        "flops": 0
+      },
+      {
+        "name": "BmmBackward0",
+        "calls": 243,
+        "cpu_us": 60709.79400000023,
+        "cuda_us": 10526.213999999774,
+        "flops": 0
+      },
+      {
+        "name": "cudaLaunchKernel",
+        "calls": 6052,
+        "cpu_us": 44132.50599999857,
+        "cuda_us": 0,
+        "flops": 0
+      },
+      {
+        "name": "aten::linear",
+        "calls": 242,
+        "cpu_us": 40257.83599999992,
+        "cuda_us": 2486.1609999999364,
+        "flops": 0
+      },
+      {
+        "name": "autograd::engine::evaluate_function: IndexBackward0",
+        "calls": 129,
+        "cpu_us": 31856.406999999657,
+        "cuda_us": 7497.618000000133,
+        "flops": 0
+      },
+      {
+        "name": "autograd::engine::evaluate_function: MmBackward0",
+        "calls": 72,
+        "cpu_us": 28641.960999999865,
+        "cuda_us": 1417.3940000001458,
+        "flops": 0
+      },
+      {
+        "name": "aten::reshape",
+        "calls": 2883,
+        "cpu_us": 28623.397000001263,
+        "cuda_us": 4099.124000000344,
+        "flops": 0
+      },
+      {
+        "name": "IndexBackward0",
+        "calls": 129,
+        "cpu_us": 28335.945000000036,
+        "cuda_us": 6776.336999999621,
+        "flops": 0
+      },
+      {
+        "name": "MmBackward0",
+        "calls": 72,
+        "cpu_us": 27608.199999999517,
+        "cuda_us": 1397.2040000002016,
+        "flops": 0
+      },
+      {
+        "name": "aten::clone",
+        "calls": 798,
+        "cpu_us": 27048.399999999645,
+        "cuda_us": 6341.814999999568,
+        "flops": 0
+      },
+      {
+        "name": "aten::addmm",
+        "calls": 168,
+        "cpu_us": 26838.105000000243,
+        "cuda_us": 1722.6179999999522,
+        "flops": 1465204736
+      }
+    ]
+  }
+]
