@@ -47,3 +47,20 @@ def test_norm_clamp_and_nonstandard_channel_axis(width):
     x[:, :, 0] = torch.tensor([0., 1., 2.])
     expected = 2 * x / reference(x, x).mean(0, keepdim=True).clamp_min(1.).sqrt()
     bits(equi_layer_norm(x, channel_dim=0, gain=2., epsilon=1.), expected)
+
+
+@pytest.mark.parametrize("device", ["cpu"] + (["cuda"] if torch.cuda.is_available() else []))
+@pytest.mark.parametrize("width", [8, 16, 32])
+def test_shared_gather_special_cotangents(device, width):
+    patterns = [0, -2147483648, 1, 0x600000, 0x800000, 0x3f800000,
+                0x7f800000, -0x00800000, 0x7f800001, 0x7fc00012, -0x003ffff2]
+    values = torch.tensor(patterns, device=device, dtype=torch.int32).view(torch.float32)
+    x = values[:, None, None, None].expand(-1, len(values), width, 16).clone().requires_grad_()
+    cotangent = values[None, :, None, None].expand(len(values), -1, width, 1)
+    result, expected = inner_product(x, x), reference(x, x)
+    bits(result, expected)
+    a, = torch.autograd.grad(result, x, cotangent, create_graph=True)
+    b, = torch.autograd.grad(expected, x, cotangent, create_graph=True)
+    bits(a, b)
+    seed = torch.ones_like(x)
+    bits(torch.autograd.grad(a, x, seed)[0], torch.autograd.grad(b, x, seed)[0])
