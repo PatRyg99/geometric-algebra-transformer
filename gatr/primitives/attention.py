@@ -12,6 +12,7 @@ from xformers.ops import AttentionBias, memory_efficient_attention
 
 from gatr.primitives.dual import join_norm
 from gatr.primitives.invariants import inner_product
+from gatr.utils.fused_cuda import enabled as fused_cuda_enabled
 from gatr.utils.einsum import gatr_cache, gatr_einsum
 from gatr.utils.misc import minimum_autocast_precision
 from gatr.utils.tensors import expand_pairwise, to_nd
@@ -33,6 +34,19 @@ _MASKED_OUT = float("-inf")
 
 # Force the use of xformers attention, even when no xformers attention mask is provided:
 FORCE_XFORMERS = False
+
+
+@gatr_cache
+def _attention_indices(device, indices):
+    # Advanced-index backward may save this selector after a no-grad first call.
+    with torch.inference_mode(False):
+        return torch.tensor(indices, dtype=torch.long, device=device)
+
+
+def _select_components(tensor, indices):
+    if not tensor.is_cuda or torch.compiler.is_compiling():
+        return tensor[..., indices]
+    return tensor[..., _attention_indices(tensor.device, tuple(indices))]
 
 
 def sdp_attention(
@@ -256,7 +270,7 @@ def _build_dist_vec(tri: Tensor, basis: Tensor, normalizer: Callable[[Tensor], T
     outputs : Tensor
         Batch of 5D vectors
     """
-    tri_normed = tri * normalizer(tri[..., [3]])
+    tri_normed = tri * normalizer(_select_components(tri, [3]))
     vec = gatr_einsum("xyz,...x,...y->...z", basis, tri_normed, tri_normed)
     return vec
 
@@ -361,9 +375,12 @@ def geometric_attention(
     num_s_channels_qk = q_s.shape[-1]
 
     # A saved view would keep the entire projection alive until backward.
-    tri_index = _TRIVECTOR_IDX if torch.is_grad_enabled() else slice(11, 15)
-    q_tri = q_mv[..., tri_index]
-    k_tri = k_mv[..., tri_index]
+    if torch.is_grad_enabled():
+        q_tri = _select_components(q_mv, _TRIVECTOR_IDX)
+        k_tri = _select_components(k_mv, _TRIVECTOR_IDX)
+    else:
+        q_tri = q_mv[..., 11:15]
+        k_tri = k_mv[..., 11:15]
 
     basis_q, basis_k = _build_dist_basis(q_tri.device, q_tri.dtype)
 
@@ -372,42 +389,49 @@ def geometric_attention(
     if weights is not None:
         q_dist = q_dist * weights[..., None].to(q_dist.dtype)
 
-    # cat materialises each output once; the padding can share one scalar.
-    zero = q_mv.new_zeros(())
-
     num_channels_qk = num_mv_channels_qk * (7 + 5) + num_s_channels_qk
     num_channels_v = num_mv_channels_v * 16 + num_s_channels_v
     num_channels = max(num_channels_qk, num_channels_v)
     num_channels = 8 * -(-num_channels // 8)  # Ceil to multiple of 8
 
-    q = torch.cat(
-        [
-            rearrange(q_mv[..., _INNER_PRODUCT_WO_TRI_IDX], "... c x -> ... (c x)"),
-            rearrange(q_dist, "... c d -> ... (c d)"),
-            q_s,
-            zero.expand(*q_s.shape[:3], num_channels - num_channels_qk),
-        ],
-        -1,
-    )
-    k = torch.cat(
-        [
-            rearrange(k_mv[..., _INNER_PRODUCT_WO_TRI_IDX], "... c x -> ... (c x)"),
-            rearrange(k_dist, "... c d -> ... (c d)"),
-            k_s,
-            zero.expand(*k_s.shape[:3], num_channels - num_channels_qk),
-        ],
-        -1,
-    )
+    scale = math.sqrt(num_channels / num_channels_qk)
+    if _use_fused_attention_pack(q_mv, k_mv, v_mv, q_s, k_s, v_s, q_dist, k_dist, attn_mask):
+        from ._triton_attention import PackAttention
 
-    v = torch.cat(
-        [
-            rearrange(v_mv, "... c x -> ... (c x)"),
-            v_s,
-            zero.expand(*v_s.shape[:3], num_channels - num_channels_v),
-        ],
-        -1,
-    )
-    k = k * math.sqrt(num_channels / num_channels_qk)  # Correct for zero padding
+        q = PackAttention.apply(q_mv, q_dist, q_s, num_channels, 1.0)
+        k = PackAttention.apply(k_mv, k_dist, k_s, num_channels, scale)
+        v = PackAttention.apply(v_mv, None, v_s, num_channels, 1.0)
+    else:
+        # The padding can share one scalar.
+        zero = q_mv.new_zeros(())
+        q = torch.cat(
+            [
+                rearrange(_select_components(q_mv, _INNER_PRODUCT_WO_TRI_IDX), "... c x -> ... (c x)"),
+                rearrange(q_dist, "... c d -> ... (c d)"),
+                q_s,
+                zero.expand(*q_s.shape[:3], num_channels - num_channels_qk),
+            ],
+            -1,
+        )
+        k = torch.cat(
+            [
+                rearrange(_select_components(k_mv, _INNER_PRODUCT_WO_TRI_IDX), "... c x -> ... (c x)"),
+                rearrange(k_dist, "... c d -> ... (c d)"),
+                k_s,
+                zero.expand(*k_s.shape[:3], num_channels - num_channels_qk),
+            ],
+            -1,
+        )
+
+        v = torch.cat(
+            [
+                rearrange(v_mv, "... c x -> ... (c x)"),
+                v_s,
+                zero.expand(*v_s.shape[:3], num_channels - num_channels_v),
+            ],
+            -1,
+        )
+        k = k * scale  # Correct for zero padding
     q, k, v_out = _sdpa_graph_breaking(q, k, v, attn_mask=attn_mask)
 
     v_out_mv = rearrange(v_out[..., : num_mv_channels_v * 16], "... (c x) -> ...  c x", x=16)
@@ -417,6 +441,29 @@ def geometric_attention(
     v_out_s = v_out_s.view(*bh_shape, *v_out_s.shape[-2:])
 
     return v_out_mv, v_out_s
+
+
+
+def _use_fused_attention_pack(q_mv, k_mv, v_mv, q_s, k_s, v_s, q_dist, k_dist, attn_mask):
+    if (
+        torch.compiler.is_compiling()
+        or torch.is_autocast_enabled()
+        or torch._C._are_functorch_transforms_active()
+        or not (FORCE_XFORMERS or isinstance(attn_mask, AttentionBias))
+        or not fused_cuda_enabled("attention", q_mv.device)
+    ):
+        return False
+    tensors = q_mv, k_mv, v_mv, q_s, k_s, v_s, q_dist, k_dist
+    return (
+        all(t.device == q_mv.device and t.dtype == torch.float32 and t.shape[0] == 1 and t.numel()
+            for t in tensors)
+        and all(mv.shape[-1] == 16 and mv.shape[:3] == scalars.shape[:3]
+                for mv, scalars in ((q_mv, q_s), (k_mv, k_s), (v_mv, v_s)))
+        and q_mv.shape[-2] == k_mv.shape[-2]
+        and q_s.shape[-1] == k_s.shape[-1]
+        and q_dist.shape == (*q_mv.shape[:-1], 5)
+        and k_dist.shape == (*k_mv.shape[:-1], 5)
+    )
 
 
 @torch.compiler.disable
