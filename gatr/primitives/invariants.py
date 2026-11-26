@@ -69,13 +69,8 @@ def inner_product(x: torch.Tensor, y: torch.Tensor) -> torch.Tensor:
 
     selector = _inner_product_indices(x.device)
     selected_x = x[..., selector]
-    # The selector contains unique indices. For a real self product the two
-    # cotangents can be added before scattering them back to the same input.
-    if x is y and (
-        not torch.is_grad_enabled() or not x.requires_grad
-        or (x.device.type in ("cpu", "cuda") and x.dtype in
-            (torch.float16, torch.bfloat16, torch.float32, torch.float64))
-    ):
+    # Keep the original two gradient paths when autograd is recording.
+    if x is y and not (torch.is_grad_enabled() and x.requires_grad):
         selected_y = selected_x
     else:
         selected_y = y[..., selector]
