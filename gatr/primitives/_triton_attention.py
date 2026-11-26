@@ -133,7 +133,10 @@ def _reference_backward(ctx, grad):
         )
     direct = grad[..., : 7 * c].reshape(*grad.shape[:-1], c, 7)
     mv = direct.new_zeros((*direct.shape[:-1], 16))
-    mv[..., _attention_indices(grad.device, tuple(_INNER_PRODUCT_WO_TRI_IDX))] = direct
+    selector = _attention_indices(grad.device, tuple(_INNER_PRODUCT_WO_TRI_IDX))
+    indices = [None] * (mv.ndim - 1) + [selector]
+    # Use the same zero-initialized accumulation as advanced-index backward.
+    mv = torch.ops.aten.index_put.default(mv, indices, direct, True)
     return (
         mv,
         grad[..., 7 * c : 12 * c].reshape(*grad.shape[:-1], c, 5),

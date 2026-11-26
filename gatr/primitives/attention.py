@@ -400,6 +400,9 @@ def geometric_attention(
 
         q = PackAttention.apply(q_mv, q_dist, q_s, num_channels, 1.0)
         k = PackAttention.apply(k_mv, k_dist, k_s, num_channels, scale)
+        if scale == 1.0:
+            # The reference multiply also quiets signaling NaNs at unit scale.
+            k = k * scale
         v = PackAttention.apply(v_mv, None, v_s, num_channels, 1.0)
     else:
         # The padding can share one scalar.
@@ -441,8 +444,6 @@ def geometric_attention(
     v_out_s = v_out_s.view(*bh_shape, *v_out_s.shape[-2:])
 
     return v_out_mv, v_out_s
-
-
 
 def _use_fused_attention_pack(q_mv, k_mv, v_mv, q_s, k_s, v_s, q_dist, k_dist, attn_mask):
     if (
