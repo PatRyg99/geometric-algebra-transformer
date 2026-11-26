@@ -26,7 +26,7 @@ _INNER_PRODUCT_IDX = [0, 2, 3, 4, 8, 9, 10, 14]
 # Scalar, non-ideal part of vector and bivector; no trivectors:
 _INNER_PRODUCT_WO_TRI_IDX = [0, 2, 3, 4, 8, 9, 10]
 # Trivector indices (ideal part first):
-_TRIVECTOR_IDX = [11, 12, 13, 14]
+_TRIVECTOR_IDX = slice(11, 15)
 
 # Masked out attention logits are set to this constant (a finite replacement for -inf):
 _MASKED_OUT = float("-inf")
@@ -370,8 +370,8 @@ def geometric_attention(
     if weights is not None:
         q_dist = q_dist * weights[..., None].to(q_dist.dtype)
 
-    device = q_mv.device
-    dtype = q_mv.dtype
+    # cat materialises each output once; the padding can share one scalar.
+    zero = q_mv.new_zeros(())
 
     num_channels_qk = num_mv_channels_qk * (7 + 5) + num_s_channels_qk
     num_channels_v = num_mv_channels_v * 16 + num_s_channels_v
@@ -383,7 +383,7 @@ def geometric_attention(
             rearrange(q_mv[..., _INNER_PRODUCT_WO_TRI_IDX], "... c x -> ... (c x)"),
             rearrange(q_dist, "... c d -> ... (c d)"),
             q_s,
-            torch.zeros(*q_s.shape[:3], num_channels - num_channels_qk, device=device, dtype=dtype),
+            zero.expand(*q_s.shape[:3], num_channels - num_channels_qk),
         ],
         -1,
     )
@@ -392,7 +392,7 @@ def geometric_attention(
             rearrange(k_mv[..., _INNER_PRODUCT_WO_TRI_IDX], "... c x -> ... (c x)"),
             rearrange(k_dist, "... c d -> ... (c d)"),
             k_s,
-            torch.zeros(*k_s.shape[:3], num_channels - num_channels_qk, device=device, dtype=dtype),
+            zero.expand(*k_s.shape[:3], num_channels - num_channels_qk),
         ],
         -1,
     )
@@ -401,7 +401,7 @@ def geometric_attention(
         [
             rearrange(v_mv, "... c x -> ... (c x)"),
             v_s,
-            torch.zeros(*v_s.shape[:3], num_channels - num_channels_v, device=device, dtype=dtype),
+            zero.expand(*v_s.shape[:3], num_channels - num_channels_v),
         ],
         -1,
     )
