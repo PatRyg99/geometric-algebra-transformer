@@ -1,6 +1,7 @@
 # Copyright (c) 2023 Qualcomm Technologies, Inc.
 # All rights reserved.
 from itertools import product
+from pathlib import Path
 from typing import Tuple
 
 import torch
@@ -44,26 +45,18 @@ def _compute_dualization(
 @gatr_cache
 @torch.no_grad()
 def _compute_efficient_join(device=torch.device("cpu"), dtype=torch.float32) -> torch.Tensor:
-    """Constructs a kernel for the join operation.
+    """Return the constant join table, including the sign of zero coefficients."""
+    if torch.device(device).type in ("cpu", "cuda") and dtype in (
+        torch.float16, torch.bfloat16, torch.float32, torch.float64
+    ):
+        filename = Path(__file__).with_name("data") / "equivariant_join.pt"
+        with torch.inference_mode(False):
+            return torch.load(filename, map_location="cpu", weights_only=True).to(device, dtype)
+    return _build_join_basis(device, dtype)
 
-    The kernel is such that join(x, y)_i = einsum(kernel_ijk, x_j, x_k).
 
-    For now, we do this in the simplest possible way: by computing the joins between two sets of
-    basis vectors. (Since the join is bilinear, that should be enough.)
-
-    Parameters
-    ----------
-    device : torch.device
-        Device
-    dtype : torch.dtype
-        Dtype
-
-    Returns
-    -------
-    kernel : torch.Tensor
-        Joint kernel
-    """
-
+def _build_join_basis(device, dtype):
+    """Construct the reference table from blade pairs for other backends and regeneration."""
     kernel = torch.zeros((16, 16, 16), dtype=dtype, device=device)
 
     for i in range(16):

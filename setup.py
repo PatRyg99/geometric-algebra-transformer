@@ -10,6 +10,7 @@ from setuptools import find_packages, setup
 extra_files: List[str] = [
     "primitives/data/geometric_product.pt",
     "primitives/data/outer_product.pt",
+    "primitives/data/equivariant_join.pt",
 ]
 
 _CURRENT_FOLDER = Path(__file__).parent
