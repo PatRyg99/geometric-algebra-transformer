@@ -26,7 +26,7 @@ def write_csv(name,rows):
     if not rows:return
     keys=list(dict.fromkeys(k for r in rows for k in r))
     with (HERE/name).open('w',newline='') as out:
-        writer=csv.DictWriter(out,fieldnames=keys);writer.writeheader();writer.writerows(rows)
+        writer=csv.DictWriter(out,fieldnames=keys,lineterminator="\n");writer.writeheader();writer.writerows(rows)
 
 
 def table(headers,rows):

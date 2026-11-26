@@ -1,6 +1,6 @@
 # Tolerance study measurements
 
-Final native comparison uses 31 alternating pairs; the prior comparison uses 21. 10,000 paired-median bootstrap resamples. 
+Final native comparison uses 31 alternating pairs; the prior comparison uses 21. 10,000 paired-median bootstrap resamples.
 
 ## Complete AB-GATr, native Qualcomm reference
 
