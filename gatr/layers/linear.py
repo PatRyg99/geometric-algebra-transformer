@@ -9,7 +9,26 @@ import torch
 from torch import nn
 
 from gatr.interface import embed_scalar
-from gatr.primitives.linear import NUM_PIN_LINEAR_BASIS_ELEMENTS, equi_linear
+from gatr.primitives.linear import (
+    NUM_PIN_LINEAR_BASIS_ELEMENTS,
+    _packed_projection,
+    _use_packed_projection,
+    equi_linear,
+)
+
+
+class _AddScalarCorrection(torch.autograd.Function):
+    """Update the scalar indices of an owning projection tensor."""
+
+    @staticmethod
+    def forward(ctx, projection, correction):
+        ctx.mark_dirty(projection)
+        projection[..., ::16].add_(correction)
+        return projection
+
+    @staticmethod
+    def backward(ctx, grad_output):
+        return grad_output, grad_output[..., ::16].contiguous()
 
 
 class EquiLinear(nn.Module):
@@ -156,14 +175,28 @@ class EquiLinear(nn.Module):
             Output scalars, if scalars are provided. Otherwise None.
         """
 
-        outputs_mv = equi_linear(multivectors, self.weight)  # (..., out_channels, 16)
+        return self._forward_with_weight(multivectors, scalars, self.weight)
 
-        if self.bias is not None:
-            bias = embed_scalar(self.bias)
-            outputs_mv = outputs_mv + bias
-
-        if self.s2mvs is not None and scalars is not None:
-            outputs_mv[..., 0] += self.s2mvs(scalars)
+    def _forward_with_weight(self, multivectors, scalars, weight):
+        if (
+            torch.is_grad_enabled()
+            and self.bias is None
+            and self.s2mvs is not None
+            and scalars is not None
+            and multivectors.shape[:-2] == scalars.shape[:-1]
+            and _use_packed_projection(multivectors, weight)
+        ):
+            packed = _packed_projection(multivectors, weight)
+            correction = self.s2mvs(scalars).reshape(1, packed.shape[1], weight.shape[0])
+            outputs_mv = _AddScalarCorrection.apply(packed, correction).reshape(
+                *multivectors.shape[:-2], weight.shape[0], 16
+            )
+        else:
+            outputs_mv = equi_linear(multivectors, weight)
+            if self.bias is not None:
+                outputs_mv = outputs_mv + embed_scalar(self.bias)
+            if self.s2mvs is not None and scalars is not None:
+                outputs_mv[..., 0] += self.s2mvs(scalars)
 
         if self.mvs2s is not None:
             outputs_s = self.mvs2s(multivectors[..., 0])
