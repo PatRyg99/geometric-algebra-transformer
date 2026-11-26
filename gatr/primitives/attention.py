@@ -496,7 +496,10 @@ def scaled_dot_product_attention(
     """Execute (vanilla) scaled dot-product attention.
 
     Dynamically dispatch to xFormers if attn_mask is an instance of xformers.ops.AttentionBias
-    or FORCE_XFORMERS is set, use torch otherwise.
+    or FORCE_XFORMERS is set, use torch otherwise. Auto mode falls back to native
+    varlen when xFormers has no supported kernel and the device, dtype, dimensions,
+    and plain block mask permit it. GATR_ATTENTION_BACKEND=varlen requests varlen
+    first. GATR_FUSED_CUDA=sdpa enables the validated matching-QKV specialization.
 
     Parameters
     ----------
