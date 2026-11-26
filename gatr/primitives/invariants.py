@@ -40,6 +40,13 @@ def compute_inner_product_mask(device=torch.device("cpu")) -> torch.Tensor:
 INNER_PRODUCT_INDICES = torch.arange(16)[compute_inner_product_mask()]
 
 
+@gatr_cache
+def _inner_product_indices(device):
+    # Index backward can save this tensor even if inference populated the cache.
+    with torch.inference_mode(False):
+        return INNER_PRODUCT_INDICES.to(device=device, copy=True)
+
+
 def inner_product(x: torch.Tensor, y: torch.Tensor) -> torch.Tensor:
     """Computes the inner product of multivectors f(x,y) = <x, y> = <~x y>_0.
 
@@ -60,11 +67,15 @@ def inner_product(x: torch.Tensor, y: torch.Tensor) -> torch.Tensor:
         Result. Batch dimensions are result of broadcasting between x and y.
     """
 
-    selector = INNER_PRODUCT_INDICES.to(x.device)
-    x = x[..., selector]
-    y = y[..., selector]
+    selector = _inner_product_indices(x.device)
+    selected_x = x[..., selector]
+    # Keep the original two gradient paths when autograd is recording.
+    if x is y and not (torch.is_grad_enabled() and x.requires_grad):
+        selected_y = selected_x
+    else:
+        selected_y = y[..., selector]
 
-    outputs = torch.einsum("... i, ... i -> ...", x, y)
+    outputs = torch.einsum("... i, ... i -> ...", selected_x, selected_y)
 
     # We want the output to have shape (..., 1)
     outputs = outputs.unsqueeze(-1)
