@@ -26,7 +26,7 @@ _INNER_PRODUCT_IDX = [0, 2, 3, 4, 8, 9, 10, 14]
 # Scalar, non-ideal part of vector and bivector; no trivectors:
 _INNER_PRODUCT_WO_TRI_IDX = [0, 2, 3, 4, 8, 9, 10]
 # Trivector indices (ideal part first):
-_TRIVECTOR_IDX = slice(11, 15)
+_TRIVECTOR_IDX = [11, 12, 13, 14]
 
 # Masked out attention logits are set to this constant (a finite replacement for -inf):
 _MASKED_OUT = float("-inf")
@@ -360,8 +360,10 @@ def geometric_attention(
     num_mv_channels_qk = q_mv.shape[-2]
     num_s_channels_qk = q_s.shape[-1]
 
-    q_tri = q_mv[..., _TRIVECTOR_IDX]
-    k_tri = k_mv[..., _TRIVECTOR_IDX]
+    # A saved view would keep the entire projection alive until backward.
+    tri_index = _TRIVECTOR_IDX if torch.is_grad_enabled() else slice(11, 15)
+    q_tri = q_mv[..., tri_index]
+    k_tri = k_mv[..., tri_index]
 
     basis_q, basis_k = _build_dist_basis(q_tri.device, q_tri.dtype)
 
