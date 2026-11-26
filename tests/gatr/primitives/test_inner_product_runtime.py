@@ -47,3 +47,20 @@ def test_norm_clamp_and_nonstandard_channel_axis(width):
     x[:, :, 0] = torch.tensor([0., 1., 2.])
     expected = 2 * x / reference(x, x).mean(0, keepdim=True).clamp_min(1.).sqrt()
     bits(equi_layer_norm(x, channel_dim=0, gain=2., epsilon=1.), expected)
+
+
+@pytest.mark.parametrize("device", ["cpu"] + (["cuda"] if torch.cuda.is_available() else []))
+@pytest.mark.parametrize("width", [8, 16, 32])
+def test_composed_normalization_gradient(device, width, monkeypatch):
+    # x feeds both the numerator and the norm. Autograd accumulates three
+    # contributions here, which exercises rounding absent in an isolated VJP.
+    import gatr.primitives.normalization as normalization
+
+    torch.manual_seed(6017 + width)
+    x = torch.randn(1, 128, width, 16, device=device, requires_grad=True)
+    actual = normalization.equi_layer_norm(x)
+    grad = torch.autograd.grad(actual.sum(), x)[0]
+    monkeypatch.setattr(normalization, "inner_product", reference)
+    expected = normalization.equi_layer_norm(x)
+    bits(actual, expected)
+    bits(grad, torch.autograd.grad(expected.sum(), x)[0])
