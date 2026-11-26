@@ -9,6 +9,7 @@ import torch
 from gatr.primitives.bilinear import outer_product
 from gatr.utils.einsum import gatr_cache, gatr_einsum
 from gatr.utils.misc import minimum_autocast_precision
+from gatr.utils.fused_cuda import enabled as fused_cuda_enabled
 
 # Flag which reference join implementations we're using
 _USE_EFFICIENT_JOIN = True
@@ -47,7 +48,10 @@ def _compute_dualization(
 def _compute_efficient_join(device=torch.device("cpu"), dtype=torch.float32) -> torch.Tensor:
     """Return the constant join table, including the sign of zero coefficients."""
     if torch.device(device).type in ("cpu", "cuda") and dtype in (
-        torch.float16, torch.bfloat16, torch.float32, torch.float64
+        torch.float16,
+        torch.bfloat16,
+        torch.float32,
+        torch.float64,
     ):
         filename = Path(__file__).with_name("data") / "equivariant_join.pt"
         with torch.inference_mode(False):
@@ -236,7 +240,11 @@ def efficient_equivariant_join(
     """
 
     kernel = _compute_efficient_join(x.device, x.dtype)
-    return reference[..., [14]] * gatr_einsum("i j k , ... j, ... k -> ... i", kernel, x, y)
+    if not torch.compiler.is_compiling() and fused_cuda_enabled("views", reference.device):
+        scalar = reference[..., 14:15]
+    else:
+        scalar = reference[..., [14]]
+    return scalar * gatr_einsum("i j k , ... j, ... k -> ... i", kernel, x, y)
 
 
 @minimum_autocast_precision(torch.float32)

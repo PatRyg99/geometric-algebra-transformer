@@ -9,6 +9,7 @@ import torch
 from torch import nn
 
 from gatr.interface import embed_scalar
+from gatr.utils.fused_cuda import enabled as fused_cuda_enabled
 from gatr.primitives.linear import (
     NUM_PIN_LINEAR_BASIS_ELEMENTS,
     _packed_projection,
@@ -178,6 +179,7 @@ class EquiLinear(nn.Module):
         return EquiLinear._forward_with_weight(self, multivectors, scalars, self.weight)
 
     def _forward_with_weight(self, multivectors, scalars, weight):
+        scalar_projection = None
         if (
             self.bias is None
             and self.s2mvs is not None
@@ -185,8 +187,20 @@ class EquiLinear(nn.Module):
             and multivectors.shape[:-2] == scalars.shape[:-1]
             and _use_packed_projection(multivectors, weight)
         ):
+            if (
+                self.s2s is not None
+                and fused_cuda_enabled("scalar_joint", multivectors.device)
+            ):
+                from ._joint_scalar import JointScalar
+
+                correction, scalar_projection = JointScalar.apply(
+                    scalars, self.s2mvs.weight, self.s2mvs.bias,
+                    self.s2s.weight, self.s2s.bias,
+                )
+            else:
+                correction = self.s2mvs(scalars)
             packed = _packed_projection(multivectors, weight)
-            correction = self.s2mvs(scalars).reshape(1, packed.shape[1], weight.shape[0])
+            correction = correction.reshape(1, packed.shape[1], weight.shape[0])
             outputs_mv = _AddScalarCorrection.apply(packed, correction).reshape(
                 *multivectors.shape[:-2], weight.shape[0], 16
             )
@@ -200,7 +214,9 @@ class EquiLinear(nn.Module):
         if self.mvs2s is not None:
             outputs_s = self.mvs2s(multivectors[..., 0])
             if self.s2s is not None and scalars is not None:
-                outputs_s = outputs_s + self.s2s(scalars)
+                outputs_s = outputs_s + (
+                    self.s2s(scalars) if scalar_projection is None else scalar_projection
+                )
         else:
             outputs_s = None
 

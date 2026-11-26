@@ -6,6 +6,7 @@ import torch
 from torch import nn
 
 from gatr.primitives.nonlinearities import gated_gelu, gated_relu, gated_sigmoid
+from gatr.utils.fused_cuda import enabled as fused_cuda_enabled
 
 
 class ScalarGatedNonlinearity(nn.Module):
@@ -58,7 +59,12 @@ class ScalarGatedNonlinearity(nn.Module):
             Output scalars
         """
 
-        gates = multivectors[..., [0]]
+        gates = (
+            multivectors[..., :1]
+            if not torch.compiler.is_compiling()
+            and fused_cuda_enabled("views", multivectors.device)
+            else multivectors[..., [0]]
+        )
         outputs_mv = self.gated_nonlinearity(multivectors, gates=gates)
         outputs_s = self.scalar_nonlinearity(scalars)
 

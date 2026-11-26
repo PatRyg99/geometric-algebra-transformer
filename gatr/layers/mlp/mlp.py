@@ -90,6 +90,24 @@ class GeoMLP(nn.Module):
             Output scalars, if scalars are provided. Otherwise None.
         """
 
+        from gatr.utils import fused_cuda
+
+        if "mlp_graph" not in fused_cuda._REQUESTED:
+            return self._forward_eager(multivectors, scalars, reference_mv)
+        from gatr.utils.cuda_graphs import graph_forward
+
+        return graph_forward(self, (multivectors, scalars, reference_mv))
+
+    def __getstate__(self):
+        state = super().__getstate__().copy()
+        state.pop("_cuda_graph_cache", None)
+        return state
+
+    def _apply(self, fn, recurse=True):
+        self.__dict__.pop("_cuda_graph_cache", None)
+        return super()._apply(fn, recurse=recurse)
+
+    def _forward_eager(self, multivectors, scalars, reference_mv):
         mv, s = multivectors, scalars
 
         for i, layer in enumerate(self.layers):

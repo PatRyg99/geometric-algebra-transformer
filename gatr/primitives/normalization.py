@@ -38,6 +38,25 @@ def equi_layer_norm(
         Normalized inputs.
     """
 
+    if (
+        x.is_cuda
+        and x.dtype == torch.float32
+        and x.ndim >= 2
+        and x.shape[-1] == 16
+        and 0 < x.shape[-2] <= 128
+        and x.numel()
+        and channel_dim in (-2, x.ndim - 2)
+        and type(gain) in (float, int)
+        and type(epsilon) in (float, int)
+        and not torch.is_autocast_enabled()
+        and not torch.compiler.is_compiling()
+        and not torch._C._are_functorch_transforms_active()
+        and fused_cuda_enabled("norm_fused", x.device)
+    ):
+        from ._triton_norm import FusedNorm
+
+        return FusedNorm.apply(x.contiguous(), float(gain), float(epsilon))
+
     # Compute mean_channels |inputs|^2
     squared_norms = inner_product(x, x)
     squared_norms = torch.mean(squared_norms, dim=channel_dim, keepdim=True)

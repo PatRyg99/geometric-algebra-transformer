@@ -5,6 +5,7 @@ from pathlib import Path
 import torch
 
 from gatr.utils.einsum import gatr_cache, gatr_einsum
+from gatr.utils.fused_cuda import enabled as fused_cuda_enabled
 
 _FILENAMES = {"gp": "geometric_product.pt", "outer": "outer_product.pt"}
 
@@ -58,6 +59,34 @@ def geometric_product(x: torch.Tensor, y: torch.Tensor) -> torch.Tensor:
     outputs : torch.Tensor with shape (..., 16)
         Result. Batch dimensions are result of broadcasting between x, y, and coeffs.
     """
+
+    if (
+        x.is_cuda
+        and x.device == y.device
+        and x.dtype == y.dtype == torch.float32
+        and x.ndim >= 2
+        and x.shape == y.shape
+        and x.shape[-1] == 16
+        and x.numel()
+        and not torch.is_autocast_enabled()
+        and not torch.compiler.is_compiling()
+        and not torch._C._are_functorch_transforms_active()
+        and (fused_cuda_enabled("flash", x.device) or fused_cuda_enabled("flash_aos", x.device))
+    ):
+        if fused_cuda_enabled("flash_aos", x.device):
+            from ._flash_clifford import geometric_product_aos
+
+            inputs = (
+                tensor.reshape(-1, tensor.shape[-2], 16).contiguous() for tensor in (x, y)
+            )
+            return geometric_product_aos(*inputs).reshape_as(x)
+        from ._flash_clifford import geometric_product as flash_product
+
+        inputs = (
+            tensor.reshape(-1, tensor.shape[-2], 16).movedim(2, 0).contiguous()
+            for tensor in (x, y)
+        )
+        return flash_product(*inputs).movedim(0, 2).reshape_as(x)
 
     # Select kernel on correct device
     gp = _load_bilinear_basis("gp", x.device, x.dtype)

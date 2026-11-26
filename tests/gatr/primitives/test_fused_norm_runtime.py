@@ -37,7 +37,9 @@ def test_gain_one_normalization(monkeypatch, width, layout):
     gain = torch.tensor(1.0, device=x.device) if layout == "tensor_gain" else 1.0
 
     def run(enabled):
-        monkeypatch.setattr(normalization, "fused_cuda_enabled", lambda *args: enabled)
+        monkeypatch.setattr(
+            normalization, "fused_cuda_enabled", lambda name, device: enabled and name == "norm"
+        )
         with torch.no_grad():
             inference = normalization.equi_layer_norm(x, gain=gain)
         y = normalization.equi_layer_norm(x, gain=gain)
