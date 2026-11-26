@@ -1,8 +1,11 @@
 # Copyright (c) 2024 Qualcomm Technologies, Inc.
 # All rights reserved.
 
+import math
+
 import torch
 
+from gatr.utils import einsum
 from gatr.utils.einsum import gatr_cache, gatr_einsum, gatr_einsum_with_path
 
 
@@ -109,6 +112,43 @@ def _compute_grade_involution(device=torch.device("cpu"), dtype=torch.float32) -
 NUM_PIN_LINEAR_BASIS_ELEMENTS = len(_compute_pin_equi_linear_basis())
 
 
+def _use_packed_projection(x: torch.Tensor, coeffs: torch.Tensor) -> bool:
+    """Use the eager CUDA FP32 layout where the native contraction has two BMMs."""
+    return (
+        einsum._gatr_einsum_with_path is einsum._einsum_with_path
+        and x.is_cuda
+        and x.dtype == coeffs.dtype == torch.float32
+        and not torch.is_autocast_enabled()
+        and not torch.compiler.is_compiling()
+        and not torch._C._are_functorch_transforms_active()
+        and x.ndim >= 2
+        and coeffs.ndim == 3
+        and x.shape[-1] == 16
+        and x.shape[-2] == coeffs.shape[1] > 1
+        and coeffs.shape[0] > 0
+        and coeffs.shape[-1] == NUM_PIN_LINEAR_BASIS_ELEMENTS
+        and x.numel() != 0
+    )
+
+
+def _packed_projection(x: torch.Tensor, coeffs: torch.Tensor) -> torch.Tensor:
+    """Return the owning BMM output before reshaping to the caller's token dimensions."""
+    out_channels, in_channels, num_basis = coeffs.shape
+    basis = _compute_pin_equi_linear_basis(x.device, x.dtype)
+    expanded = torch.bmm(
+        coeffs.reshape(1, out_channels * in_channels, num_basis),
+        basis.reshape(1, num_basis, 256),
+    )
+    # The reference einsum contracts over blade before input channel.
+    weight = (
+        expanded.reshape(out_channels, in_channels, 16, 16)
+        .permute(3, 1, 0, 2)
+        .reshape(1, 16 * in_channels, 16 * out_channels)
+    )
+    inputs = x.transpose(-1, -2).reshape(1, math.prod(x.shape[:-2]), 16 * in_channels)
+    return torch.bmm(inputs, weight)
+
+
 def equi_linear(x: torch.Tensor, coeffs: torch.Tensor) -> torch.Tensor:
     """Pin-equivariant linear map f(x) = sum_{a,j} coeffs_a W^a_ij x_j.
 
@@ -127,6 +167,9 @@ def equi_linear(x: torch.Tensor, coeffs: torch.Tensor) -> torch.Tensor:
     outputs : torch.Tensor with shape (..., 16)
         Result. Batch dimensions are result of broadcasting between x and coeffs.
     """
+    if _use_packed_projection(x, coeffs):
+        return _packed_projection(x, coeffs).reshape(*x.shape[:-2], coeffs.shape[0], 16)
+
     basis = _compute_pin_equi_linear_basis(x.device, x.dtype)
     return gatr_einsum_with_path(
         "y x a, a i j, ... x j -> ... y i", coeffs, basis, x, path=[0, 1, 0, 1]
