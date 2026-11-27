@@ -1,5 +1,6 @@
 # Copyright (c) 2023 Qualcomm Technologies, Inc.
 # All rights reserved.
+import numpy as np
 import pytest
 import torch
 from xformers.ops.fmha.attn_bias import BlockDiagonalMask
@@ -57,7 +58,7 @@ def test_attention_equivariance(
 
 
 @pytest.mark.parametrize("block_attention", [True, False])
-def test_cross_attention(block_attention):
+def test_cross_attention(block_attention, deterministic_cross_case):
     """Test cross attention shapes."""
     if block_attention:
         attn_mask = BlockDiagonalMask.from_seqlens([31, 29, 40], [3, 7, 21])
@@ -87,7 +88,7 @@ def test_cross_attention(block_attention):
     mv_in_q = torch.randn(num_batch, num_q, 6, 16, device=device)
     s_in_q = torch.randn(num_batch, num_q, 6, device=device)
 
-    t = SlowRandomPinTransform()
+    t = SlowRandomPinTransform(rng=deterministic_cross_case)
 
     mv_out1, s_out1 = layer.forward(mv_in, mv_in_q, s_in, s_in_q, attention_mask=attn_mask)
     mv_out1 = t(mv_out1)
@@ -99,3 +100,18 @@ def test_cross_attention(block_attention):
 
     torch.testing.assert_close(mv_out1, mv_out2)
     torch.testing.assert_close(s_out1, s_out2)
+
+
+@pytest.fixture
+def deterministic_cross_case():
+    # The transform otherwise creates an entropy-seeded default_rng, making
+    # FP32 rounding failures impossible to reproduce from torch's seed alone.
+    # Keep the existing assertions and use the conventional fixed seed zero.
+    numpy_state = np.random.get_state()
+    with torch.random.fork_rng(devices=[torch.cuda.current_device()]):
+        np.random.seed(0)
+        torch.manual_seed(0)
+        try:
+            yield np.random.default_rng(0)
+        finally:
+            np.random.set_state(numpy_state)

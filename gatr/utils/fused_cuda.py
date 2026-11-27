@@ -6,6 +6,10 @@ from importlib.metadata import PackageNotFoundError, version
 import torch
 
 _REQUESTED = frozenset(os.environ.get("GATR_FUSED_CUDA", "").split(","))
+# These earlier experimental forward paths failed the stronger coupled
+# gradient/optimizer checks. Keep legacy configuration strings loadable,
+# selecting the native implementation instead. Guarded gp_backward is separate.
+_RETIRED = frozenset(("flash", "flash_aos", "scalar_joint"))
 
 
 @lru_cache(None)
@@ -23,4 +27,4 @@ def _supported(device):
 
 
 def enabled(name, device):
-    return name in _REQUESTED and _supported(device)
+    return name not in _RETIRED and name in _REQUESTED and _supported(device)

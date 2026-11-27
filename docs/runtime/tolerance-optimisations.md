@@ -1,3 +1,5 @@
+> Historical report: profiles using `flash`, `flash_aos` or `scalar_joint` are superseded. Those forward flags now retain native behavior after stronger checks failed. See the [current validated report](attention-runtime/REPORT.md).
+
 # GATr runtime optimisation with accepted FP32 tolerances
 
 Work is on `runtime-tolerant-optimisations`, branched from `runtime-optimisations` at `8f3122f`. The package checkout is `geometric-algebra-transformer/` in the VASCUL-AID workspace. The native Qualcomm reference is pinned at `6afc26f`.

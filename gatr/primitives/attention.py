@@ -13,8 +13,8 @@ from xformers.ops import AttentionBias, memory_efficient_attention
 
 from gatr.primitives.dual import join_norm
 from gatr.primitives.invariants import inner_product
-from gatr.utils.fused_cuda import enabled as fused_cuda_enabled
 from gatr.utils.einsum import gatr_cache, gatr_einsum
+from gatr.utils.fused_cuda import enabled as fused_cuda_enabled
 from gatr.utils.misc import minimum_autocast_precision
 from gatr.utils.tensors import expand_pairwise, to_nd
 
@@ -39,8 +39,21 @@ FORCE_XFORMERS = False
 # Auto retains xFormers for supported calls and tries native varlen when the
 # original backend has no kernel. An explicit preference permits native varlen first.
 _ATTENTION_BACKEND = os.environ.get("GATR_ATTENTION_BACKEND", "auto")
-if _ATTENTION_BACKEND not in ("auto", "xformers", "varlen"):
-    raise ValueError("GATR_ATTENTION_BACKEND must be auto, xformers, or varlen")
+if _ATTENTION_BACKEND not in (
+    "auto",
+    "xformers",
+    "varlen",
+    "triton",
+    "triton_compact",
+    "compact",
+    "sdpa",
+    "compact_sdpa",
+    "compensated_backward",
+):
+    raise ValueError("Unsupported GATR_ATTENTION_BACKEND")
+_TRITON_PRECISION = os.environ.get("GATR_TRITON_PRECISION", "ieee")
+if _TRITON_PRECISION not in ("ieee", "tf32x3"):
+    raise ValueError("GATR_TRITON_PRECISION must be ieee or tf32x3")
 
 
 @gatr_cache
@@ -51,6 +64,20 @@ def _attention_indices(device, indices):
 
 
 def _select_components(tensor, indices):
+    if (
+        tensor.is_cuda
+        and tensor.dtype == torch.float32
+        and tensor.numel()
+        and not torch.compiler.is_compiling()
+        and not torch._C._are_functorch_transforms_active()
+        and fused_cuda_enabled("select", tensor.device)
+        and all(isinstance(i, int) for i in indices)
+        and len(set(indices)) == len(indices)
+        and all(0 <= i < tensor.shape[-1] for i in indices)
+    ):
+        from ._attention_select import select
+
+        return select(tensor, _attention_indices(tensor.device, tuple(indices)), indices)
     if not tensor.is_cuda or torch.compiler.is_compiling():
         return tensor[..., indices]
     return tensor[..., _attention_indices(tensor.device, tuple(indices))]
@@ -401,12 +428,21 @@ def geometric_attention(
     num_channels = max(num_channels_qk, num_channels_v)
     num_channels = 8 * -(-num_channels // 8)  # Ceil to multiple of 8
 
+    compact = (
+        _ATTENTION_BACKEND in ("compact", "compact_sdpa", "triton_compact", "compensated_backward")
+        and q_mv.is_cuda
+        and q_mv.dtype == torch.float32
+        and not torch.is_autocast_enabled("cuda")
+        and num_channels_qk < num_channels
+    )
+    qk_channels = 8 * -(-num_channels_qk // 8) if compact else num_channels
+
     scale = math.sqrt(num_channels / num_channels_qk)
     if _use_fused_attention_pack(q_mv, k_mv, v_mv, q_s, k_s, v_s, q_dist, k_dist, attn_mask):
         from ._triton_attention import PackAttention
 
-        q = PackAttention.apply(q_mv, q_dist, q_s, num_channels, 1.0)
-        k = PackAttention.apply(k_mv, k_dist, k_s, num_channels, scale)
+        q = PackAttention.apply(q_mv, q_dist, q_s, qk_channels, 1.0)
+        k = PackAttention.apply(k_mv, k_dist, k_s, qk_channels, scale)
         if scale == 1.0:
             # The reference multiply also quiets signaling NaNs at unit scale.
             k = k * scale
@@ -416,19 +452,23 @@ def geometric_attention(
         zero = q_mv.new_zeros(())
         q = torch.cat(
             [
-                rearrange(_select_components(q_mv, _INNER_PRODUCT_WO_TRI_IDX), "... c x -> ... (c x)"),
+                rearrange(
+                    _select_components(q_mv, _INNER_PRODUCT_WO_TRI_IDX), "... c x -> ... (c x)"
+                ),
                 rearrange(q_dist, "... c d -> ... (c d)"),
                 q_s,
-                zero.expand(*q_s.shape[:3], num_channels - num_channels_qk),
+                zero.expand(*q_s.shape[:3], qk_channels - num_channels_qk),
             ],
             -1,
         )
         k = torch.cat(
             [
-                rearrange(_select_components(k_mv, _INNER_PRODUCT_WO_TRI_IDX), "... c x -> ... (c x)"),
+                rearrange(
+                    _select_components(k_mv, _INNER_PRODUCT_WO_TRI_IDX), "... c x -> ... (c x)"
+                ),
                 rearrange(k_dist, "... c d -> ... (c d)"),
                 k_s,
-                zero.expand(*k_s.shape[:3], num_channels - num_channels_qk),
+                zero.expand(*k_s.shape[:3], qk_channels - num_channels_qk),
             ],
             -1,
         )
@@ -442,7 +482,12 @@ def geometric_attention(
             -1,
         )
         k = k * scale  # Correct for zero padding
-    q, k, v_out = _sdpa_graph_breaking(q, k, v, attn_mask=attn_mask)
+    if compact:
+        # Keep the original K multiplication and original softmax scale. Only
+        # remove known zero columns; rescaling by the new width changes rounding.
+        v_out = _compact_sdpa(q, k, v, attn_mask, num_channels**-0.5)
+    else:
+        q, k, v_out = _sdpa_graph_breaking(q, k, v, attn_mask=attn_mask)
 
     v_out_mv = rearrange(v_out[..., : num_mv_channels_v * 16], "... (c x) -> ...  c x", x=16)
     v_out_s = v_out[..., num_mv_channels_v * 16 : num_mv_channels_v * 16 + num_s_channels_v]
@@ -451,6 +496,37 @@ def geometric_attention(
     v_out_s = v_out_s.view(*bh_shape, *v_out_s.shape[-2:])
 
     return v_out_mv, v_out_s
+
+
+def _compact_sdpa(q, k, v, mask, scale):
+    q, k, v = expand_pairwise(q, k, v, exclude_dims=(-2, -1))
+    if _ATTENTION_BACKEND == "compensated_backward" and (
+        FORCE_XFORMERS or isinstance(mask, AttentionBias)
+    ):
+        from ._compensated_attention import compensated_attention
+
+        result = compensated_attention(q, k, v, mask, scale)
+        if result is not None:
+            return result
+    if _ATTENTION_BACKEND == "triton_compact":
+        from ._streaming_attention import streaming_attention
+
+        result = streaming_attention(q, k, v, mask, _TRITON_PRECISION, scale)
+        if result is not None:
+            return result
+    if _ATTENTION_BACKEND == "compact_sdpa":
+        from ._attention_dispatch import matching_sdpa
+
+        result = matching_sdpa(q, k, v, mask, scale)
+        if result is not None:
+            return result
+    if FORCE_XFORMERS or isinstance(mask, AttentionBias):
+        from ._attention_layout import native_inputs
+
+        result = memory_efficient_attention(*native_inputs(q, k, v), attn_bias=mask, scale=scale)
+        return result.transpose(1, 2)
+    return torch_sdpa(q, k, v, attn_mask=mask, scale=scale)
+
 
 def _use_fused_attention_pack(q_mv, k_mv, v_mv, q_s, k_s, v_s, q_dist, k_dist, attn_mask):
     if (
@@ -463,10 +539,14 @@ def _use_fused_attention_pack(q_mv, k_mv, v_mv, q_s, k_s, v_s, q_dist, k_dist, a
         return False
     tensors = q_mv, k_mv, v_mv, q_s, k_s, v_s, q_dist, k_dist
     return (
-        all(t.device == q_mv.device and t.dtype == torch.float32 and t.shape[0] == 1 and t.numel()
-            for t in tensors)
-        and all(mv.shape[-1] == 16 and mv.shape[:3] == scalars.shape[:3]
-                for mv, scalars in ((q_mv, q_s), (k_mv, k_s), (v_mv, v_s)))
+        all(
+            t.device == q_mv.device and t.dtype == torch.float32 and t.shape[0] == 1 and t.numel()
+            for t in tensors
+        )
+        and all(
+            mv.shape[-1] == 16 and mv.shape[:3] == scalars.shape[:3]
+            for mv, scalars in ((q_mv, q_s), (k_mv, k_s), (v_mv, v_s))
+        )
         and q_mv.shape[-2] == k_mv.shape[-2]
         and q_s.shape[-1] == k_s.shape[-1]
         and q_dist.shape == (*q_mv.shape[:-1], 5)
@@ -500,6 +580,11 @@ def scaled_dot_product_attention(
     varlen when xFormers has no supported kernel and the device, dtype, dimensions,
     and plain block mask permit it. GATR_ATTENTION_BACKEND=varlen requests varlen
     first. GATR_FUSED_CUDA=sdpa enables the validated matching-QKV specialization.
+    Optional sdpa/compact_sdpa backends batch matching sequences without a
+    varlen mask. The compact geometric path preserves the original explicit
+    softmax scale. compensated_backward is an opt-in SM75 high/low Tensor Core implementation;
+    its internal three-product arithmetic must be assessed under the documented
+    tolerance. Public tensors and checkpoint parameters remain FP32.
 
     Parameters
     ----------
@@ -517,27 +602,56 @@ def scaled_dot_product_attention(
     Tensor
         of shape [batch, head, item, d]
     """
+    if _ATTENTION_BACKEND == "compensated_backward" and (
+        FORCE_XFORMERS or isinstance(attn_mask, AttentionBias)
+    ):
+        from ._compensated_attention import compensated_attention
+
+        result = compensated_attention(query, key, value, attn_mask)
+        if result is not None:
+            return result
+    if _ATTENTION_BACKEND in ("sdpa", "compact_sdpa"):
+        from ._attention_dispatch import matching_sdpa
+
+        result = matching_sdpa(query, key, value, attn_mask)
+        if result is not None:
+            return result
+    if _ATTENTION_BACKEND in ("triton", "triton_compact"):
+        from ._streaming_attention import streaming_attention
+
+        result = streaming_attention(query, key, value, attn_mask, _TRITON_PRECISION)
+        if result is not None:
+            return result
     if FORCE_XFORMERS or isinstance(attn_mask, AttentionBias):
-        from ._attention_dispatch import varlen_attention, uniform_lengths, uniform_sdpa
+        from ._attention_dispatch import uniform_lengths, uniform_sdpa, varlen_attention
 
         if _ATTENTION_BACKEND == "varlen":
             result = varlen_attention(query, key, value, attn_mask)
             if result is not None:
                 return result
-        if (
-            query.dtype == key.dtype == value.dtype == torch.float32
-            and fused_cuda_enabled("sdpa", query.device)
+        if query.dtype == key.dtype == value.dtype == torch.float32 and fused_cuda_enabled(
+            "sdpa", query.device
         ):
             lengths = uniform_lengths(query, key, value, attn_mask)
             if lengths is not None:
                 return uniform_sdpa(query, key, value, lengths)
 
         # [batch, head, item, d] -> [batch, item, head, d]
-        q, k, v = (t.transpose(1, 2).contiguous() for t in (query, key, value))
+        from ._attention_layout import native_inputs
+
+        q, k, v = native_inputs(query, key, value)
         try:
             out = memory_efficient_attention(q, k, v, attn_bias=attn_mask)
         except NotImplementedError:
-            if _ATTENTION_BACKEND != "auto":
+            if _ATTENTION_BACKEND not in (
+                "auto",
+                "triton",
+                "triton_compact",
+                "compact",
+                "sdpa",
+                "compact_sdpa",
+                "compensated_backward",
+            ):
                 raise
             result = varlen_attention(query, key, value, attn_mask)
             if result is None:

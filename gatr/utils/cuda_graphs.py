@@ -1,12 +1,33 @@
 """Capture geometric feedforward forward/backward with owned output and gradient buffers."""
 import copy
 import threading
+from collections import Counter
 from functools import lru_cache
 
 import torch
 
-
 _CAPTURE_LOCK = threading.RLock()
+_COUNTS = Counter()
+
+
+def runtime_statistics(reset=False):
+    result = dict(_COUNTS)
+    if reset:
+        _COUNTS.clear()
+    return result
+
+
+class _SharedPool:
+    def __init__(self):
+        self.token = torch.cuda.graph_pool_handle()
+        self.owner = None
+        self.recomputations = 0
+
+
+@lru_cache(None)
+def _shared_pool(device, stream, thread):
+    # Replay work on different CUDA streams never shares scratch memory.
+    return _SharedPool()
 
 
 @lru_cache(None)
@@ -17,14 +38,26 @@ def _capture_stream(device):
 
 class FeedforwardGraph:
     def __init__(self, function, inputs, parameters, training):
+        from gatr.utils import fused_cuda
+
         self.function = function
         self.parameters = parameters
         self.training = training
+        self.stream = torch.cuda.current_stream(inputs[0].device).cuda_stream
+        self.shared = (
+            _shared_pool(inputs[0].device, self.stream, threading.get_ident())
+            if fused_cuda.enabled("mlp_graph_shared", inputs[0].device)
+            else None
+        )
+        pool_args = {"pool": self.shared.token} if self.shared is not None else {}
         # Fresh autograd leaves sharing the live parameter storage isolate capture
         # from pre-existing eager tapes. Optimizer writes remain visible on replay.
         aliases = {id(p): p.detach().requires_grad_(p.requires_grad) for p in parameters}
         capture_parameters = tuple(aliases[id(p)] for p in parameters)
         capture_module = copy.deepcopy(function.__self__, memo=aliases)
+        # Keep any non-parameter constants/caches used by captured kernels alive.
+        if self.shared is not None:
+            self.capture_module = capture_module
 
         def capture_function(*args):
             # Captured intermediates belong to the record, independent of an
@@ -53,41 +86,79 @@ class FeedforwardGraph:
                     )
         current.wait_stream(stream)
         torch.cuda.synchronize(inputs[0].device)
-        with torch.cuda.graph(self.forward_graph, stream=stream), torch.set_grad_enabled(training):
+        with torch.cuda.graph(
+            self.forward_graph, stream=stream, **pool_args
+        ), torch.set_grad_enabled(training):
             self.outputs = capture_function(*self.inputs)
         self.counter = 0
         self.current_generation = -1
+        if self.shared is not None:
+            self.shared.owner = None
         if not training:
             return
         self.upstream = tuple(torch.ones_like(t) for t in self.outputs)
         self.backward_graph = torch.cuda.CUDAGraph()
         stream.wait_stream(current)
-        with torch.cuda.graph(self.backward_graph, stream=stream):
+        with torch.cuda.graph(self.backward_graph, stream=stream, **pool_args):
             gradients = torch.autograd.grad(
-                self.outputs, self.targets, self.upstream, retain_graph=True, allow_unused=True
+                self.outputs,
+                self.targets,
+                self.upstream,
+                retain_graph=self.shared is None,
+                allow_unused=True,
             )
             self.packed_gradients = torch.cat([t.reshape(-1) for t in gradients if t is not None])
         self.gradient_sizes = [None if t is None else (t.shape, t.numel()) for t in gradients]
+        if self.shared is not None:
+            # Backward is already captured. Releasing its eager tape makes
+            # intermediate blocks reusable by subsequent records in this pool.
+            self.outputs = tuple(t.detach() for t in self.outputs)
 
     def forward(self, inputs):
+        if self.shared is not None:
+            with _CAPTURE_LOCK:
+                return self._forward(inputs)
+        return self._forward(inputs)
+
+    def _forward(self, inputs):
         with torch.no_grad():
             for target, source in zip(self.inputs, inputs):
                 target.copy_(source)
         self.forward_graph.replay()
         self.counter += 1
         self.current_generation = self.counter
+        if self.shared is not None:
+            self.shared.owner = (id(self), self.counter)
+        if self.shared is not None:
+            _COUNTS["shared_forward"] += 1
         return tuple(t.clone() for t in self.outputs)
 
     def backward(self, inputs, upstream, generation):
+        if self.shared is not None:
+            with _CAPTURE_LOCK:
+                return self._backward(inputs, upstream, generation)
+        return self._backward(inputs, upstream, generation)
+
+    def _backward(self, inputs, upstream, generation):
         with torch.no_grad():
-            if self.current_generation != generation:
+            if self.current_generation != generation or (
+                self.shared is not None and self.shared.owner != (id(self), generation)
+            ):
                 for target, source in zip(self.inputs, inputs):
                     target.copy_(source)
                 self.forward_graph.replay()
                 self.current_generation = generation
+                if self.shared is not None:
+                    self.shared.owner = (id(self), generation)
+                    self.shared.recomputations += 1
+                    _COUNTS["shared_recompute"] += 1
             for target, source in zip(self.upstream, upstream):
                 target.copy_(source)
         self.backward_graph.replay()
+        if self.shared is not None:
+            self.shared.owner = None
+        if self.shared is not None:
+            _COUNTS["shared_backward"] += 1
         owned = self.packed_gradients.clone()
         parts = []
         offset = 0
@@ -116,7 +187,11 @@ class GraphFeedforward(torch.autograd.Function):
         tensors = ctx.saved_tensors
         record = ctx.record
         higher_order = torch.is_grad_enabled()
-        if higher_order or any(t is None for t in upstream):
+        foreign_stream = (
+            record.shared is not None
+            and torch.cuda.current_stream(tensors[0].device).cuda_stream != record.stream
+        )
+        if higher_order or any(t is None for t in upstream) or foreign_stream:
             with torch.enable_grad():
                 # Differentiate local input/parameter views so a recurrent use
                 # does not count the upstream path through an input twice.
@@ -149,8 +224,8 @@ def graph_forward(module, inputs):
     autocast, compilation, deterministic-algorithm mode, or an enclosing capture.
     Cached graphs own intermediates and increase persistent GPU memory.
     """
-    from gatr.utils import fused_cuda
     from gatr.primitives.linear import _PREPARED_WEIGHTS
+    from gatr.utils import fused_cuda
 
     function = module._forward_eager
     if (

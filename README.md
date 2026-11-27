@@ -9,13 +9,14 @@ published at NeurIPS 2023.
 
 ## Optional runtime backends in this branch
 
-The `runtime-tolerant-optimisations` branch adds optional FP32 normalization and
-feedforward CUDA graph backends, tested at `atol=1e-5`, `rtol=1.3e-6`.
-On the measured AB-GATr workload they reduce combined forward/backward runtime by
-approximately 43–44% against native Qualcomm GATr, with extra resident graph memory.
-See the [complete runtime report](docs/runtime/tolerance-optimisations.md) for
-forward/backward measurements, channel widths, memory/FLOP tables, tests, and limitations.
-Experimental scalar and flash-clifford kernels are separate from the recommended profile.
+The `runtime-tolerant-optimisations` branch provides opt-in runtime paths while
+preserving interfaces, defaults and checkpoint keys. See the
+[current runtime report](docs/runtime/attention-runtime/REPORT.md) for measured
+training gains, pointwise tolerance checks, FLOPs and memory costs, and the
+[profiling commands](benchmarks/README.md) for reproduction. Retained Ampere
+additions require hardware numerical and performance validation. Earlier
+normalization/replay results remain in the
+[previous report](docs/runtime/tolerance-optimisations.md).
 
 ## 1. Abstract
 

@@ -1,6 +1,6 @@
 """Numerical and stateful regressions for opt-in tolerance-based backends."""
-from contextlib import contextmanager
 import copy
+from contextlib import contextmanager
 
 import pytest
 import torch
@@ -61,10 +61,11 @@ def test_joint_scalar(width, shape, active):
 
 
 @pytest.mark.parametrize("width", [8, 16, 32])
+@pytest.mark.parametrize("shared", [False, True])
 @pytest.mark.parametrize(
     "mode", ["ordinary", "repeated", "accumulate", "unused", "higher", "optimizer"]
 )
-def test_mlp_graph(width, mode):
+def test_mlp_graph(width, mode, shared):
     torch.manual_seed(771)
     torch.use_deterministic_algorithms(False)
     model = GeoMLP(
@@ -84,6 +85,7 @@ def test_mlp_graph(width, mode):
         with flags(
             "attention,routing,norm,norm_fused,scalar_joint,flash_aos,views"
             + (",mlp_graph" if enabled else "")
+            + (",mlp_graph_shared" if enabled and shared else "")
         ):
             for step in range(3 if mode == "optimizer" else 1):
                 args = [t.detach().clone().requires_grad_() for t in inputs]

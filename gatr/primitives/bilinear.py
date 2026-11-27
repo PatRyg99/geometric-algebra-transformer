@@ -60,6 +60,11 @@ def geometric_product(x: torch.Tensor, y: torch.Tensor) -> torch.Tensor:
         Result. Batch dimensions are result of broadcasting between x, y, and coeffs.
     """
 
+    if fused_cuda_enabled("gp_backward", x.device):
+        from ._native_flash_backward import product
+
+        return product(x, y)
+
     if (
         x.is_cuda
         and x.device == y.device
@@ -76,15 +81,12 @@ def geometric_product(x: torch.Tensor, y: torch.Tensor) -> torch.Tensor:
         if fused_cuda_enabled("flash_aos", x.device):
             from ._flash_clifford import geometric_product_aos
 
-            inputs = (
-                tensor.reshape(-1, tensor.shape[-2], 16).contiguous() for tensor in (x, y)
-            )
+            inputs = (tensor.reshape(-1, tensor.shape[-2], 16).contiguous() for tensor in (x, y))
             return geometric_product_aos(*inputs).reshape_as(x)
         from ._flash_clifford import geometric_product as flash_product
 
         inputs = (
-            tensor.reshape(-1, tensor.shape[-2], 16).movedim(2, 0).contiguous()
-            for tensor in (x, y)
+            tensor.reshape(-1, tensor.shape[-2], 16).movedim(2, 0).contiguous() for tensor in (x, y)
         )
         return flash_product(*inputs).movedim(0, 2).reshape_as(x)
 

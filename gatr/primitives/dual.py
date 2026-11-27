@@ -8,8 +8,8 @@ import torch
 
 from gatr.primitives.bilinear import outer_product
 from gatr.utils.einsum import gatr_cache, gatr_einsum
-from gatr.utils.misc import minimum_autocast_precision
 from gatr.utils.fused_cuda import enabled as fused_cuda_enabled
+from gatr.utils.misc import minimum_autocast_precision
 
 # Flag which reference join implementations we're using
 _USE_EFFICIENT_JOIN = True
@@ -238,6 +238,11 @@ def efficient_equivariant_join(
     outputs : torch.Tensor
         Rquivariant join result.
     """
+
+    if fused_cuda_enabled("join_backward", x.device):
+        from ._native_join_backward import join
+
+        return join(x, y, reference)
 
     kernel = _compute_efficient_join(x.device, x.dtype)
     if not torch.compiler.is_compiling() and fused_cuda_enabled("views", reference.device):
