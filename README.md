@@ -435,3 +435,11 @@ exact scope, internal high/low product arithmetic, memory tradeoff, validation
 evidence and runnable profiling command. Probability caching remains switchable
 and defaults on in the optimized cached preset. BF16 and Ampere execution remain
 pending hardware validation; the next target is 4× on the same configuration.
+
+With optional MLP CUDA graphs, a probability cache is also capped at one twelfth
+of actual device memory per attention call. This leaves room for graph pools on
+24 GiB devices and scales with 40–48 GiB devices; the existing reserve and
+per-call limits still apply. Override with
+`GATR_COMPENSATED_CACHE_GRAPH_FRACTION` (0 disables this additional cap), or
+`--cache-graph-fraction` in the profiling script. `--no-cache-probabilities`
+continues to disable probability caching entirely.

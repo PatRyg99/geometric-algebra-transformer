@@ -43,6 +43,11 @@ def main():
     p.add_argument("--memory-budget-gb", type=float, default=48)
     p.add_argument("--cache-reserve-mb", type=int, default=8192)
     p.add_argument(
+        "--cache-graph-fraction", type=float,
+        default=float(os.environ.get("GATR_COMPENSATED_CACHE_GRAPH_FRACTION", 1 / 12)),
+        help="Maximum probability cache per call as a device-memory fraction with MLP graphs; 0 disables this cap",
+    )
+    p.add_argument(
         "--application-root", type=Path, help="Also benchmark the existing AB-GATr at 5k/16/64"
     )
     p.add_argument("--application-runtime-optimizations", action="store_true")
@@ -66,6 +71,8 @@ def main():
         p.error("--architecture abgatr requires --application-root")
     if a.stress_updates < 4 or a.repeats < 1 or a.memory_budget_gb <= 0:
         p.error("Require stress-updates >= 4, repeats >= 1 and a positive memory budget")
+    if not 0 <= a.cache_graph_fraction <= 1:
+        p.error("Require cache-graph-fraction between 0 and 1")
     a.out.mkdir(parents=True, exist_ok=True)
     env = os.environ.copy()
     for key in (
@@ -86,6 +93,7 @@ def main():
         GATR_COMPENSATED_RANGE_POLICY="signal_budget",
         GATR_COMPENSATED_FUSE_SCORE_ADJOINT="1",
         GATR_COMPENSATED_CACHE_RESERVE_MB=str(a.cache_reserve_mb),
+        GATR_COMPENSATED_CACHE_GRAPH_FRACTION=str(a.cache_graph_fraction),
         GATR_COMPENSATED_MEMORY_BUDGET_MB=str(int(a.memory_budget_gb * 1024)),
     )
     if a.experimental_ampere:

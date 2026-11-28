@@ -34,6 +34,11 @@ _FORWARD = _FORWARD_POLICY != "native"
 _CACHE_ENABLED = os.environ.get("GATR_COMPENSATED_CACHE", "1") == "1"
 _CACHE_RESERVE_MB = int(os.environ.get("GATR_COMPENSATED_CACHE_RESERVE_MB", "8192"))
 _CACHE_CALL_MB = int(os.environ.get("GATR_COMPENSATED_CACHE_CALL_MB", "4096"))
+_CACHE_GRAPH_FRACTION = float(
+    os.environ.get("GATR_COMPENSATED_CACHE_GRAPH_FRACTION", "0.08333333333333333")
+)
+if not 0.0 <= _CACHE_GRAPH_FRACTION <= 1.0:
+    raise ValueError("GATR_COMPENSATED_CACHE_GRAPH_FRACTION must be between zero and one")
 _CACHE_MEMORY_MB = int(os.environ.get("GATR_COMPENSATED_MEMORY_BUDGET_MB", "0"))
 if min(_CACHE_RESERVE_MB, _CACHE_CALL_MB, _CACHE_MEMORY_MB) < 0:
     raise ValueError("Compensated cache memory limits must be nonnegative")

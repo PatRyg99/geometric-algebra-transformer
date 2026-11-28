@@ -21,6 +21,16 @@ from ._attention_signal_budget import forward_range_ok
 from ._streaming_word_forward import forward as streaming_forward
 
 
+def _cache_call_limit(q):
+    from gatr.utils import fused_cuda
+
+    limit = comp._CACHE_CALL_MB * 1024**2
+    if comp._CACHE_GRAPH_FRACTION and fused_cuda.enabled("mlp_graph", q.device):
+        capacity = torch.cuda.get_device_properties(q.device).total_memory
+        limit = min(limit, int(capacity * comp._CACHE_GRAPH_FRACTION))
+    return limit
+
+
 def _cache_fits(q, starts):
     qs, ks = starts
     regions = [4 * q.shape[1] * (b - a) * (d - c) for a, b, c, d in zip(qs, qs[1:], ks, ks[1:])]
@@ -37,7 +47,7 @@ def _cache_fits(q, starts):
         free = min(free, comp._CACHE_MEMORY_MB * 1024**2 - torch.cuda.memory_allocated(q.device))
     return (
         comp._QUERY_BLOCK == 0
-        and size <= comp._CACHE_CALL_MB * 1024**2
+        and size <= _cache_call_limit(q)
         and free - size - backward_extra > comp._CACHE_RESERVE_MB * 1024**2
     ), size
 

@@ -518,6 +518,7 @@ def worker(a):
             compensated_cache_active=bool(comp.runtime_statistics().get("cached_forward", 0)),
             cache_reserve_mb=comp._CACHE_RESERVE_MB,
             cache_call_mb=comp._CACHE_CALL_MB,
+            cache_graph_fraction=comp._CACHE_GRAPH_FRACTION,
             cache_memory_budget_mb=comp._CACHE_MEMORY_MB,
             runtime_stack_supported=comp._supported(torch.device("cuda")),
             experimental_ampere_requested=comp._EXPERIMENTAL_AMPERE,

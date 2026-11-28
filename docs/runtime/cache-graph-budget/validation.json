@@ -1,0 +1,12 @@
+{
+  "static_cells": 24,
+  "changing_input_cells": 4,
+  "total_pointwise_checks": 150876,
+  "all_passed": true,
+  "updates": 18,
+  "changing_input_variants": 3,
+  "fp32_atol": 1e-05,
+  "fp32_rtol": 1.3e-06,
+  "bf16": "Deferred to user Ampere validation",
+  "primary_4x_target": "Unmet; published 101-update milestone remains 3.032x at 55c5dd8"
+}

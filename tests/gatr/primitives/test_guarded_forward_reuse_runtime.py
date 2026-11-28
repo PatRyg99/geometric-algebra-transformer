@@ -199,3 +199,42 @@ def test_cached_backward_reserves_a_separate_score_adjoint(guarded_precision, mo
     counts = comp.runtime_statistics()
     assert counts.get("cached_forward", 0) == 0
     assert counts.get("streaming_forward", 0) == 1
+
+
+@pytest.mark.parametrize(
+    "tokens,qfactor,capacity_gb,expected",
+    [(5000, 2, 23, True), (10000, 1, 23, True), (10000, 2, 23, False),
+     (10000, 2, 40, True), (10000, 2, 48, True)],
+)
+def test_graph_probability_cache_respects_device_capacity(
+    tokens, qfactor, capacity_gb, expected, monkeypatch
+):
+    from gatr.primitives import _compensated_attention as comp
+    from gatr.primitives._guarded_attention_forward import _cache_fits
+    from gatr.utils import fused_cuda
+
+    if not torch.cuda.is_available() or torch.cuda.get_device_capability() != (7, 5):
+        pytest.skip("Validated SM75 stack required")
+    monkeypatch.setattr(fused_cuda, "_REQUESTED", frozenset(("mlp_graph",)))
+    monkeypatch.setattr(comp, "_CACHE_CALL_MB", 4096)
+    monkeypatch.setattr(comp, "_CACHE_GRAPH_FRACTION", 1 / 12)
+    monkeypatch.setattr(comp, "_CACHE_MEMORY_MB", 0)
+    monkeypatch.setattr(comp, "_CACHE_RESERVE_MB", 0)
+    monkeypatch.setattr(comp, "_QUERY_BLOCK", 0)
+    monkeypatch.setattr(
+        torch.cuda, "mem_get_info", lambda device: (40 * 1024**3, 48 * 1024**3)
+    )
+    from types import SimpleNamespace
+
+    monkeypatch.setattr(
+        torch.cuda,
+        "get_device_properties",
+        lambda device: SimpleNamespace(total_memory=capacity_gb * 1024**3, major=7, minor=5),
+    )
+    # Only metadata is needed; exercise the real cache estimator without a
+    # quadratic allocation or a large test fixture.
+    q = torch.empty(1, device="cuda").as_strided((1, 4, qfactor * tokens, 128), (0, 0, 0, 0))
+    fits, _ = _cache_fits(q, ([0, qfactor * tokens], [0, tokens]))
+    assert fits is expected
+    monkeypatch.setattr(comp, "_CACHE_GRAPH_FRACTION", 0)
+    assert _cache_fits(q, ([0, qfactor * tokens], [0, tokens]))[0]
