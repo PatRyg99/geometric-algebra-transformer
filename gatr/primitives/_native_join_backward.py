@@ -135,7 +135,10 @@ class Bilinear(torch.autograd.Function):
                 out = bilinear(xv, yv)
                 it = iter(
                     torch.autograd.grad(
-                        out, [t for t, n in zip((xv, yv), needs) if n], g, create_graph=enabled_grad
+                        out,
+                        [t for t, n in zip((xv, yv), needs) if n],
+                        g,
+                        create_graph=enabled_grad,
                     )
                 )
             return tuple(next(it) if n else None for n in needs)
@@ -151,6 +154,12 @@ class Bilinear(torch.autograd.Function):
 
 
 def join(x, y, reference):
+    from gatr.utils._graph_algebra import join as graph_operation
+
+    graph_value = graph_operation(x, y, reference)
+    if graph_value is not None:
+        return graph_value
+
     if (
         not x.is_cuda
         or x.device != y.device

@@ -1,7 +1,8 @@
 """Optional high/low attention backend under the explicit numerical tolerance.
 
 Public tensors, softmax, gradients and master weights stay FP32. Matrix
-products use three normalized FP16 high/low terms with FP32 accumulation.
+forward products use three normalized FP16 high/low terms with FP32 accumulation.
+Validated adjoints select one or two products under stronger guards.
 The default forward uses native FP32. Optional guarded forward strategies retain
 native fallbacks and the same public FP32 precision contract.
 Unsupported platforms, precision modes, shapes, ranges and workspace use the
@@ -37,6 +38,9 @@ _CACHE_MEMORY_MB = int(os.environ.get("GATR_COMPENSATED_MEMORY_BUDGET_MB", "0"))
 if min(_CACHE_RESERVE_MB, _CACHE_CALL_MB, _CACHE_MEMORY_MB) < 0:
     raise ValueError("Compensated cache memory limits must be nonnegative")
 _REUSE_CACHE = os.environ.get("GATR_COMPENSATED_REUSE_CACHE", "0") == "1"
+_CENTERED_SCORE_VJP = os.environ.get("GATR_COMPENSATED_CENTERED_SCORE_VJP", "1") == "1"
+_REDUCED_VJP = os.environ.get("GATR_COMPENSATED_REDUCED_VJP", "1") == "1"
+_CENTERED_FORWARD = os.environ.get("GATR_COMPENSATED_CENTERED_FORWARD", "1") == "1"
 _WORD_ONLY = os.environ.get("GATR_COMPENSATED_WORD_ONLY", "0") == "1"
 # Unreduced and near-tied adjoints exposed pointwise failures with native
 # forward. The stronger finite near-tie checks reject the earlier 1e-4 RMS²
@@ -123,7 +127,7 @@ def _safe(q, k, v, g=None, full=False, scale=None):
     return bool(flags.all() & coupled_range_ok(stats, q, k, scale))
 
 
-def _unconserved_vjp(q, k, v, g, out, starts, scale, needs, block):
+def _unconserved_vjp(q, k, v, g, out, starts, scale, needs, block, products=3, score_products=3):
     if _WORD_ONLY:
         from ._compensated_word_attention import backward
     else:
@@ -140,6 +144,8 @@ def _unconserved_vjp(q, k, v, g, out, starts, scale, needs, block):
             scale,
             needs,
             block,
+            products=products,
+            score_products=score_products,
         )
         for dst, value, need in zip(parts, values, needs):
             if need:
@@ -161,8 +167,35 @@ def _conserve_keys(values, starts):
     return values
 
 
-def _vjp(q, k, v, g, out, starts, scale, needs, block):
-    return _conserve_keys(_unconserved_vjp(q, k, v, g, out, starts, scale, needs, block), starts)
+def _reduced_vjp(q):
+    # Width-64 full-network Adam drift exceeded the FP32 tolerance. Keep the
+    # reduced product family restricted to the validated 16-MV configuration.
+    return _REDUCED_VJP and q.shape[-1] == 128
+
+
+def _conserve_values(values, g, starts):
+    """Enforce softmax value-translation conservation per independent region."""
+    if values[2] is None:
+        return values
+    qs, ks = starts
+    pieces = []
+    for a, b, c, d in zip(qs, qs[1:], ks, ks[1:]):
+        source = values[2][:, :, c:d]
+        target = g[:, :, a:b].sum(-2, keepdim=True)
+        correction = (target - source.sum(-2, keepdim=True)) / (d - c)
+        pieces.append(source + correction)
+    _COUNTS["value_translation_conserved"] += 1
+    return values[0], values[1], torch.cat(pieces, -2)
+
+
+def _vjp(q, k, v, g, out, starts, scale, needs, block, *, products=None, score_products=3):
+    if products is None:
+        products = 2 if _reduced_vjp(q) else 3
+    values = _conserve_keys(
+        _unconserved_vjp(q, k, v, g, out, starts, scale, needs, block, products, score_products),
+        starts,
+    )
+    return _conserve_values(values, g, starts) if _reduced_vjp(q) else values
 
 
 class _Compensated(torch.autograd.Function):

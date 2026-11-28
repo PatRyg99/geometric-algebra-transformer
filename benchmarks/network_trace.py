@@ -19,6 +19,24 @@ def trace_step(model, operation, destination):
             if cache:
                 protected.update(id(child) for child in module.modules())
 
+    library_graph_modules = set()
+    for module in model.modules():
+        if getattr(module, "_cuda_graph_cache", None):
+            library_graph_modules.update(id(child) for child in module.modules())
+    protected.update(library_graph_modules)
+
+    def library_graph_state():
+        records = [
+            record
+            for module in model.modules()
+            for record in getattr(module, "_cuda_graph_cache", {}).values()
+        ]
+        return dict(
+            records=len(records), forward_replays=sum(record.counter for record in records)
+        )
+
+    library_before = library_graph_state()
+
     def graph_state():
         current = getattr(model, "_exact_runtime_state", None)
         if current is None:
@@ -37,7 +55,9 @@ def trace_step(model, operation, destination):
 
     def before(name):
         def enter(module, inputs):
-            scope = torch.profiler.record_function("module::" + name + "::" + type(module).__name__)
+            scope = torch.profiler.record_function(
+                "module::" + name + "::" + type(module).__name__
+            )
             scope.__enter__()
             active.setdefault(id(module), []).append(scope)
 
@@ -120,6 +140,12 @@ def trace_step(model, operation, destination):
                 writer = csv.DictWriter(stream, fieldnames=ranges[0].keys())
                 writer.writeheader()
                 writer.writerows(ranges)
+        library_after = library_graph_state()
+        if library_before["records"] and (
+            library_after["records"] != library_before["records"]
+            or library_after["forward_replays"] <= library_before["forward_replays"]
+        ):
+            raise RuntimeError("Profiling altered or disabled library MLP graph replay")
         graphs_after = graph_state()
         if graphs_before["records"] and (
             graphs_after["records"] != graphs_before["records"]
@@ -131,6 +157,9 @@ def trace_step(model, operation, destination):
             application_graphs_before=graphs_before,
             application_graphs_after=graphs_after,
             protected_modules=len(protected),
+            protected_library_graph_modules=len(library_graph_modules),
+            library_graphs_before=library_before,
+            library_graphs_after=library_after,
             trace=str(destination / "trace.json"),
             operators=str(destination / "operators.csv"),
             self_cuda_total_ms=sum(r["self_cuda_ms"] for r in kernels or rows),

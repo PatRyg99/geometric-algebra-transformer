@@ -2,8 +2,8 @@
 import torch
 
 
-def fixture(n, device, extra_queries=0):
-    generator = torch.Generator(device=device).manual_seed(6017)
+def fixture(n, device, extra_queries=0, *, seed=6017):
+    generator = torch.Generator(device=device).manual_seed(seed)
 
     def branch(s):
         physical = n + max(1, extra_queries)

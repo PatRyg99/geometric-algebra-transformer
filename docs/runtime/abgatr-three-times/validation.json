@@ -1,0 +1,25 @@
+{
+  "primary_tokens": 5000,
+  "mv_channels": 16,
+  "scalar_channels": 64,
+  "precision": "PyTorch FP32 dtype defaults",
+  "pointwise_checks": 5385,
+  "passed": true,
+  "updates": 101,
+  "candidate_hook": null,
+  "speedup": 3.0317468897383306,
+  "speedup_ci95": [
+    3.0134909991133605,
+    3.042612750001329
+  ],
+  "native_pga_and_guarded_mlp_tests": 187,
+  "extended_regression_with_projection_research_harness": {
+    "passed": 3441,
+    "skipped": 74,
+    "projection_research_excluded_from_commit": true
+  },
+  "ampere_offline_compile_cases": 104,
+  "ampere_runtime": "deferred",
+  "bf16_runtime": "deferred",
+  "remaining": "Complete timing grid and changing-input stress; optimize toward 4x."
+}

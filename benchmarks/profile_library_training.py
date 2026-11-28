@@ -31,6 +31,13 @@ def main():
     )
     p.add_argument("--tokens", nargs="+", type=int, default=[500, 1000, 5000, 10000])
     p.add_argument("--widths", nargs="+", type=int, default=[8, 16, 32])
+    p.add_argument("--architecture", choices=("gatr", "abgatr"), default="gatr")
+    p.add_argument(
+        "--library-mlp-graphs",
+        action="store_true",
+        help="Opt in to guarded sparse-PGA MLP graphs; adds persistent memory on SM75",
+    )
+    p.add_argument("--stress-tokens", nargs="+", type=int, default=[5000])
     p.add_argument("--repeats", type=int, default=31)
     p.add_argument("--stress-updates", type=int, default=101)
     p.add_argument("--memory-budget-gb", type=float, default=48)
@@ -55,6 +62,8 @@ def main():
         "--trace", action="store_true", help="Collect diagnostic traces after timed samples"
     )
     a = p.parse_args()
+    if a.architecture == "abgatr" and a.application_root is None:
+        p.error("--architecture abgatr requires --application-root")
     if a.stress_updates < 4 or a.repeats < 1 or a.memory_budget_gb <= 0:
         p.error("Require stress-updates >= 4, repeats >= 1 and a positive memory budget")
     a.out.mkdir(parents=True, exist_ok=True)
@@ -115,7 +124,7 @@ def main():
             "--backends",
             "compensated_backward",
             "--features",
-            FEATURES,
+            FEATURES + (",mlp_graph,mlp_graph_sparse" if a.library_mlp_graphs else ""),
             "--dtype",
             dtype,
             "--repeats",
@@ -133,7 +142,7 @@ def main():
             command.append("--checkpoint-blocks")
         if a.trace:
             command.append("--trace")
-        if scope == "abgatr":
+        if scope == "abgatr" or a.architecture == "abgatr":
             command += [
                 "--architecture",
                 "abgatr",
@@ -210,7 +219,8 @@ def main():
                         and r.get("scope") != "abgatr"
                     ]
                     if not any(
-                        r.get("status") == "measured" and r.get("precision_passed") for r in fitting
+                        r.get("status") == "measured" and r.get("precision_passed")
+                        for r in fitting
                     ):
                         failed = True
             print(f"{profile}/{dtype}: {a.stress_updates} changing-input updates", flush=True)
@@ -218,7 +228,7 @@ def main():
                 profile,
                 dtype,
                 "changing-input-stress",
-                [5000],
+                a.stress_tokens,
                 [16],
                 a.stress_updates - 3,
                 variants=3,
@@ -226,7 +236,7 @@ def main():
             failed |= any(
                 r.get("status") != "measured" or not r.get("precision_passed") for r in stress
             )
-            if a.application_root:
+            if a.application_root and a.architecture != "abgatr":
                 application = run(profile, dtype, "abgatr", [5000], [16], a.repeats)
                 failed |= any(
                     r.get("status") != "measured" or not r.get("precision_passed")

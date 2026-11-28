@@ -18,6 +18,8 @@ from triton.compiler import ASTSource
 
 from gatr.primitives import _compensated_attention_kernels as matrix
 from gatr.primitives._attention_score_adjoint import _multiply_pack
+from gatr.primitives._centered_attention_forward import _forward as _centered_forward
+from gatr.primitives._centered_attention_forward import _pack as _bounded_pack
 from gatr.primitives._attention_signal_budget import _value_bounds, _value_stats
 from gatr.primitives._streaming_word_forward import _forward
 
@@ -93,6 +95,35 @@ def main():
                 dict(zip(_forward.arg_names[12:], values)),
                 fusion=False,
             )
+            if w in (8, 16):
+                centered_signature = {
+                    **dict(
+                        zip(
+                            _centered_forward.arg_names[:12],
+                            ["*fp16", "*fp16", "*fp32"] * 3 + ["*fp32", "*fp32", "*i1"],
+                        )
+                    ),
+                    "OFFSET": "*fp32",
+                }
+                centered_values = (*values[:-1], 0.0101)
+                build(
+                    target,
+                    w,
+                    "centered_streaming_forward",
+                    _centered_forward,
+                    centered_signature,
+                    dict(zip(_centered_forward.arg_names[13:], centered_values)),
+                    fusion=False,
+                )
+                build(
+                    target,
+                    w,
+                    "bounded_forward_pack",
+                    _bounded_pack,
+                    dict(X="*fp32", H="*fp16", L="*fp16"),
+                    dict(N=n, F=dv, SH=n * dv, SN=dv, SF=1, B=4096),
+                    fusion=False,
+                )
             for role in ("QK", "PV", "DV", "DQ", "DK", "DP_fused"):
                 if role == "QK":
                     m, nout, k, wa = n, n, dq, False
@@ -141,16 +172,22 @@ def main():
                     signature.update(C="*i32", PW_SOURCE="*i32", DELTA="*fp32")
                     ps = 2.0 ** -(n - 1).bit_length()
                     constants.update(PS=ps, SS=128.0 * ps, SCALE=dv**-0.5)
-                build(
-                    target,
-                    w,
-                    role,
-                    _multiply_pack if role == "DP_fused" else matrix._tuned_mm,
-                    signature,
-                    constants,
-                    warps,
-                    stages,
-                )
+                constants["PRODUCTS"] = 3
+                for products in (
+                    (3, 1, 2)
+                    if role in ("DV", "DQ", "DK")
+                    else ((3, 1) if role == "DP_fused" else (3,))
+                ):
+                    build(
+                        target,
+                        w,
+                        role + f"_products{products}",
+                        _multiply_pack if role == "DP_fused" else matrix._tuned_mm,
+                        signature,
+                        {**constants, "PRODUCTS": products},
+                        warps,
+                        stages,
+                    )
             total = 2 * n
             bf = triton.next_power_of_2(dv)
             np = triton.cdiv(total, 64)

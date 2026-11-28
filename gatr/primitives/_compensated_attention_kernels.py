@@ -1,7 +1,8 @@
 """Opt-in normalized high/low Tensor Core attention kernels for validated SM75.
 
 External values and accumulation are FP32; products use three FP16 high/low
-terms. This is not strict FP32 multiplication, ordinary AMP or BF16 training.
+terms in forward; validated adjoints may select fewer products. This is not
+strict FP32 multiplication, ordinary AMP or BF16 training.
 Do not import this module for a native-only backend: Triton is optional there.
 """
 import math
@@ -22,7 +23,9 @@ PACK_COUNTS = Counter()
 _EXPERIMENTAL_AMPERE = os.environ.get("GATR_COMPENSATED_EXPERIMENTAL_AMPERE", "0") == "1"
 
 
-def multiply(a, b, query_tokens=None):
+def multiply(a, b, query_tokens=None, *, products=3):
+    if products not in (1, 2, 3):
+        raise ValueError("Expected one, two or three high/low products")
     ah, al, asc, wa = operands(a)
     bh, bl, bsc, wb = operands(b)
     h, m, k = ah.shape
@@ -74,10 +77,14 @@ def multiply(a, b, query_tokens=None):
         bk,
         group,
         split,
+        products,
         num_warps=warps,
         num_stages=stages
     )
-    PACK_COUNTS["matrix_three_product_flops_" + role] += 6 * h * m * n * k
+    PACK_COUNTS[
+        ("matrix_three_product_flops_" if products == 3 else "matrix_reduced_product_flops_")
+        + role
+    ] += (2 * products * h * m * n * k)
     return out[:, 0] if split == 1 else out.sum(1)
 
 
@@ -107,14 +114,14 @@ def probability(qp, kp, n, scale, query_tokens=None, backward_guard=False):
     return p, Words(words, constant(p.device, p.shape[0], ps)), ps
 
 
-def _packed_backward(qp, kp, vp, gp, g, out, scale, needs):
+def _packed_backward(qp, kp, vp, gp, g, out, scale, needs, products=3, score_products=3):
     p, pw, ps = probability(qp, kp, kp.hi.shape[-2], scale, backward_guard=True)
-    dv = multiply(pw.T, gp) if needs[2] else None
+    dv = multiply(pw.T, gp, products=products) if needs[2] else None
     del pw
     dq = dk = None
     if needs[0] or needs[1]:
         one = constant(qp.hi.device, qp.hi.shape[0], 1.0)
-        dp = multiply(Packed(gp.hi, gp.lo, one), vp.T)
+        dp = multiply(Packed(gp.hi, gp.lo, one), vp.T, products=score_products)
         h, n, f = out.shape
         delta = torch.empty((h, n), device=qp.hi.device)
         _delta[(h, n)](
@@ -138,16 +145,16 @@ def _packed_backward(qp, kp, vp, gp, g, out, scale, needs):
         del dp
         ds = Words(ds_words, constant(qp.hi.device, h, ss))
         if needs[0]:
-            dq = multiply(ds, Packed(kp.hi, kp.lo, kp.scale * gp.scale))
+            dq = multiply(ds, Packed(kp.hi, kp.lo, kp.scale * gp.scale), products=products)
         if needs[1]:
-            dk = multiply(ds.T, Packed(qp.hi, qp.lo, qp.scale * gp.scale))
+            dk = multiply(ds.T, Packed(qp.hi, qp.lo, qp.scale * gp.scale), products=products)
     return dq, dk, dv
 
 
-def backward(q, k, v, g, out, scale, needs, block=0):
+def backward(q, k, v, g, out, scale, needs, block=0, *, products=3, score_products=3):
     qp, kp, vp, gp = map(pack, (q, k, v, g))
     if not block or block >= q.shape[-2]:
-        return _packed_backward(qp, kp, vp, gp, g, out, scale, needs)
+        return _packed_backward(qp, kp, vp, gp, g, out, scale, needs, products, score_products)
 
     def sliced(p, a, b):
         return Packed(p.hi[:, a:b], p.lo[:, a:b], p.scale)
@@ -157,7 +164,16 @@ def backward(q, k, v, g, out, scale, needs, block=0):
     for a in range(0, q.shape[-2], block):
         b = min(a + block, q.shape[-2])
         qpart, kpart, vpart = _packed_backward(
-            sliced(qp, a, b), kp, vp, sliced(gp, a, b), g[:, a:b], out[:, a:b], scale, needs
+            sliced(qp, a, b),
+            kp,
+            vp,
+            sliced(gp, a, b),
+            g[:, a:b],
+            out[:, a:b],
+            scale,
+            needs,
+            products,
+            score_products,
         )
         if needs[0]:
             dqs.append(qpart)
@@ -369,6 +385,7 @@ def _tuned_mm(
     BK: tl.constexpr,
     GM: tl.constexpr,
     SPLIT: tl.constexpr,
+    PRODUCTS: tl.constexpr = 3,
 ):
     pid = tl.program_id(0)
     nm = tl.cdiv(M, BM)
@@ -406,8 +423,10 @@ def _tuned_mm(
         else:
             bh = tl.load(BH + bp, mb, 0.0)
             bl = tl.load(BL + bp, mb, 0.0)
-        cross += tl.dot(ah, bl)
-        cross += tl.dot(al, bh)
+        if PRODUCTS == 3:
+            cross += tl.dot(ah, bl)
+        if PRODUCTS >= 2:
+            cross += tl.dot(al, bh)
         product = tl.dot(ah, bh)
         acc = tl.inline_asm_elementwise(
             "add.rn.f32 $0, $1, $2;",

@@ -420,3 +420,18 @@ If you find our code useful, please cite:
   url = {https://arxiv.org/abs/2311.04744},
 }
 ```
+
+
+## Runtime training milestone
+
+The opt-in runtime backend reaches **3.032× full AB-GATr FP32 training speedup**
+at 5k anchors per pool and 16 MV / 64 scalar channels on the local SM75 stack,
+with application runtime optimizations and CUDA graphs enabled on both sides.
+The 95% interval is 3.013–3.043×; all 5,385 pointwise output, gradient,
+checkpoint and Adam-state comparisons pass after 101 updates.
+
+See the [report and plots](docs/runtime/abgatr-three-times/report.html) for the
+exact scope, internal high/low product arithmetic, memory tradeoff, validation
+evidence and runnable profiling command. Probability caching remains switchable
+and defaults on in the optimized cached preset. BF16 and Ampere execution remain
+pending hardware validation; the next target is 4× on the same configuration.

@@ -121,11 +121,18 @@ class Product(torch.autograd.Function):
         COUNTS["flash_backward"] += 1
         COUNTS["flash_backward_rows"] += x.numel() // 16
         return tuple(
-            t.reshape_as(original) if n else None for t, original, n in zip((dx, dy), (x, y), needs)
+            t.reshape_as(original) if n else None
+            for t, original, n in zip((dx, dy), (x, y), needs)
         )
 
 
 def product(x, y):
+    from gatr.utils._graph_algebra import product as graph_operation
+
+    graph_value = graph_operation(x, y)
+    if graph_value is not None:
+        return graph_value
+
     if (
         not x.is_cuda
         or x.device != y.device

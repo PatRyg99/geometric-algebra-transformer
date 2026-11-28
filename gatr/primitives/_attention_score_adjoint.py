@@ -40,6 +40,7 @@ def _multiply_pack(
     PS: tl.constexpr,
     SS: tl.constexpr,
     SCALE: tl.constexpr,
+    PRODUCTS: tl.constexpr = 3,
 ):
     pid = tl.program_id(0)
     nm = tl.cdiv(M, BM)
@@ -77,8 +78,10 @@ def _multiply_pack(
         else:
             bh = tl.load(BH + bp, mb, 0.0)
             bl = tl.load(BL + bp, mb, 0.0)
-        cross += tl.dot(ah, bl)
-        cross += tl.dot(al, bh)
+        if PRODUCTS == 3:
+            cross += tl.dot(ah, bl)
+        if PRODUCTS >= 2:
+            cross += tl.dot(al, bh)
         product = tl.dot(ah, bh)
         acc = tl.inline_asm_elementwise(
             "add.rn.f32 $0, $1, $2;",
@@ -99,7 +102,7 @@ def _multiply_pack(
     tl.store(C + offsets, p._word(value / SS), mask)
 
 
-def multiply_and_pack(gp, vp, words, delta, ps, ss, scale, tokens, separate=False):
+def multiply_and_pack(gp, vp, words, delta, ps, ss, scale, tokens, separate=False, *, products=3):
     one = p.constant(gp.hi.device, gp.hi.shape[0], 1.0)
     ah, al, asc, wa = p.operands(p.Packed(gp.hi, gp.lo, one))
     bh, bl, bsc, wb = p.operands(vp.T)
@@ -136,9 +139,12 @@ def multiply_and_pack(gp, vp, words, delta, ps, ss, scale, tokens, separate=Fals
         ps,
         ss,
         scale,
+        products,
         num_warps=warps,
         num_stages=stages,
     )
-    p.PACK_COUNTS["matrix_three_product_flops_DP"] += 6 * h * m * n * k
+    p.PACK_COUNTS[
+        "matrix_three_product_flops_DP" if products == 3 else "matrix_reduced_product_flops_DP"
+    ] += (2 * products * h * m * n * k)
     p.PACK_COUNTS["avoided_dp_matrix_traffic_bytes"] += 8 * h * m * n
     return result

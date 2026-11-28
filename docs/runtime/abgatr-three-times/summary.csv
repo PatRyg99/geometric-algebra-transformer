@@ -1,0 +1,2 @@
+scope,tokens,width,scalars,cache,updates,native_ms,candidate_ms,speedup,ci95_low,ci95_high,native_peak_gib,candidate_peak_gib,checks,passed
+101-updates,5000,16,64,True,101,2075.1112285,684.4605779999999,3.0317468897383306,3.0134909991133605,3.042612750001329,6.540394306182861,15.369152069091797,5385,True

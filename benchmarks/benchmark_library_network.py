@@ -79,9 +79,10 @@ def parser():
 
 def worker(a):
     if a.data_variants < 1 or (
-        a.data_variants > 1 and (a.architecture != "gatr" or not a.no_input_gradients)
+        a.data_variants > 1
+        and (a.architecture not in ("gatr", "abgatr") or not a.no_input_gradients)
     ):
-        raise ValueError("Multiple data variants require GATr and --no-input-gradients")
+        raise ValueError("Multiple data variants require GATr/AB-GATr and --no-input-gradients")
     select_variant = lambda index: None
     from source_manifest import snapshot_sources
 
@@ -165,13 +166,22 @@ def worker(a):
             .cuda()
             .train()
         )
-        data = fixture(a.n, torch.device("cuda"), 0)
+        variants = [
+            fixture(a.n, torch.device("cuda"), 0, seed=6017 + index)
+            for index in range(a.data_variants)
+        ]
+        data = variants[0]
         leaves = [
             value.requires_grad_(not a.no_input_gradients)
-            for branch in data.values()
+            for variant in variants
+            for branch in variant.values()
             for value in branch.values()
             if isinstance(value, torch.Tensor) and value.is_floating_point()
         ]
+
+        def select_variant(index):
+            nonlocal data
+            data = variants[index % len(variants)]
 
         def predictions(value):
             if isinstance(value, torch.Tensor):
@@ -459,6 +469,14 @@ def worker(a):
         peak_reserved_bytes=peak_reserved,
         free_bytes_after_warmup=free_before,
     )
+    if a.architecture == "abgatr":
+        result["application_fixture"] = dict(
+            graphs=1,
+            anchors_per_pool=a.n,
+            pools=["geometry", "domain"],
+            extra_queries=0,
+            effective_data_variants=len(variants),
+        )
     state = getattr(model, "_exact_runtime_state", None)
     if state is not None:
         named = dict((id(module), name) for name, module in model.named_modules())
@@ -489,7 +507,11 @@ def worker(a):
             compensated_forward_active=bool(
                 comp.runtime_statistics().get("streaming_forward", 0)
                 + comp.runtime_statistics().get("cached_forward", 0)
+                + comp.runtime_statistics().get("centered_streaming_forward", 0)
             ),
+            compensated_centered_forward_enabled=comp._CENTERED_FORWARD,
+            compensated_reduced_vjp_enabled=comp._REDUCED_VJP,
+            compensated_centered_score_vjp_enabled=comp._CENTERED_SCORE_VJP,
             compensated_forward_policy=comp._FORWARD_POLICY,
             compensated_range_policy=comp._RANGE_POLICY,
             compensated_cache_enabled=comp._CACHE_ENABLED,
@@ -510,6 +532,24 @@ def worker(a):
                 result["runtime_statistics"][key] = dict(
                     module.PACK_COUNTS if key == "pack" else module.COUNTS
                 )
+    if a.worker == "candidate":
+        graph_algebra = sys.modules.get("gatr.utils._graph_algebra")
+        result["library_graph_statistics"] = dict(
+            captured_records=sum(
+                len(getattr(module, "_cuda_graph_cache", {})) for module in model.modules()
+            ),
+            forward_replays=sum(
+                record.counter
+                for module in model.modules()
+                for record in getattr(module, "_cuda_graph_cache", {}).values()
+            ),
+            algebra=graph_algebra.runtime_statistics() if graph_algebra is not None else {},
+            engine=(
+                sys.modules["gatr.utils.cuda_graphs"].runtime_statistics()
+                if "gatr.utils.cuda_graphs" in sys.modules
+                else {}
+            ),
+        )
     if a.range_diagnostics and a.worker == "candidate":
         from attention_diagnostics import observe
 
@@ -552,7 +592,9 @@ def compare(a, b, path=""):
     if isinstance(a, list):
         if not isinstance(b, list) or len(a) != len(b):
             return [dict(path=path, passed=False, reason="length")]
-        return [r for i, (x, y) in enumerate(zip(a, b)) for r in compare(x, y, path + "/" + str(i))]
+        return [
+            r for i, (x, y) in enumerate(zip(a, b)) for r in compare(x, y, path + "/" + str(i))
+        ]
     return [dict(path=path, passed=a == b)]
 
 
@@ -647,7 +689,9 @@ def main(a):
                 if a.application_cuda_graphs:
                     command.append("--application-cuda-graphs")
                 command.append(
-                    "--cache-probabilities" if a.cache_probabilities else "--no-cache-probabilities"
+                    "--cache-probabilities"
+                    if a.cache_probabilities
+                    else "--no-cache-probabilities"
                 )
                 worker_env = None
                 if side == "candidate" and a.adaptive_cache_reserve:
@@ -721,7 +765,9 @@ def main(a):
                     baseline_peak_bytes=native_timing["peak_bytes"],
                     candidate_peak_bytes=timing["peak_bytes"],
                     dense_adjoint_rms_sq_limit=timing.get("dense_adjoint_rms_sq_limit"),
-                    compensated_adjoint_rms_sq_limit=timing.get("compensated_adjoint_rms_sq_limit"),
+                    compensated_adjoint_rms_sq_limit=timing.get(
+                        "compensated_adjoint_rms_sq_limit"
+                    ),
                     compensated_forward_active=timing.get("compensated_forward_active", False),
                     minimum_key_spread=timing.get("minimum_key_spread"),
                     minimum_logit_spread=timing.get("minimum_logit_spread"),

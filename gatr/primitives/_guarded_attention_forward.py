@@ -30,7 +30,9 @@ def _cache_fits(q, starts):
     backward_extra = max(regions, default=0)
     free, _ = torch.cuda.mem_get_info(q.device)
     if comp._REUSE_CACHE:
-        free += max(0, torch.cuda.memory_reserved(q.device) - torch.cuda.memory_allocated(q.device))
+        free += max(
+            0, torch.cuda.memory_reserved(q.device) - torch.cuda.memory_allocated(q.device)
+        )
     if comp._CACHE_MEMORY_MB:
         free = min(free, comp._CACHE_MEMORY_MB * 1024**2 - torch.cuda.memory_allocated(q.device))
     return (
@@ -40,10 +42,12 @@ def _cache_fits(q, starts):
     ), size
 
 
-def _cached_packed_vjp(qp, kp, vp, gp, g, out, scale, needs, words, ps):
+def _cached_packed_vjp(
+    qp, kp, vp, gp, g, out, scale, needs, words, ps, products=3, score_products=3
+):
     h, n, f = out.shape
     pw = p.Words(words, p.constant(out.device, h, ps))
-    dv = p.multiply(pw.T, gp) if needs[2] else None
+    dv = p.multiply(pw.T, gp, products=products) if needs[2] else None
     dq = dk = None
     if needs[0] or needs[1]:
         delta = torch.empty((h, n), device=out.device, dtype=torch.float32)
@@ -60,16 +64,18 @@ def _cached_packed_vjp(qp, kp, vp, gp, g, out, scale, needs, words, ps):
             num_warps=4,
         )
         ss = 128.0 * ps
-        ds_words = multiply_and_pack(gp, vp, words, delta, ps, ss, scale, n, separate=True)
+        ds_words = multiply_and_pack(
+            gp, vp, words, delta, ps, ss, scale, n, separate=True, products=score_products
+        )
         ds = p.Words(ds_words, p.constant(out.device, h, ss))
         if needs[0]:
-            dq = p.multiply(ds, p.Packed(kp.hi, kp.lo, kp.scale * gp.scale))
+            dq = p.multiply(ds, p.Packed(kp.hi, kp.lo, kp.scale * gp.scale), products=products)
         if needs[1]:
-            dk = p.multiply(ds.T, p.Packed(qp.hi, qp.lo, qp.scale * gp.scale))
+            dk = p.multiply(ds.T, p.Packed(qp.hi, qp.lo, qp.scale * gp.scale), products=products)
     return dq, dk, dv
 
 
-def _cached_vjp(q, k, v, g, out, starts, scale, needs, words):
+def _cached_vjp(q, k, v, g, out, starts, scale, needs, words, *, products=3, score_products=3):
     qs, ks = starts
     parts = [[], [], []]
     for wi, (a, b, c, d) in enumerate(zip(qs, qs[1:], ks, ks[1:])):
@@ -86,6 +92,8 @@ def _cached_vjp(q, k, v, g, out, starts, scale, needs, words):
             needs,
             words[wi],
             ps,
+            products,
+            score_products,
         )
         for dst, value, need in zip(parts, values, needs):
             if need:
@@ -94,12 +102,20 @@ def _cached_vjp(q, k, v, g, out, starts, scale, needs, words):
         None if not need else (items[0] if len(items) == 1 else torch.cat(items, -2)).unsqueeze(0)
         for items, need in zip(parts, needs)
     ]
-    return comp._conserve_keys(values, starts)
+    values = comp._conserve_keys(values, starts)
+    return comp._conserve_values(values, g, starts) if comp._reduced_vjp(q) else values
 
 
 class GuardedForward(torch.autograd.Function):
     @staticmethod
     def forward(ctx, q, k, v, mask, scale, starts):
+        ctx.centered_family = False
+        if comp._CENTERED_FORWARD and not forward_range_ok(q, k, v, scale):
+            from ._centered_attention_forward import forward
+
+            result = forward(ctx, q, k, v, mask, scale, starts)
+            if result is not None:
+                return result
         qs, ks = starts
         strategy, words = "native", []
         eligible = q.shape[-1] in (64, 128) and forward_range_ok(q, k, v, scale)
@@ -170,12 +186,53 @@ class GuardedForward(torch.autograd.Function):
             return *(next(it) if needed else None for needed in needs), None, None, None
         if comp._safe(q, k, v, g, scale=ctx.scale):
             try:
+                products = (
+                    (
+                        1
+                        if getattr(ctx, "centered_family", False) and q.shape[-1] in (64, 128)
+                        else 2
+                    )
+                    if comp._reduced_vjp(q)
+                    else 3
+                )
+                value_v, value_out, score_products = v, out, 3
+                if (
+                    getattr(ctx, "centered_family", False)
+                    and comp._reduced_vjp(q)
+                    and comp._CENTERED_SCORE_VJP
+                ):
+                    from ._centered_attention_forward import backward_values
+
+                    value_v, value_out = backward_values(v, out, ctx.starts)
+                    score_products = 1
                 if ctx.strategy == "cached":
-                    values = _cached_vjp(q, k, v, g, out, ctx.starts, ctx.scale, needs, words)
+                    values = _cached_vjp(
+                        q,
+                        k,
+                        value_v,
+                        g,
+                        value_out,
+                        ctx.starts,
+                        ctx.scale,
+                        needs,
+                        words,
+                        products=products,
+                        score_products=score_products,
+                    )
                 else:
                     comp._COUNTS["distribution_guard_checks"] += 1
                     values = comp._vjp(
-                        q, k, v, g, out, ctx.starts, ctx.scale, needs, comp._QUERY_BLOCK
+                        q,
+                        k,
+                        value_v,
+                        g,
+                        value_out,
+                        ctx.starts,
+                        ctx.scale,
+                        needs,
+                        comp._QUERY_BLOCK,
+                        products=products,
+                        score_products=score_products,
                     )
             except BackwardRangeError as error:
                 error.__traceback__ = None

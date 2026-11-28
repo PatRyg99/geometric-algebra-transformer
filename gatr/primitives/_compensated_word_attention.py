@@ -1,7 +1,8 @@
 """Optional FP16x3 attention without a duplicate FP32 probability matrix.
 
 The packed probability keeps high and residual halves. Backward reconstructs
-its FP32 value before forming the score adjoint. No products are dropped.
+its FP32 value before forming the score adjoint. The validated caller selects
+the high/low product count explicitly for each adjoint.
 """
 import math
 import os
@@ -72,7 +73,9 @@ def probability(qp, kp, nk, scale, query_tokens=None, backward_guard=False):
 
     guarded = backward_guard and _MIN_PROB_STD_RATIO > 0
     flags = (
-        torch.empty(score.numel() // nk, device=score.device, dtype=torch.bool) if guarded else None
+        torch.empty(score.numel() // nk, device=score.device, dtype=torch.bool)
+        if guarded
+        else None
     )
     _prob[(score.numel() // nk,)](
         score,
@@ -92,9 +95,9 @@ def probability(qp, kp, nk, scale, query_tokens=None, backward_guard=False):
     return p.Words(words, p.constant(score.device, score.shape[0], ps)), ps
 
 
-def _packed(qp, kp, vp, gp, g, out, scale, needs):
+def _packed(qp, kp, vp, gp, g, out, scale, needs, products=3, score_products=3):
     pw, ps = probability(qp, kp, kp.hi.shape[-2], scale, backward_guard=True)
-    dv = p.multiply(pw.T, gp) if needs[2] else None
+    dv = p.multiply(pw.T, gp, products=products) if needs[2] else None
     dq = dk = None
     if needs[0] or needs[1]:
         h, n, f = out.shape
@@ -116,27 +119,27 @@ def _packed(qp, kp, vp, gp, g, out, scale, needs):
         if _FUSE_SCORE_ADJOINT:
             from ._attention_score_adjoint import multiply_and_pack
 
-            multiply_and_pack(gp, vp, pw.words, delta, ps, ss, scale, n)
+            multiply_and_pack(gp, vp, pw.words, delta, ps, ss, scale, n, products=score_products)
             COUNTS["fused_score_adjoint"] += 1
         else:
             one = p.constant(qp.hi.device, qp.hi.shape[0], 1.0)
-            dp = p.multiply(p.Packed(gp.hi, gp.lo, one), vp.T)
+            dp = p.multiply(p.Packed(gp.hi, gp.lo, one), vp.T, products=score_products)
             _ds[(pw.words.numel() // nk,)](
                 pw.words, dp, delta, nk, scale, ps, ss, triton.next_power_of_2(nk), num_warps=8
             )
             del dp
         ds = p.Words(pw.words, p.constant(out.device, h, ss))
         if needs[0]:
-            dq = p.multiply(ds, p.Packed(kp.hi, kp.lo, kp.scale * gp.scale))
+            dq = p.multiply(ds, p.Packed(kp.hi, kp.lo, kp.scale * gp.scale), products=products)
         if needs[1]:
-            dk = p.multiply(ds.T, p.Packed(qp.hi, qp.lo, qp.scale * gp.scale))
+            dk = p.multiply(ds.T, p.Packed(qp.hi, qp.lo, qp.scale * gp.scale), products=products)
     return dq, dk, dv
 
 
-def backward(q, k, v, g, out, scale, needs, block=0):
+def backward(q, k, v, g, out, scale, needs, block=0, *, products=3, score_products=3):
     qp, kp, vp, gp = map(p.pack, (q, k, v, g))
     if not block or block >= q.shape[-2]:
-        return _packed(qp, kp, vp, gp, g, out, scale, needs)
+        return _packed(qp, kp, vp, gp, g, out, scale, needs, products, score_products)
 
     def sliced(x, a, b):
         return p.Packed(x.hi[:, a:b], x.lo[:, a:b], x.scale)
@@ -146,7 +149,16 @@ def backward(q, k, v, g, out, scale, needs, block=0):
     for a in range(0, q.shape[-2], block):
         b = min(a + block, q.shape[-2])
         qpart, kpart, vpart = _packed(
-            sliced(qp, a, b), kp, vp, sliced(gp, a, b), g[:, a:b], out[:, a:b], scale, needs
+            sliced(qp, a, b),
+            kp,
+            vp,
+            sliced(gp, a, b),
+            g[:, a:b],
+            out[:, a:b],
+            scale,
+            needs,
+            products,
+            score_products,
         )
         if needs[0]:
             dqs.append(qpart)

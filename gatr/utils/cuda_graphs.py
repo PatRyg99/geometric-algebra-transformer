@@ -40,6 +40,10 @@ class FeedforwardGraph:
     def __init__(self, function, inputs, parameters, training):
         from gatr.utils import fused_cuda
 
+        from . import _graph_algebra
+
+        self._pga_guard_flags = []
+        self._pga_guard_graph = None
         self.function = function
         self.parameters = parameters
         self.training = training
@@ -63,7 +67,9 @@ class FeedforwardGraph:
             # Captured intermediates belong to the record, independent of an
             # enclosing checkpoint/offload hook. The public Function still saves
             # its inputs under the caller's hooks.
-            with torch.autograd.graph.saved_tensors_hooks(lambda t: t, lambda t: t):
+            with torch.autograd.graph.saved_tensors_hooks(
+                lambda t: t, lambda t: t
+            ), _graph_algebra.capture_owner(self):
                 return capture_module._forward_eager(*args)
 
         self.inputs = tuple(
@@ -109,6 +115,7 @@ class FeedforwardGraph:
             )
             self.packed_gradients = torch.cat([t.reshape(-1) for t in gradients if t is not None])
         self.gradient_sizes = [None if t is None else (t.shape, t.numel()) for t in gradients]
+        _graph_algebra.capture_guard(self, stream)
         if self.shared is not None:
             # Backward is already captured. Releasing its eager tape makes
             # intermediate blocks reusable by subsequent records in this pool.
@@ -169,7 +176,9 @@ class FeedforwardGraph:
                 shape, count = entry
                 parts.append(owned[offset : offset + count].reshape(shape))
                 offset += count
-        return parts
+        from ._graph_algebra import validated_gradients
+
+        return validated_gradients(self, inputs, upstream, parts)
 
 
 class GraphFeedforward(torch.autograd.Function):
@@ -265,6 +274,12 @@ def graph_forward(module, inputs):
         )
     ):
         return function(*inputs)
+    if fused_cuda.enabled("mlp_graph_sparse", inputs[0].device):
+        from ._graph_algebra import capture_fits
+
+        if not capture_fits(module, inputs):
+            _COUNTS["native_pga_workspace_fallback"] += 1
+            return function(*inputs)
     parameters = tuple(module.parameters())
     if any(t.device != inputs[0].device or t.dtype != torch.float32 for t in parameters):
         return function(*inputs)
