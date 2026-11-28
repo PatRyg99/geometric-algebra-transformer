@@ -12,6 +12,28 @@ def trace_step(model, operation, destination):
     destination.mkdir(parents=True, exist_ok=True)
     active = {}
     handles = []
+    state = getattr(model, "_exact_runtime_state", None)
+    protected = set()
+    if state is not None:
+        for module, cache in state.graphs.items():
+            if cache:
+                protected.update(id(child) for child in module.modules())
+
+    def graph_state():
+        current = getattr(model, "_exact_runtime_state", None)
+        if current is None:
+            return dict(records=0, forward_replays=0, failed_layouts=0)
+        return dict(
+            records=sum(len(cache) for cache in current.graphs.values()),
+            forward_replays=sum(
+                getattr(record, "generation", 0)
+                for cache in current.graphs.values()
+                for record in cache.values()
+            ),
+            failed_layouts=len(current.failed_layouts),
+        )
+
+    graphs_before = graph_state()
 
     def before(name):
         def enter(module, inputs):
@@ -28,6 +50,8 @@ def trace_step(model, operation, destination):
 
     try:
         for name, module in model.named_modules():
+            if id(module) in protected:
+                continue  # Hooks would disable this existing application graph.
             handles.append(module.register_forward_pre_hook(before(name or "model")))
             handles.append(module.register_forward_hook(after, always_call=True))
         torch.cuda.synchronize()
@@ -96,7 +120,17 @@ def trace_step(model, operation, destination):
                 writer = csv.DictWriter(stream, fieldnames=ranges[0].keys())
                 writer.writeheader()
                 writer.writerows(ranges)
+        graphs_after = graph_state()
+        if graphs_before["records"] and (
+            graphs_after["records"] != graphs_before["records"]
+            or graphs_after["forward_replays"] <= graphs_before["forward_replays"]
+            or graphs_after["failed_layouts"] != graphs_before["failed_layouts"]
+        ):
+            raise RuntimeError("Profiling altered or disabled application graph replay")
         return dict(
+            application_graphs_before=graphs_before,
+            application_graphs_after=graphs_after,
+            protected_modules=len(protected),
             trace=str(destination / "trace.json"),
             operators=str(destination / "operators.csv"),
             self_cuda_total_ms=sum(r["self_cuda_ms"] for r in kernels or rows),

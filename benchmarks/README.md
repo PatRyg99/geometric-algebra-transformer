@@ -221,3 +221,14 @@ outputs and gradients retain the same tolerance checks. When on, the existing
 physical-memory, planning-budget and reserve guards can still choose a fallback.
 These switches apply to probability caching within the selected optimized
 attention policy; the library's forward-policy default remains Native.
+
+The [AB-GATr workspace-stage report](../docs/runtime/abgatr-20261128/report.html)
+profiles graph-enabled 5k/10k training before the next optimization campaign.
+Fused word backward budgets one transient matrix; unfused backward budgets two.
+Cached probabilities separately reserve the largest extra score-adjoint matrix.
+At 10k/16/64 this enables an existing backward path and improves full training
+by 6.1% (within-run interval 4.6–6.7%), reaching 2.32x Native GATr with the same
+application flags. Other widths are checked too; some trade more transient
+memory for time. Native 10k/32/128 needs matched checkpointing on the local GPU.
+The diagnostic trace preserves captured projection modules and verifies that
+their forward replay counters advance during profiling.

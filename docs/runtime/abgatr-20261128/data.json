@@ -1,0 +1,463 @@
+{
+  "capacity_control": {
+    "native_uncheckpointed": "OOM",
+    "candidate_peak_bytes": 23459089408,
+    "precision_against_checkpointed_native": true,
+    "checks": 5385,
+    "timing_speedup_not_claimed": true
+  },
+  "primary": [
+    {
+      "architecture": "gatr",
+      "tokens": 5000,
+      "width": 16,
+      "precision_passed": true,
+      "checks": 3902,
+      "native_ms": 2068.878465,
+      "prior_ms": 695.695448,
+      "new_ms": 683.584756,
+      "native_speedup": 3.026513459875925,
+      "incremental_speedup": 1.0177164453913015,
+      "incremental_ci95": [
+        0.9357373399153267,
+        1.124219260012454
+      ],
+      "peak_bytes": 16004923904,
+      "prior_peak_bytes": 16004923904,
+      "statistics": {
+        "compensated": {
+          "forward_distribution_checks": 242,
+          "cached_probability_bytes": 193600000000,
+          "cached_forward": 242,
+          "native_forward": 18,
+          "signal_budget_checks": 260,
+          "distribution_guard_checks": 18,
+          "key_translation_conserved": 258,
+          "compensated_backward": 258,
+          "cached_compensated_backward": 240,
+          "native_range": 2,
+          "native_recompute_forward": 2
+        },
+        "pack": {
+          "shared_head_packs": 2000,
+          "input_copy_bytes_saved": 23040000000,
+          "packed_bytes_saved": 17280000000,
+          "matrix_three_product_flops_QK": 39936000000000,
+          "matrix_three_product_flops_PV": 46464000000000,
+          "matrix_three_product_flops_DV": 49536000000000,
+          "matrix_three_product_flops_DP": 49536000000000,
+          "avoided_dp_matrix_traffic_bytes": 412800000000,
+          "matrix_three_product_flops_DQ": 39628800000000,
+          "matrix_three_product_flops_DK": 39628800000000
+        },
+        "words": {
+          "avoided_probability_write_bytes": 208000000000,
+          "fused_score_adjoint": 36
+        }
+      },
+      "source_snapshot": {
+        "sha256": "6ee276c2d108cca77f4b4df5866c5e658afed56120b711bc3ae99e4cbbbd8a35",
+        "archive": "/home/rygielpt/VASCUL-AID/.runtime-benchmarks/gatr-20261128/abgatr-followup/workspace/gatr-5000/source-snapshots/6ee276c2d108cca77f4b4df5866c5e658afed56120b711bc3ae99e4cbbbd8a35.zip",
+        "files": 193
+      }
+    },
+    {
+      "architecture": "abgatr",
+      "tokens": 5000,
+      "width": 16,
+      "precision_passed": true,
+      "checks": 5385,
+      "native_ms": 2033.554708,
+      "prior_ms": 908.380482,
+      "new_ms": 900.639748,
+      "native_speedup": 2.257900245370916,
+      "incremental_speedup": 1.0085947061710183,
+      "incremental_ci95": [
+        0.9953228563150994,
+        1.02016562692086
+      ],
+      "peak_bytes": 6272950272,
+      "prior_peak_bytes": 6272950272,
+      "statistics": {
+        "compensated": {
+          "native_forward": 300,
+          "signal_budget_checks": 300,
+          "distribution_guard_checks": 300,
+          "key_translation_conserved": 300,
+          "compensated_backward": 300
+        },
+        "pack": {
+          "shared_head_packs": 960,
+          "input_copy_bytes_saved": 11059200000,
+          "packed_bytes_saved": 8294400000,
+          "matrix_three_product_flops_QK": 38400000000000,
+          "matrix_three_product_flops_DV": 48000000000000,
+          "matrix_three_product_flops_DP": 48000000000000,
+          "avoided_dp_matrix_traffic_bytes": 400000000000,
+          "matrix_three_product_flops_DQ": 38400000000000,
+          "matrix_three_product_flops_DK": 38400000000000
+        },
+        "words": {
+          "avoided_probability_write_bytes": 200000000000,
+          "fused_score_adjoint": 480
+        }
+      },
+      "source_snapshot": {
+        "sha256": "6ee276c2d108cca77f4b4df5866c5e658afed56120b711bc3ae99e4cbbbd8a35",
+        "archive": "/home/rygielpt/VASCUL-AID/.runtime-benchmarks/gatr-20261128/abgatr-followup/workspace/abgatr-5000/source-snapshots/6ee276c2d108cca77f4b4df5866c5e658afed56120b711bc3ae99e4cbbbd8a35.zip",
+        "files": 193
+      }
+    },
+    {
+      "architecture": "abgatr",
+      "tokens": 10000,
+      "width": 16,
+      "precision_passed": true,
+      "checks": 5385,
+      "native_ms": 6480.972541,
+      "prior_ms": 2964.42814,
+      "new_ms": 2793.991855,
+      "native_speedup": 2.319610391634445,
+      "incremental_speedup": 1.0610009956525086,
+      "incremental_ci95": [
+        1.0464012524092576,
+        1.0673242747647878
+      ],
+      "peak_bytes": 13080087552,
+      "prior_peak_bytes": 13080087552,
+      "statistics": {
+        "compensated": {
+          "native_forward": 300,
+          "signal_budget_checks": 300,
+          "distribution_guard_checks": 300,
+          "key_translation_conserved": 300,
+          "compensated_backward": 300
+        },
+        "pack": {
+          "shared_head_packs": 960,
+          "input_copy_bytes_saved": 22118400000,
+          "packed_bytes_saved": 16588800000,
+          "matrix_three_product_flops_QK": 153600000000000,
+          "matrix_three_product_flops_DV": 192000000000000,
+          "matrix_three_product_flops_DP": 192000000000000,
+          "avoided_dp_matrix_traffic_bytes": 1600000000000,
+          "matrix_three_product_flops_DQ": 153600000000000,
+          "matrix_three_product_flops_DK": 153600000000000
+        },
+        "words": {
+          "avoided_probability_write_bytes": 800000000000,
+          "fused_score_adjoint": 480
+        }
+      },
+      "source_snapshot": {
+        "sha256": "6ee276c2d108cca77f4b4df5866c5e658afed56120b711bc3ae99e4cbbbd8a35",
+        "archive": "/home/rygielpt/VASCUL-AID/.runtime-benchmarks/gatr-20261128/abgatr-followup/workspace/abgatr-10000/source-snapshots/6ee276c2d108cca77f4b4df5866c5e658afed56120b711bc3ae99e4cbbbd8a35.zip",
+        "files": 193
+      }
+    }
+  ],
+  "profiles": [
+    {
+      "tokens": 5000,
+      "forward_attention_ms": 231.28251799999995,
+      "optimized_backward_attention_ms": 301.37731499999825,
+      "native_backward_fallback_ms": 0,
+      "eager_bmm_ms": 88.2536559999988,
+      "kernel_work_ms": 793.1540989999999,
+      "graphs_before": {
+        "records": 9,
+        "forward_replays": 189,
+        "failed_layouts": 0
+      },
+      "graphs_after": {
+        "records": 9,
+        "forward_replays": 198,
+        "failed_layouts": 0
+      }
+    },
+    {
+      "tokens": 10000,
+      "forward_attention_ms": 968.3829109999998,
+      "optimized_backward_attention_ms": 1151.537627,
+      "native_backward_fallback_ms": 251.46185000000008,
+      "eager_bmm_ms": 181.06518699999532,
+      "kernel_work_ms": 2892.0462189999994,
+      "graphs_before": {
+        "records": 9,
+        "forward_replays": 189,
+        "failed_layouts": 0
+      },
+      "graphs_after": {
+        "records": 9,
+        "forward_replays": 198,
+        "failed_layouts": 0
+      }
+    }
+  ],
+  "other_width_controls": [
+    {
+      "n": 5000,
+      "width": 8,
+      "scalars": 32,
+      "backend": "compensated_backward",
+      "status": "measured",
+      "precision_passed": true,
+      "input_gradients": false,
+      "speedup": 1.744135420474919,
+      "ci95": [
+        1.7180346575308025,
+        1.763601735389337
+      ],
+      "baseline_wall_ms": 1077.69438,
+      "candidate_wall_ms": 617.896046,
+      "baseline_peak_bytes": 3613657088,
+      "candidate_peak_bytes": 3425555456,
+      "dense_adjoint_rms_sq_limit": null,
+      "compensated_adjoint_rms_sq_limit": 1e-10,
+      "compensated_forward_active": false,
+      "minimum_key_spread": null,
+      "minimum_logit_spread": null,
+      "max_dot_bound": 32.0,
+      "minimum_probability_std_ratio": 0.01,
+      "runtime_statistics": {
+        "compensated": {
+          "native_forward": 300,
+          "signal_budget_checks": 300,
+          "distribution_guard_checks": 300,
+          "key_translation_conserved": 300,
+          "compensated_backward": 300
+        },
+        "pack": {
+          "shared_head_packs": 960,
+          "input_copy_bytes_saved": 5529600000,
+          "packed_bytes_saved": 4147200000,
+          "matrix_three_product_flops_QK": 19200000000000,
+          "matrix_three_product_flops_DV": 24000000000000,
+          "matrix_three_product_flops_DP": 24000000000000,
+          "avoided_dp_matrix_traffic_bytes": 400000000000,
+          "matrix_three_product_flops_DQ": 19200000000000,
+          "matrix_three_product_flops_DK": 19200000000000
+        },
+        "words": {
+          "avoided_probability_write_bytes": 200000000000,
+          "fused_score_adjoint": 480
+        }
+      },
+      "statistical_note": "Unpaired bootstrap, 5000 resamples of independent sequential process groups; not cross-session uncertainty",
+      "checkpoint": false
+    },
+    {
+      "n": 5000,
+      "width": 32,
+      "scalars": 128,
+      "backend": "compensated_backward",
+      "status": "measured",
+      "precision_passed": true,
+      "input_gradients": false,
+      "speedup": 2.433324999429418,
+      "ci95": [
+        2.422768377503315,
+        2.4411317117320683
+      ],
+      "baseline_wall_ms": 3934.76751,
+      "candidate_wall_ms": 1617.033282,
+      "baseline_peak_bytes": 13927707136,
+      "candidate_peak_bytes": 12076813824,
+      "dense_adjoint_rms_sq_limit": null,
+      "compensated_adjoint_rms_sq_limit": 1e-10,
+      "compensated_forward_active": false,
+      "minimum_key_spread": null,
+      "minimum_logit_spread": null,
+      "max_dot_bound": 32.0,
+      "minimum_probability_std_ratio": 0.01,
+      "runtime_statistics": {
+        "compensated": {
+          "native_forward": 300,
+          "signal_budget_checks": 300,
+          "distribution_guard_checks": 300,
+          "key_translation_conserved": 300,
+          "compensated_backward": 300
+        },
+        "pack": {
+          "shared_head_packs": 960,
+          "input_copy_bytes_saved": 22118400000,
+          "packed_bytes_saved": 16588800000,
+          "matrix_three_product_flops_QK": 76800000000000,
+          "matrix_three_product_flops_DV": 96000000000000,
+          "matrix_three_product_flops_DP": 96000000000000,
+          "avoided_dp_matrix_traffic_bytes": 400000000000,
+          "matrix_three_product_flops_DQ": 76800000000000,
+          "matrix_three_product_flops_DK": 76800000000000
+        },
+        "words": {
+          "avoided_probability_write_bytes": 200000000000,
+          "fused_score_adjoint": 480
+        }
+      },
+      "statistical_note": "Unpaired bootstrap, 5000 resamples of independent sequential process groups; not cross-session uncertainty",
+      "checkpoint": false
+    },
+    {
+      "n": 10000,
+      "width": 8,
+      "scalars": 32,
+      "backend": "compensated_backward",
+      "status": "measured",
+      "precision_passed": true,
+      "input_gradients": false,
+      "speedup": 2.185121591039063,
+      "ci95": [
+        2.057333624484921,
+        2.1962192490403782
+      ],
+      "baseline_wall_ms": 3555.406315,
+      "candidate_wall_ms": 1627.0977,
+      "baseline_peak_bytes": 7009471488,
+      "candidate_peak_bytes": 7471349248,
+      "dense_adjoint_rms_sq_limit": null,
+      "compensated_adjoint_rms_sq_limit": 1e-10,
+      "compensated_forward_active": false,
+      "minimum_key_spread": null,
+      "minimum_logit_spread": null,
+      "max_dot_bound": 32.0,
+      "minimum_probability_std_ratio": 0.01,
+      "runtime_statistics": {
+        "compensated": {
+          "native_forward": 300,
+          "signal_budget_checks": 300,
+          "distribution_guard_checks": 300,
+          "key_translation_conserved": 300,
+          "compensated_backward": 300
+        },
+        "pack": {
+          "shared_head_packs": 960,
+          "input_copy_bytes_saved": 11059200000,
+          "packed_bytes_saved": 8294400000,
+          "matrix_three_product_flops_QK": 76800000000000,
+          "matrix_three_product_flops_DV": 96000000000000,
+          "matrix_three_product_flops_DP": 96000000000000,
+          "avoided_dp_matrix_traffic_bytes": 1600000000000,
+          "matrix_three_product_flops_DQ": 76800000000000,
+          "matrix_three_product_flops_DK": 76800000000000
+        },
+        "words": {
+          "avoided_probability_write_bytes": 800000000000,
+          "fused_score_adjoint": 480
+        }
+      },
+      "statistical_note": "Unpaired bootstrap, 5000 resamples of independent sequential process groups; not cross-session uncertainty",
+      "checkpoint": false
+    },
+    {
+      "n": 10000,
+      "width": 32,
+      "scalars": 128,
+      "backend": "compensated_backward",
+      "status": "measured",
+      "precision_passed": true,
+      "input_gradients": false,
+      "speedup": 1.992703213218536,
+      "ci95": [
+        1.9855104664634495,
+        2.0215129929411937
+      ],
+      "baseline_wall_ms": 14255.610999,
+      "candidate_wall_ms": 7153.905762,
+      "baseline_peak_bytes": 6199398400,
+      "candidate_peak_bytes": 6519027712,
+      "dense_adjoint_rms_sq_limit": null,
+      "compensated_adjoint_rms_sq_limit": 1e-10,
+      "compensated_forward_active": false,
+      "minimum_key_spread": null,
+      "minimum_logit_spread": null,
+      "max_dot_bound": 32.0,
+      "minimum_probability_std_ratio": 0.01,
+      "runtime_statistics": {
+        "compensated": {
+          "native_forward": 580,
+          "signal_budget_checks": 300,
+          "distribution_guard_checks": 300,
+          "key_translation_conserved": 300,
+          "compensated_backward": 300
+        },
+        "pack": {
+          "shared_head_packs": 960,
+          "input_copy_bytes_saved": 44236800000,
+          "packed_bytes_saved": 33177600000,
+          "matrix_three_product_flops_QK": 307200000000000,
+          "matrix_three_product_flops_DV": 384000000000000,
+          "matrix_three_product_flops_DP": 384000000000000,
+          "avoided_dp_matrix_traffic_bytes": 1600000000000,
+          "matrix_three_product_flops_DQ": 307200000000000,
+          "matrix_three_product_flops_DK": 307200000000000
+        },
+        "words": {
+          "avoided_probability_write_bytes": 800000000000,
+          "fused_score_adjoint": 480
+        }
+      },
+      "statistical_note": "Unpaired bootstrap, 5000 resamples of independent sequential process groups; not cross-session uncertainty",
+      "checkpoint": true
+    }
+  ],
+  "micro": {
+    "native_ms": 242.637801,
+    "candidate_ms": 102.567889,
+    "workspace_peak_bytes": [
+      191554560,
+      3392279552
+    ],
+    "samples": [
+      [
+        242.637801,
+        239.791629,
+        244.064886,
+        241.083634,
+        243.159141,
+        241.584106,
+        243.049693,
+        240.957964,
+        243.389899
+      ],
+      [
+        102.947568,
+        101.719293,
+        103.094956,
+        101.827703,
+        102.567889,
+        102.135903,
+        103.367461,
+        101.966037,
+        103.262607
+      ]
+    ],
+    "precision_passed": true,
+    "shape": [
+      [
+        1,
+        4,
+        20000,
+        128
+      ],
+      [
+        1,
+        4,
+        10000,
+        128
+      ],
+      [
+        1,
+        4,
+        10000,
+        160
+      ]
+    ]
+  },
+  "tests": {
+    "full_suite_passed": 3147,
+    "full_suite_skipped": 74,
+    "seconds": 354.22,
+    "isolated_rectangular_vjp_passed": true
+  },
+  "base_commit": "69080015262e933ebf31766c934b9d8600e298d7"
+}

@@ -6,7 +6,7 @@ from pathlib import Path
 import torch
 
 
-def observe(module, operation, destination):
+def observe(module, operation, destination, archive_all=False):
     destination = Path(destination)
     destination.mkdir(parents=True, exist_ok=True)
     classes = [module._Compensated]
@@ -25,6 +25,26 @@ def observe(module, operation, destination):
         qnorm = q.detach().square().mean(-1).amax(-1)
         knorm = k.detach().square().mean(-1).amax(-1)
         bound = ((qnorm * knorm).sqrt() * q.shape[-1] * abs(ctx.scale)).amax().item()
+        # Diagnostic only, after timing. Use stable centered moments to explain
+        # why the current forward screen rejects application activations.
+        value = v.detach().float()
+        centered = value - value[..., :1, :]
+        variance = (centered.square().mean(-2) - centered.mean(-2).square()).clamp_min(0)
+        max_variance = variance.amax().item()
+        max_span = (value.amax(-2) - value.amin(-2)).amax().item()
+        forward_reasons = []
+        if max(norms[:2]) > 32 * (1 - 1e-6):
+            forward_reasons.append("qk_rms")
+        if norms[2] > 0.25 * (1 - 1e-6):
+            forward_reasons.append("value_rms")
+        if bound > 128 * (1 - 1e-6):
+            forward_reasons.append("dot_bound")
+        if bound * norms[2] ** 0.5 > 32 * (1 - 1e-6):
+            forward_reasons.append("signal")
+        if max_variance > 0.0625 - 1e-5:
+            forward_reasons.append("value_variance")
+        if max_span > 1.5 * (1 - 1e-6):
+            forward_reasons.append("value_span")
         reasons = []
         if max(norms[:3]) > 16:
             reasons.append("values")
@@ -41,9 +61,12 @@ def observe(module, operation, destination):
             row_rms_squared_max=norms,
             cauchy_dot_bound=bound,
             range_reasons=reasons,
+            value_max_feature_variance=max_variance,
+            value_max_feature_span=max_span,
+            forward_reasons=forward_reasons,
         )
         rows.append(row)
-        key = tuple(reasons)
+        key = len(rows) if archive_all else tuple(reasons)
         if key not in saved:
             saved.add(key)
 

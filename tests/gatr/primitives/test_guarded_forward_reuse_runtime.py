@@ -146,3 +146,56 @@ def test_probability_cache_can_be_disabled(guarded_precision, monkeypatch):
     assert counts.get("cached_forward", 0) == 0
     assert counts.get("cached_probability_bytes", 0) == 0
     assert counts.get("streaming_forward", 0) == 1
+
+
+@pytest.mark.parametrize("guarded_precision", ["cached"], indirect=True)
+@pytest.mark.parametrize("fused", [False, True])
+def test_rectangular_attention_respects_packed_workspace_budget(
+    guarded_precision, fused, monkeypatch
+):
+    from gatr.primitives import _compensated_attention as comp
+    from gatr.primitives import _compensated_word_attention as word
+    from gatr.primitives._guarded_attention_forward import GuardedForward
+
+    monkeypatch.setattr(comp, "_WORKSPACE_MB", 4096)
+    monkeypatch.setattr(comp, "_REUSE_CACHE", False)
+    monkeypatch.setattr(word, "_FUSE_SCORE_ADJOINT", fused)
+    monkeypatch.setattr(torch.cuda, "mem_get_info", lambda *args: (16 * 1024**3, 24 * 1024**3))
+    # A real rectangular shape, represented by views so the dispatch-only test
+    # cannot allocate its large tensors or launch the attention arithmetic.
+    seed = torch.zeros(1, 1, 1, 1, device="cuda")
+    q = seed.expand(1, 4, 20000, 128).requires_grad_()
+    k = seed.expand(1, 4, 10000, 128)
+    v = seed.expand(1, 4, 10000, 160)
+    sentinel = object()
+    monkeypatch.setattr(GuardedForward, "apply", lambda *args: sentinel)
+    result = comp.compensated_attention(q, k, v, scale=160**-0.5)
+    if fused:
+        assert result is sentinel
+    else:
+        assert result is None
+
+
+@pytest.mark.parametrize("guarded_precision", ["cached"], indirect=True)
+def test_cached_backward_reserves_a_separate_score_adjoint(guarded_precision, monkeypatch):
+    from gatr.primitives import _compensated_attention as comp
+
+    monkeypatch.setattr(comp, "_REUSE_CACHE", False)
+    monkeypatch.setattr(comp, "_CACHE_MEMORY_MB", 0)
+    monkeypatch.setattr(comp, "_CACHE_RESERVE_MB", 0)
+    monkeypatch.setattr(comp, "_CACHE_ENABLED", True)
+    n = 33
+    matrix = 4 * 4 * n * n
+    # The saved probabilities fit, but not their immutable-cache backward.
+    monkeypatch.setattr(torch.cuda, "mem_get_info", lambda *args: (2 * matrix - 1, 24 * 1024**3))
+    torch.manual_seed(6501)
+    q = (torch.randn(1, 4, n, 128, device="cuda") * 0.3 + 1).requires_grad_()
+    k = torch.randn_like(q) * 0.3 + 1
+    v = torch.randn(1, 4, n, 160, device="cuda") * 0.05
+    mask = BlockDiagonalMask.from_seqlens([n], device="cuda")
+    comp.runtime_statistics(reset=True)
+    y = Cached.apply(q, k, v, mask, 160**-0.5, ([0, n], [0, n]))
+    assert bool(torch.isfinite(y).all())
+    counts = comp.runtime_statistics()
+    assert counts.get("cached_forward", 0) == 0
+    assert counts.get("streaming_forward", 0) == 1

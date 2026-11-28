@@ -228,6 +228,17 @@ class _Compensated(torch.autograd.Function):
         )
 
 
+def _backward_workspace_matrices():
+    # Fused word packing reuses the QK/probability storage for dS. The
+    # unfused path still materializes a separate FP32 dP matrix.
+    if _WORD_ONLY:
+        from ._compensated_word_attention import _FUSE_SCORE_ADJOINT
+
+        if _FUSE_SCORE_ADJOINT:
+            return 1
+    return 2
+
+
 def compensated_attention(q, k, v, mask=None, scale=None):
     """Return None when the public dispatcher should use native attention."""
     if torch.compiler.is_compiling():
@@ -257,7 +268,10 @@ def compensated_attention(q, k, v, mask=None, scale=None):
     if any(min(nq, nk) < _MIN_TOKENS for nq, nk in regions):
         _COUNTS["native_size"] += 1
         return None
-    workspace = max(2 * q.shape[1] * min(nq, _QUERY_BLOCK or nq) * nk * 4 for nq, nk in regions)
+    workspace = max(
+        _backward_workspace_matrices() * q.shape[1] * min(nq, _QUERY_BLOCK or nq) * nk * 4
+        for nq, nk in regions
+    )
     linear = 8 * sum(t.numel() for t in (q, k, v))
     free, _ = torch.cuda.mem_get_info(q.device)
     available = free

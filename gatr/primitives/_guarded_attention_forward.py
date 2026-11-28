@@ -23,7 +23,11 @@ from ._streaming_word_forward import forward as streaming_forward
 
 def _cache_fits(q, starts):
     qs, ks = starts
-    size = 4 * q.shape[1] * sum((b - a) * (d - c) for a, b, c, d in zip(qs, qs[1:], ks, ks[1:]))
+    regions = [4 * q.shape[1] * (b - a) * (d - c) for a, b, c, d in zip(qs, qs[1:], ks, ks[1:])]
+    size = sum(regions)
+    # Cached P stays immutable in backward. Reserve a separate dS matrix for
+    # the largest region, in addition to retaining every saved region.
+    backward_extra = max(regions, default=0)
     free, _ = torch.cuda.mem_get_info(q.device)
     if comp._REUSE_CACHE:
         free += max(0, torch.cuda.memory_reserved(q.device) - torch.cuda.memory_allocated(q.device))
@@ -32,7 +36,7 @@ def _cache_fits(q, starts):
     return (
         comp._QUERY_BLOCK == 0
         and size <= comp._CACHE_CALL_MB * 1024**2
-        and free - size > comp._CACHE_RESERVE_MB * 1024**2
+        and free - size - backward_extra > comp._CACHE_RESERVE_MB * 1024**2
     ), size
 
 
