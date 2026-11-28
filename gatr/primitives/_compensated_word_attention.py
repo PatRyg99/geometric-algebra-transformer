@@ -4,6 +4,7 @@ The packed probability keeps high and residual halves. Backward reconstructs
 its FP32 value before forming the score adjoint. No products are dropped.
 """
 import math
+import os
 from collections import Counter
 
 import torch
@@ -14,6 +15,7 @@ from . import _compensated_attention_kernels as p
 from ._attention_distribution_guard import distribution_ok
 
 COUNTS = Counter()
+_FUSE_SCORE_ADJOINT = os.environ.get("GATR_COMPENSATED_FUSE_SCORE_ADJOINT", "0") == "1"
 
 
 @triton.jit
@@ -95,8 +97,6 @@ def _packed(qp, kp, vp, gp, g, out, scale, needs):
     dv = p.multiply(pw.T, gp) if needs[2] else None
     dq = dk = None
     if needs[0] or needs[1]:
-        one = p.constant(qp.hi.device, qp.hi.shape[0], 1.0)
-        dp = p.multiply(p.Packed(gp.hi, gp.lo, one), vp.T)
         h, n, f = out.shape
         delta = torch.empty((h, n), device=out.device, dtype=torch.float32)
         p._delta[(h, n)](
@@ -113,10 +113,18 @@ def _packed(qp, kp, vp, gp, g, out, scale, needs):
         )
         ss = 128.0 * ps
         nk = kp.hi.shape[-2]
-        _ds[(pw.words.numel() // nk,)](
-            pw.words, dp, delta, nk, scale, ps, ss, triton.next_power_of_2(nk), num_warps=8
-        )
-        del dp
+        if _FUSE_SCORE_ADJOINT:
+            from ._attention_score_adjoint import multiply_and_pack
+
+            multiply_and_pack(gp, vp, pw.words, delta, ps, ss, scale, n)
+            COUNTS["fused_score_adjoint"] += 1
+        else:
+            one = p.constant(qp.hi.device, qp.hi.shape[0], 1.0)
+            dp = p.multiply(p.Packed(gp.hi, gp.lo, one), vp.T)
+            _ds[(pw.words.numel() // nk,)](
+                pw.words, dp, delta, nk, scale, ps, ss, triton.next_power_of_2(nk), num_warps=8
+            )
+            del dp
         ds = p.Words(pw.words, p.constant(out.device, h, ss))
         if needs[0]:
             dq = p.multiply(ds, p.Packed(kp.hi, kp.lo, kp.scale * gp.scale))

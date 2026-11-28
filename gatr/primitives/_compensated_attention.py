@@ -2,25 +2,40 @@
 
 Public tensors, softmax, gradients and master weights stay FP32. Matrix
 products use three normalized FP16 high/low terms with FP32 accumulation.
-The forward always uses the native FP32 implementation.
+The default forward uses native FP32. Optional guarded forward strategies retain
+native fallbacks and the same public FP32 precision contract.
 Unsupported platforms, precision modes, shapes, ranges and workspace use the
 native backend. This module adds no parameter or checkpoint entry.
 """
 import os
 from collections import Counter
+from functools import lru_cache
+from importlib.metadata import PackageNotFoundError, version
 
 import torch
 from xformers.ops import memory_efficient_attention_backward as _backward
 from xformers.ops import memory_efficient_attention_forward_requires_grad as _forward
 
-from gatr.utils.fused_cuda import _supported
+from gatr.utils.fused_cuda import _supported as _supported_turing
 
 from ._attention_common import _layout, _reference
 
 _MIN_TOKENS = int(os.environ.get("GATR_COMPENSATED_MIN_TOKENS", "4096"))
 _WORKSPACE_MB = int(os.environ.get("GATR_COMPENSATED_WORKSPACE_MB", "4096"))
 _QUERY_BLOCK = int(os.environ.get("GATR_COMPENSATED_QUERY_BLOCK", "0"))
-_FORWARD = False  # Native forward is the only supported implementation.
+_FORWARD_POLICY = os.environ.get("GATR_COMPENSATED_FORWARD", "native")
+_RANGE_POLICY = os.environ.get("GATR_COMPENSATED_RANGE_POLICY", "conservative")
+if _FORWARD_POLICY not in ("native", "streaming", "cached"):
+    raise ValueError("GATR_COMPENSATED_FORWARD must be native, streaming or cached")
+if _RANGE_POLICY not in ("conservative", "signal_budget"):
+    raise ValueError("GATR_COMPENSATED_RANGE_POLICY must be conservative or signal_budget")
+_FORWARD = _FORWARD_POLICY != "native"
+_CACHE_ENABLED = os.environ.get("GATR_COMPENSATED_CACHE", "1") == "1"
+_CACHE_RESERVE_MB = int(os.environ.get("GATR_COMPENSATED_CACHE_RESERVE_MB", "8192"))
+_CACHE_CALL_MB = int(os.environ.get("GATR_COMPENSATED_CACHE_CALL_MB", "4096"))
+_CACHE_MEMORY_MB = int(os.environ.get("GATR_COMPENSATED_MEMORY_BUDGET_MB", "0"))
+if min(_CACHE_RESERVE_MB, _CACHE_CALL_MB, _CACHE_MEMORY_MB) < 0:
+    raise ValueError("Compensated cache memory limits must be nonnegative")
 _REUSE_CACHE = os.environ.get("GATR_COMPENSATED_REUSE_CACHE", "0") == "1"
 _WORD_ONLY = os.environ.get("GATR_COMPENSATED_WORD_ONLY", "0") == "1"
 # Unreduced and near-tied adjoints exposed pointwise failures with native
@@ -32,6 +47,28 @@ if _QUERY_BLOCK < 0:
 _COUNTS = Counter()
 
 
+_EXPERIMENTAL_AMPERE = os.environ.get("GATR_COMPENSATED_EXPERIMENTAL_AMPERE", "0") == "1"
+
+
+@lru_cache(None)
+def _ampere_stack(device):
+    try:
+        return (
+            device.type == "cuda"
+            and version("triton") == "3.1.0"
+            and torch.__version__.split("+", 1)[0] == "2.5.1"
+            and torch.cuda.get_device_capability(device) in ((8, 0), (8, 6))
+        )
+    except PackageNotFoundError:
+        return False
+
+
+def _supported(device):
+    # Ampere is an explicit profiling opt-in, not a hardware validation claim.
+    # BF16 still uses the native path through the public layout/dtype checks.
+    return _supported_turing(device) or (_EXPERIMENTAL_AMPERE and _ampere_stack(device))
+
+
 def runtime_statistics(reset=False):
     result = dict(_COUNTS)
     if reset:
@@ -40,6 +77,11 @@ def runtime_statistics(reset=False):
 
 
 def _safe(q, k, v, g=None, full=False, scale=None):
+    if g is not None and _RANGE_POLICY == "signal_budget":
+        from ._attention_signal_budget import backward_range_ok
+
+        _COUNTS["signal_budget_checks"] += 1
+        return backward_range_ok(q, k, v, g, scale)
     import triton
 
     from ._attention_range import _guard
@@ -81,7 +123,7 @@ def _safe(q, k, v, g=None, full=False, scale=None):
     return bool(flags.all() & coupled_range_ok(stats, q, k, scale))
 
 
-def _vjp(q, k, v, g, out, starts, scale, needs, block):
+def _unconserved_vjp(q, k, v, g, out, starts, scale, needs, block):
     if _WORD_ONLY:
         from ._compensated_word_attention import backward
     else:
@@ -106,6 +148,21 @@ def _vjp(q, k, v, g, out, starts, scale, needs, block):
         None if not need else (items[0] if len(items) == 1 else torch.cat(items, -2)).unsqueeze(0)
         for items, need in zip(parts, needs)
     ]
+
+
+def _conserve_keys(values, starts):
+    """Remove the numerical residual of softmax's key-translation invariant."""
+    if values[1] is not None:
+        ks = starts[1]
+        for start, end in zip(ks, ks[1:]):
+            region = values[1][..., start:end, :]
+            region.sub_(region.mean(-2, keepdim=True))
+        _COUNTS["key_translation_conserved"] += 1
+    return values
+
+
+def _vjp(q, k, v, g, out, starts, scale, needs, block):
+    return _conserve_keys(_unconserved_vjp(q, k, v, g, out, starts, scale, needs, block), starts)
 
 
 class _Compensated(torch.autograd.Function):
@@ -211,6 +268,9 @@ def compensated_attention(q, k, v, mask=None, scale=None):
     if workspace > _WORKSPACE_MB * 1024**2 or workspace + linear > 0.75 * available:
         _COUNTS["native_workspace"] += 1
         return None
-    return _Compensated.apply(
-        q, k, v, mask, q.shape[-1] ** -0.5 if scale is None else scale, starts
-    )
+    operation = _Compensated
+    if _FORWARD and _FORWARD_POLICY != "native" and _WORD_ONLY:
+        from ._guarded_attention_forward import GuardedForward
+
+        operation = GuardedForward
+    return operation.apply(q, k, v, mask, q.shape[-1] ** -0.5 if scale is None else scale, starts)

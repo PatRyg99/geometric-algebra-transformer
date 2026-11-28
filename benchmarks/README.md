@@ -1,11 +1,14 @@
 # Runtime profiling and validation
 
-The supported optimization keeps native FP32 forward and uses guarded
-three-product high/residual Tensor Core backward on SM75. External tensors,
+The default optimization keeps native FP32 forward and uses guarded
+three-product high/residual Tensor Core backward on SM75. Optional streaming
+and cached forward strategies extend this path. External tensors,
 weights, gradients and optimizer states remain FP32. Internal products use
 normalized FP16 operands and FP32 accumulation; this is distinct from AMP.
 
-All acceptance checks use `atol=1e-5, rtol=1.3e-6`. Unsupported layouts, devices,
+FP32 acceptance checks use `atol=1e-5, rtol=1.3e-6`. BF16 uses PyTorch
+dtype defaults (`atol=1e-5, rtol=0.016`); FP32 gradients, parameters and Adam
+states retain the FP32 tolerance during BF16 autocast. Unsupported layouts, devices,
 precision settings, large adjoints, insufficient workspace and inconclusive
 softmax distributions retain native behavior. Defaults and state-dict keys are
 unchanged. Set highest precision **after application imports**:
@@ -99,6 +102,84 @@ Use `--low-score-outliers 2`, `--orthogonal-key-variation`, or
 additional optimizer families. `audit_finite_archives.py` explicitly checks
 all tensors retained by the isolated pristine comparison.
 
+## Full training profiles
+
+The new profiles preserve constructor signatures, parameter names and old state
+dicts. Ordinary parameter training includes forward, loss, backward, zeroing
+and Adam. The geometric benchmark has 13 transformer blocks, four heads and two
+independent masked sequences; the token count is per sequence.
+
+Run the complete 500/1k/5k/10k by 8/32, 16/64, 32/128 MV/scalar grid and 101
+updates with three rotating geometric inputs:
+
+```bash
+CUDA_VISIBLE_DEVICES=0 python benchmarks/profile_library_training.py \
+  --native-root /path/to/pristine-qualcomm-gatr \
+  --memory-budget-gb 48 --out results/full-training
+```
+
+Add `--application-root /path/to/VASCUL-AID` for the read-only AB-GATr control.
+BF16 is deferred explicitly on local hardware without native support; emulated
+BF16 tensor operations do not qualify as a native BF16 attention baseline.
+Native capacity failures are retried with identical block checkpointing on both
+sides. Failed precision checks never count as accepted speedups. Raw validation
+arrays remain outside Git under the output directory.
+
+To use the new FP32 paths, extend the exports above before importing GATr:
+
+```bash
+export GATR_FUSED_CUDA="$GATR_FUSED_CUDA,inactive_grade"
+export GATR_COMPENSATED_RANGE_POLICY=signal_budget
+export GATR_COMPENSATED_FUSE_SCORE_ADJOINT=1
+export GATR_COMPENSATED_FORWARD=streaming  # or cached
+export GATR_COMPENSATED_MEMORY_BUDGET_MB=49152  # 48 GiB cache-planning budget
+```
+
+`native` remains the default forward policy and `conservative` the default range
+policy. `inactive_grade` replaces inactive grade dropout with one owning copy
+and the same nonfinite propagation. The signal-budget screen collects ranges
+in fused kernels; the complete per-row logit-conditioning screen remains
+mandatory. The score-adjoint fusion removes a temporary FP32 dP matrix. The key
+translation correction prevents tiny numerical key-gradient sums from causing
+Adam bias drift.
+
+The streaming policy recomputes probabilities during backward. The cached
+policy saves immutable packed probabilities and reduces backward work, using
+more memory. At the measured 5k/16/64 target, cached training used about 16 GB
+of allocated memory; streaming used about 5.6 GB. The cache reserve defaults to
+8192 MiB and the per-call cache limit to 4096 MiB. Set
+`GATR_COMPENSATED_CACHE_RESERVE_MB` and `GATR_COMPENSATED_CACHE_CALL_MB` to tune
+these limits. `GATR_COMPENSATED_MEMORY_BUDGET_MB=0` uses actual device headroom;
+a positive value caps the headroom used for cache decisions. These limits
+leave space for later work and do not replace the framework allocator limit.
+The profiler raises the reserve to 110% of measured native peak allocation
+when that exceeds the requested reserve. Query blocking disables probability
+caching. Unsupported shapes retain streaming or native attention.
+
+The screens are empirical safeguards, not universal error certificates. The
+committed tests cover output/VJP comparisons, all parameter gradients,
+checkpoint and Adam state, near ties, cancellation, concentrated values,
+repeated backward, higher derivatives, changing inputs and gradient
+accumulation. The new presets do not combine MLP graph replay. Compilation of
+whole blocks and MLPs passed the tested precision gates but reduced throughput
+in the local study, so those experiments were not retained as optimizations.
+
+For Ampere, opt in only while running the same validation protocol:
+
+```bash
+python benchmarks/compile_compensated_targets.py --out results/ampere-codegen.json
+CUDA_VISIBLE_DEVICES=0 python benchmarks/profile_library_training.py \
+  --native-root /path/to/pristine-qualcomm-gatr --experimental-ampere \
+  --memory-budget-gb 48 --out results/ampere-training
+```
+
+The experimental compensated gate supports SM80/86 on Torch 2.5.1/Triton 3.1.
+All 54 local code-generation cases compiled and fit their target shared-memory
+limits. Packed-word products use a single-stage pipeline to avoid a Triton 3.1
+Ampere code-generation failure. This is compile-only evidence: Ampere runtime,
+BF16 stability and precision acceptance require the hardware run. BF16 retains
+native attention. The prior Ampere alternatives below remain available.
+
 ## Ampere additions retained for hardware validation
 
 The optional SM80/SM86 `triton-ieee`, `triton-tf32x3`,
@@ -126,3 +207,17 @@ subtotals, memory costs and exclusions; bulk experiment dumps are omitted.
 Legacy `flash`, `flash_aos` and `scalar_joint` forward flags now select native
 behavior because stronger coupled checks rejected those variants. Use the
 independent guarded `gp_backward` option for validated sparse GP gradients.
+
+Application controls use regular AB-GATr with both application runtime flags off by default. Add `--application-runtime-optimizations --application-cuda-graphs` to either training profiler to benchmark its existing structural optimizations and graph replay. The application source is read unchanged; result JSON records successful captures and training forward replays. Compare both native and candidate libraries with the same flags. Graph capture and compilation warm-up are excluded from steady-state timing.
+
+The [November 2026 training report](../docs/runtime/training-20261128/report.html) contains the cumulative stage study, full size/width grid, independent changing-input controls, AB-GATr runtime/graph controls, precision maxima, FLOP/traffic estimates and memory tradeoffs. CSV/JSON and PNG/vector-PDF figures are stored alongside it. Re-render with `python benchmarks/report_library_training.py --manifest docs/runtime/training-20261128/data.json --out /path/to/report`.
+
+Probability caching is switchable and **enabled by default** in the optimized
+cached preset. Set `GATR_COMPENSATED_CACHE=0` to disable it, or pass
+`--no-cache-probabilities` to either training profiler. Use
+`GATR_COMPENSATED_CACHE=1` / `--cache-probabilities` to turn it on.
+When off, the cached preset uses the lower-memory streaming/recompute strategy;
+outputs and gradients retain the same tolerance checks. When on, the existing
+physical-memory, planning-budget and reserve guards can still choose a fallback.
+These switches apply to probability caching within the selected optimized
+attention policy; the library's forward-policy default remains Native.

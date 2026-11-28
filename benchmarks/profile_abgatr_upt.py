@@ -90,6 +90,7 @@ def timed(model, data, opt, name=None):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--application-root", type=Path, default=ROOT.parent)
     p.add_argument("--tokens", type=int, nargs="+", default=[500, 1000, 2000, 5000, 10000])
     p.add_argument("--widths", type=int, nargs="+", default=[8, 16, 32])
     p.add_argument("--upt", choices=("config", "features"), default="config")
@@ -100,6 +101,7 @@ def main():
     p.add_argument("--out", type=Path, required=True)
     a = p.parse_args()
     a.out.mkdir(exist_ok=True, parents=True)
+    sys.path[:0] = [str(a.application_root), str(a.application_root / "src")]
     import profile_attention_5k as profile
     from src.vascul_aid.models.architectures.abgatr import ABGATr
     from src.vascul_aid.models.nn.abupt.model import AnchoredBranchedUPT

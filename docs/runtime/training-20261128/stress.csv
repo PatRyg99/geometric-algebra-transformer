@@ -1,0 +1,3 @@
+scope,native_ms,candidate_ms,speedup,samples,checks,peak_gib
+"101 updates, three input variants",2074.5916255,689.5989865,3.0084029502847884,98,3902,14.909904479980469
+"34 updates, three input variants",2074.788209,714.276661,2.9047403090215207,31,3902,14.909904479980469

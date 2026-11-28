@@ -10,6 +10,7 @@ Timings are independent process groups, not alternating paired kernel samples.
 import argparse
 import csv
 import json
+import math
 import os
 import random
 import statistics
@@ -34,6 +35,24 @@ def parser():
     p.add_argument("--repeats", type=int, default=31)
     p.add_argument("--warmup", type=int, default=3)
     p.add_argument("--checkpoint-blocks", action="store_true")
+    p.add_argument("--dtype", choices=("float32", "bfloat16"), default="float32")
+    p.add_argument(
+        "--data-variants",
+        type=int,
+        default=1,
+        help="Rotate deterministic geometric inputs between updates (GATr, no input grads)",
+    )
+    p.add_argument(
+        "--adaptive-cache-reserve",
+        action="store_true",
+        help="Reserve at least 110 percent of native peak allocation before enabling cached forward",
+    )
+    p.add_argument("--trace", action="store_true")
+    p.add_argument("--range-diagnostics", action="store_true")
+    p.add_argument(
+        "--candidate-hook",
+        help="Optional experiment module; install(args) runs only in candidate workers",
+    )
     p.add_argument(
         "--no-input-gradients",
         action="store_true",
@@ -41,6 +60,14 @@ def parser():
     )
     p.add_argument("--architecture", choices=("gatr", "abgatr", "mlp"), default="gatr")
     p.add_argument("--application-root", type=Path, default=ROOT.parent)
+    p.add_argument("--application-runtime-optimizations", action="store_true")
+    p.add_argument("--application-cuda-graphs", action="store_true")
+    p.add_argument(
+        "--cache-probabilities",
+        action=argparse.BooleanOptionalAction,
+        default=os.environ.get("GATR_COMPENSATED_CACHE", "1") == "1",
+        help="Allow probability caching for the cached forward policy (default: on); off recomputes probabilities",
+    )
     p.add_argument("--worker", choices=["native", "candidate"])
     p.add_argument("--backend", default="compensated_backward")
     p.add_argument("--width", type=int)
@@ -51,14 +78,22 @@ def parser():
 
 
 def worker(a):
+    if a.data_variants < 1 or (
+        a.data_variants > 1 and (a.architecture != "gatr" or not a.no_input_gradients)
+    ):
+        raise ValueError("Multiple data variants require GATr and --no-input-gradients")
+    select_variant = lambda index: None
     from source_manifest import snapshot_sources
 
-    source_snapshot = snapshot_sources(ROOT, a.out / "source-snapshots")
+    source_snapshot = snapshot_sources(
+        a.native_root.resolve() if a.worker == "native" else ROOT, a.out / "source-snapshots"
+    )
     os.environ["GATR_ATTENTION_BACKEND"] = (
         "xformers"
         if a.worker == "native"
         else ("compact" if a.backend.startswith("mlp-") else a.backend)
     )
+    os.environ["GATR_COMPENSATED_CACHE"] = "1" if a.cache_probabilities else "0"
     features = a.features
     if a.backend == "mlp-private":
         features += ",views,mlp_graph"
@@ -86,6 +121,21 @@ def worker(a):
     torch.set_float32_matmul_precision("highest")
     torch.backends.cuda.matmul.allow_tf32 = False
     torch.backends.cudnn.allow_tf32 = False
+    if a.worker == "candidate" and a.candidate_hook:
+        import hashlib
+        import importlib
+
+        hook = importlib.import_module(a.candidate_hook)
+        hook.install(a)
+        hook_directory = Path(hook.__file__).resolve().parent
+        a.out.mkdir(parents=True, exist_ok=True)
+        snapshot = a.out / "hook-source"
+        snapshot.mkdir(exist_ok=True)
+        hook_hashes = {}
+        for file in hook_directory.glob("*.py"):
+            data = file.read_bytes()
+            (snapshot / file.name).write_bytes(data)
+            hook_hashes[file.name] = hashlib.sha256(data).hexdigest()
     if a.architecture == "abgatr":
         sys.path.extend([str(a.application_root), str(a.application_root / "src")])
         from abgatr_fixture import fixture
@@ -108,8 +158,8 @@ def worker(a):
                 num_domain_blocks=2,
                 dropout_probability=0.0,
                 pooling_mode="message_passing",
-                runtime_optimizations=False,
-                runtime_cuda_graphs=False,
+                runtime_optimizations=a.application_runtime_optimizations,
+                runtime_cuda_graphs=a.application_cuda_graphs,
                 checkpoint=["mlp", "attention"] if a.checkpoint_blocks else None,
             )
             .cuda()
@@ -225,12 +275,47 @@ def worker(a):
         scalars = (torch.randn((1, len(i), 4), generator=generator) * 0.1).cuda().requires_grad_()
         mask = BlockDiagonalMask.from_seqlens([a.n] * a.blocks, device=mv.device)
         leaves = [mv, scalars]
+        variants = [(mv, scalars)]
+        for _ in range(1, a.data_variants):
+            points = pos + 0.005 * torch.randn(pos.shape, generator=generator)
+            alternate = (
+                torch.stack(
+                    (
+                        embed_point(points),
+                        embed_direction(torch.randn(len(i), 3, generator=generator) * 0.1),
+                        embed_direction(torch.randn(len(i), 3, generator=generator) * 0.1),
+                    ),
+                    dim=-2,
+                )
+                .unsqueeze(0)
+                .cuda()
+            )
+            auxiliary = (torch.randn((1, len(i), 4), generator=generator) * 0.1).cuda()
+            variants.append((alternate, auxiliary))
+
+        def select_variant(index):
+            nonlocal mv, scalars
+            mv, scalars = variants[index % len(variants)]
 
         def forward():
             return model(mv, scalars=scalars, attention_mask=mask, join_reference="canonical")
 
         def loss(out):
             return sum(t.square().mean() for t in out)
+
+    for value in leaves:
+        value.requires_grad_(not a.no_input_gradients)
+    original_forward = forward
+
+    def forward():
+        with torch.autocast("cuda", dtype=torch.bfloat16, enabled=a.dtype == "bfloat16"):
+            return original_forward()
+
+    if a.dtype == "bfloat16":
+        original_loss = loss
+
+        def loss(out):
+            return original_loss([t.float() for t in out])
 
     def cpu(value):
         if isinstance(value, torch.Tensor):
@@ -259,7 +344,12 @@ def worker(a):
     model.load_state_dict(torch.load(a.checkpoint, weights_only=True), strict=True)
     optimizer = torch.optim.Adam(model.parameters(), lr=1e-4)
 
+    step_index = 0
+
     def step():
+        nonlocal step_index
+        select_variant(step_index)
+        step_index += 1
         begin = time.perf_counter_ns()
         events = [torch.cuda.Event(enable_timing=True) for _ in range(4)]
         model.zero_grad(set_to_none=True)
@@ -302,6 +392,7 @@ def worker(a):
     model.zero_grad(set_to_none=True)
     for t in leaves:
         t.grad = None
+    select_variant(0)
     updated = forward()
     loss(updated).backward()
     final.update(
@@ -334,10 +425,15 @@ def worker(a):
         backend=a.backend,
         features=os.environ["GATR_FUSED_CUDA"],
         source_snapshot=source_snapshot,
+        candidate_hook=a.candidate_hook,
+        candidate_hook_files=hook_hashes if a.worker == "candidate" and a.candidate_hook else None,
+        experimental_adaptive_range=os.environ.get("GATR_EXPERIMENT_ADAPTIVE_RANGE") == "1",
+        experimental_range_budget=os.environ.get("GATR_EXPERIMENT_RANGE_BUDGET") == "1",
         root=str(selected),
         actual_import=str(Path(gatr.__file__).resolve()),
         torch=torch.__version__,
         gpu=torch.cuda.get_device_name(),
+        cuda_visible_devices=os.environ.get("CUDA_VISIBLE_DEVICES"),
         capability=torch.cuda.get_device_capability(),
         highest=True,
         tf32=False,
@@ -347,9 +443,13 @@ def worker(a):
         blocks=a.blocks,
         layers=a.layers,
         architecture=a.architecture,
-        application_runtime_optimizations=False,
+        application_runtime_optimizations=a.application_runtime_optimizations,
+        application_cuda_graphs=a.application_cuda_graphs,
         input_gradients=not a.no_input_gradients,
         checkpoint_blocks=a.checkpoint_blocks,
+        dtype=a.dtype,
+        data_variants=a.data_variants,
+        bf16_hardware=torch.cuda.is_bf16_supported(including_emulation=False),
         validation_archive=str(archive.resolve()),
         parameters=sum(p.numel() for p in model.parameters()),
         samples=samples,
@@ -359,6 +459,23 @@ def worker(a):
         peak_reserved_bytes=peak_reserved,
         free_bytes_after_warmup=free_before,
     )
+    state = getattr(model, "_exact_runtime_state", None)
+    if state is not None:
+        named = dict((id(module), name) for name, module in model.named_modules())
+        result["application_graph_statistics"] = dict(
+            captured_records=sum(len(cache) for cache in state.graphs.values()),
+            failed_layouts=len(state.failed_layouts),
+            training_forward_replays=sum(
+                getattr(record, "generation", 0)
+                for cache in state.graphs.values()
+                for record in cache.values()
+            ),
+            captured_modules=[
+                named.get(id(module), type(module).__name__)
+                for module, cache in state.graphs.items()
+                if cache
+            ],
+        )
     if a.worker == "candidate" and a.backend == "compensated_backward":
         from gatr.primitives import _attention_distribution_guard as guard
         from gatr.primitives import _compensated_attention as comp
@@ -368,8 +485,41 @@ def worker(a):
             minimum_probability_std_ratio=guard._MIN_PROB_STD_RATIO,
             runtime_statistics={"compensated": comp.runtime_statistics()},
             compensated_adjoint_rms_sq_limit=comp._ADJOINT_RMS_SQ_LIMIT,
-            compensated_forward_active=False,
+            compensated_forward_requested=comp._FORWARD,
+            compensated_forward_active=bool(
+                comp.runtime_statistics().get("streaming_forward", 0)
+                + comp.runtime_statistics().get("cached_forward", 0)
+            ),
+            compensated_forward_policy=comp._FORWARD_POLICY,
+            compensated_range_policy=comp._RANGE_POLICY,
+            compensated_cache_enabled=comp._CACHE_ENABLED,
+            compensated_cache_active=bool(comp.runtime_statistics().get("cached_forward", 0)),
+            cache_reserve_mb=comp._CACHE_RESERVE_MB,
+            cache_call_mb=comp._CACHE_CALL_MB,
+            cache_memory_budget_mb=comp._CACHE_MEMORY_MB,
+            runtime_stack_supported=comp._supported(torch.device("cuda")),
+            experimental_ampere_requested=comp._EXPERIMENTAL_AMPERE,
+            ampere_runtime_validation="Pending user hardware validation; opt-in results are valid only when this run passes every precision check",
         )
+        for module_name, key in (
+            ("gatr.primitives._compensated_attention_kernels", "pack"),
+            ("gatr.primitives._compensated_word_attention", "words"),
+        ):
+            module = sys.modules.get(module_name)
+            if module is not None:
+                result["runtime_statistics"][key] = dict(
+                    module.PACK_COUNTS if key == "pack" else module.COUNTS
+                )
+    if a.range_diagnostics and a.worker == "candidate":
+        from attention_diagnostics import observe
+
+        from gatr.primitives import _compensated_attention as comp
+
+        result["range_diagnostics"] = observe(comp, step, a.out / "range-diagnostics")
+    if a.trace:
+        from network_trace import trace_step
+
+        result["trace"] = trace_step(model, step, a.out / "trace")
     (a.out / "result.json").write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps({k: v for k, v in result.items() if k != "samples"}), flush=True)
 
@@ -381,13 +531,18 @@ def compare(a, b, path=""):
         if not isinstance(b, torch.Tensor) or a.shape != b.shape or a.dtype != b.dtype:
             return [dict(path=path, passed=False, reason="shape/dtype")]
         delta = (a.double() - b.double()).abs()
-        ok = delta <= 1e-5 + 1.3e-6 * a.double().abs()
+        from torch.testing._comparison import default_tolerances
+
+        rtol, atol = default_tolerances(a.dtype)
+        ok = torch.isfinite(a) & torch.isfinite(b) & (delta <= atol + rtol * a.double().abs())
         return [
             dict(
                 path=path,
                 passed=bool(ok.all()),
                 mismatched=int((~ok).sum()),
                 max_absolute=float(delta.max()) if delta.numel() else 0.0,
+                atol=atol,
+                rtol=rtol,
             )
         ]
     if isinstance(a, dict):
@@ -413,6 +568,9 @@ def main(a):
             dict(
                 argv=sys.argv,
                 architecture=a.architecture,
+                application_runtime_optimizations=a.application_runtime_optimizations,
+                application_cuda_graphs=a.application_cuda_graphs,
+                dtype=a.dtype,
                 application_root=str(a.application_root),
                 native_root=str(a.native_root),
                 candidate_root=str(ROOT),
@@ -462,7 +620,17 @@ def main(a):
                     str(w),
                     "--checkpoint",
                     str(checkpoint),
+                    "--dtype",
+                    a.dtype,
+                    "--data-variants",
+                    str(a.data_variants),
                 ]
+                if a.trace:
+                    command.append("--trace")
+                if a.range_diagnostics:
+                    command.append("--range-diagnostics")
+                if a.candidate_hook:
+                    command += ["--candidate-hook", a.candidate_hook]
                 command += [
                     "--architecture",
                     a.architecture,
@@ -474,8 +642,30 @@ def main(a):
                     command.append("--checkpoint-blocks")
                 if a.no_input_gradients:
                     command.append("--no-input-gradients")
+                if a.application_runtime_optimizations:
+                    command.append("--application-runtime-optimizations")
+                if a.application_cuda_graphs:
+                    command.append("--application-cuda-graphs")
+                command.append(
+                    "--cache-probabilities" if a.cache_probabilities else "--no-cache-probabilities"
+                )
+                worker_env = None
+                if side == "candidate" and a.adaptive_cache_reserve:
+                    native_result = folder / "native" / "result.json"
+                    if native_result.exists():
+                        native_peak = json.loads(native_result.read_text())["peak_bytes"]
+                        reserve = max(
+                            int(os.environ.get("GATR_COMPENSATED_CACHE_RESERVE_MB", "8192")),
+                            math.ceil(1.1 * native_peak / 1024**2),
+                        )
+                        worker_env = {
+                            **os.environ,
+                            "GATR_COMPENSATED_CACHE_RESERVE_MB": str(reserve),
+                        }
                 with (directory / "run.log").open("w") as log:
-                    done = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT)
+                    done = subprocess.run(
+                        command, env=worker_env, stdout=log, stderr=subprocess.STDOUT
+                    )
                 paths[backend] = directory
                 if done.returncode:
                     row = dict(

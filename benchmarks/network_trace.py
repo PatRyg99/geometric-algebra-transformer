@@ -1,5 +1,7 @@
 """Optional full-model CUDA trace; profiling overhead is excluded from timings."""
 import csv
+import json
+from collections import defaultdict
 from pathlib import Path
 
 import torch
@@ -39,7 +41,30 @@ def trace_step(model, operation, destination):
                 torch.cuda.synchronize()
         profile.export_chrome_trace(str(destination / "trace.json"))
         rows = []
-        kernels = []
+        # Chrome categories distinguish kernels/copies from GPU annotation
+        # ranges (including optimizer and autograd ranges with arbitrary names).
+        trace = json.loads((destination / "trace.json").read_text())
+        aggregate = defaultdict(lambda: [0, 0.0])
+        for event in trace["traceEvents"]:
+            if event.get("ph") == "X" and event.get("cat") in (
+                "kernel",
+                "gpu_memcpy",
+                "gpu_memset",
+            ):
+                entry = aggregate[event["name"]]
+                entry[0] += 1
+                entry[1] += event.get("dur", 0.0) / 1000
+        kernels = [
+            dict(
+                operator=name,
+                calls=count,
+                self_cuda_ms=duration,
+                total_cuda_ms=duration,
+                self_cpu_ms=0.0,
+            )
+            for name, (count, duration) in aggregate.items()
+        ]
+        ranges = []
         for event in profile.key_averages():
             row = dict(
                 operator=event.key,
@@ -48,7 +73,13 @@ def trace_step(model, operation, destination):
                 total_cuda_ms=event.device_time_total / 1000,
                 self_cpu_ms=event.self_cpu_time_total / 1000,
             )
-            (kernels if event.device_type == torch.autograd.DeviceType.CUDA else rows).append(row)
+            if event.device_type == torch.autograd.DeviceType.CUDA:
+                # CUDA user-annotation ranges include child kernels. Counting
+                # them as kernels double-counts the same device execution.
+                if event.key not in aggregate:
+                    ranges.append(row)
+            else:
+                rows.append(row)
         rows.sort(key=lambda r: r["self_cuda_ms"], reverse=True)
         with (destination / "operators.csv").open("w") as stream:
             writer = csv.DictWriter(stream, fieldnames=rows[0].keys())
@@ -60,11 +91,16 @@ def trace_step(model, operation, destination):
                 writer = csv.DictWriter(stream, fieldnames=kernels[0].keys())
                 writer.writeheader()
                 writer.writerows(kernels)
+        if ranges:
+            with (destination / "ranges.csv").open("w") as stream:
+                writer = csv.DictWriter(stream, fieldnames=ranges[0].keys())
+                writer.writeheader()
+                writer.writerows(ranges)
         return dict(
             trace=str(destination / "trace.json"),
             operators=str(destination / "operators.csv"),
             self_cuda_total_ms=sum(r["self_cuda_ms"] for r in kernels or rows),
-            note="Diagnostic trace only. CUDA kernel rows and their CPU launch operators are separate to avoid double counting. Inclusive module times overlap; profiling samples are excluded from the paired speedup.",
+            note="Diagnostic trace only. CUDA kernel rows and their CPU launch operators are separate to avoid double counting. Inclusive module times overlap; profiling samples are excluded from performance samples. Kernel sums are device work, not wall time.",
         )
     finally:
         for handle in handles:

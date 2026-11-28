@@ -83,6 +83,21 @@ def test_broader_former_limit_has_a_reproducible_failure(variant, monkeypatch):
     monkeypatch.setattr(_attention_distribution_guard, "_MAX_DOT_BOUND", float("inf"))
     monkeypatch.setattr(_attention_distribution_guard, "_MIN_PROB_STD_RATIO", 0.0)
     selected = comp
+    # Exercise the original screen: the optional signal-budget screen retains
+    # its strict constants when these legacy private limits are overridden.
+    monkeypatch.setattr(selected, "_RANGE_POLICY", "conservative")
     monkeypatch.setattr(selected, "_ADJOINT_RMS_SQ_LIMIT", 1e-4)
     with pytest.raises(AssertionError, match="not close"):
         test_forward_and_all_vjps_with_native_control(variant, 256, 1, 1.0, 0.01)
+
+
+def test_signal_budget_screen_retains_native_for_former_counterexample(monkeypatch):
+    from gatr.primitives import _attention_distribution_guard
+
+    monkeypatch.setattr(_attention_distribution_guard, "_MAX_DOT_BOUND", float("inf"))
+    monkeypatch.setattr(_attention_distribution_guard, "_MIN_PROB_STD_RATIO", 0.0)
+    monkeypatch.setattr(comp, "_ADJOINT_RMS_SQ_LIMIT", 1e-4)
+    monkeypatch.setattr(comp, "_RANGE_POLICY", "signal_budget")
+    test_forward_and_all_vjps_with_native_control("compensated", 256, 1, 1.0, 0.01)
+    assert comp.runtime_statistics().get("native_range") == 1
+    assert comp.runtime_statistics().get("compensated_backward", 0) == 0

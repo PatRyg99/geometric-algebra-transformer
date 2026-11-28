@@ -5,6 +5,7 @@ terms. This is not strict FP32 multiplication, ordinary AMP or BF16 training.
 Do not import this module for a native-only backend: Triton is optional there.
 """
 import math
+import os
 from collections import Counter
 from functools import lru_cache
 
@@ -18,6 +19,7 @@ from ._attention_distribution_guard import distribution_ok
 from ._compensated_attention_tuning import TABLE
 
 PACK_COUNTS = Counter()
+_EXPERIMENTAL_AMPERE = os.environ.get("GATR_COMPENSATED_EXPERIMENTAL_AMPERE", "0") == "1"
 
 
 def multiply(a, b, query_tokens=None):
@@ -47,6 +49,10 @@ def multiply(a, b, query_tokens=None):
     if h == 4:
         config = TABLE.get((tokens, width, role), config)
     bm, bn, bk, warps, stages, group, split = config
+    # Triton 3.1's SM80/86 multistage conversion rejects packed-word MMA
+    # operands. Single-stage word loads avoid that compiler path.
+    if wa and _EXPERIMENTAL_AMPERE and torch.cuda.get_device_capability(ah.device)[0] == 8:
+        stages = 1
     out = torch.empty((h, split, m, n), device=ah.device, dtype=torch.float32)
     _tuned_mm[(triton.cdiv(m, bm) * triton.cdiv(n, bn), h * split)](
         ah,

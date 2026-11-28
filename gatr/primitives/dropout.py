@@ -5,7 +5,7 @@ import torch
 from gatr.primitives.linear import grade_project
 
 
-def grade_dropout(x: torch.Tensor, p: float, training: bool = True) -> torch.Tensor:
+def _grade_dropout_native(x: torch.Tensor, p: float, training: bool = True) -> torch.Tensor:
     """Multivector dropout, dropping out grades independently.
 
     Parameters
@@ -36,3 +36,34 @@ def grade_dropout(x: torch.Tensor, p: float, training: bool = True) -> torch.Ten
     h = torch.sum(h, dim=-2)
 
     return h
+
+
+# Register before tracing, so the optional path also supports a cold full graph.
+_inactive_grade = None
+if hasattr(torch.library, "custom_op"):
+    try:
+        from ._inactive_grade import inactive_grade as _inactive_grade
+    except ImportError:
+        pass  # Triton is optional for native-only installations.
+
+
+def grade_dropout(x: torch.Tensor, p: float, training: bool = True) -> torch.Tensor:
+    """Drop grades independently, with an optional fused inactive projection."""
+    from gatr.utils import fused_cuda
+
+    if (
+        _inactive_grade is not None
+        and "inactive_grade" in fused_cuda._REQUESTED
+        and isinstance(p, (float, int))
+        and 0 <= p <= 1
+        and (not training or p == 0)
+        and x.is_cuda
+        and x.shape[-1] == 16
+        and x.numel() > 0
+        and x.dtype in (torch.float32, torch.float16, torch.bfloat16)
+        and not torch.is_autocast_enabled("cuda")
+    ):
+        if not torch.compiler.is_compiling() and torch._C._are_functorch_transforms_active():
+            return _grade_dropout_native(x, p, training)
+        return _inactive_grade(x)
+    return _grade_dropout_native(x, p, training)

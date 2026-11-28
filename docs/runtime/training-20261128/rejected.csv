@@ -1,0 +1,8 @@
+strategy,result,reason
+Whole block / MLP torch.compile,957 / 921 ms prototype target; precision passed,Slower than winning eager path; not retained
+Streaming attention backward,26 ms/region vs about 15.8 ms previous backward,Slower; not retained
+Sparse equivariant projection: Torch / SIMT / 3-term TC,1023 / 952 / 1035 ms full-step prototypes; precision passed,Slower than attention-focused path. SIMT peak about 4.02 GB was a memory/runtime tradeoff; not retained
+Unguarded approximate forward,An adversarial offset-value case exceeded FP32 pointwise tolerance,"Rejected; retained strategy adds value RMS, span, variance and full probability checks, otherwise Native"
+Dense MLP CUDA-graph prototypes,CUBLAS execution failed during capture probes,Those new library experiments not retained; existing application graph path benchmarked separately
+BF16 network execution,Native xFormers BF16 unavailable on local SM75,Deferred to user Ampere validation; no full-network BF16 speed or stability claim
+Ampere FP32 compensated paths,54 SM80/SM86 configurations compiled and fit shared-memory limits,"Explicit experimental opt-in; no execution, precision or runtime claim on Ampere"
