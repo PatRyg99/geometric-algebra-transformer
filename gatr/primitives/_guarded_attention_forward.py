@@ -31,6 +31,11 @@ _SMALL_DEVICE_CACHE_CALL_MB = max(
 _SMALL_DEVICE_BYTES = 26 * 1024**3
 
 
+_SCORE_TAPE = os.environ.get("GATR_COMPENSATED_SCORE_TAPE", "compact")
+if _SCORE_TAPE not in ("legacy", "high", "compact"):
+    raise ValueError("GATR_COMPENSATED_SCORE_TAPE must be legacy, high or compact")
+
+
 def _cache_call_limit(q):
     from gatr.utils import fused_cuda
 
@@ -69,7 +74,16 @@ def _cached_packed_vjp(
 ):
     h, n, f = out.shape
     pw = p.Words(words, p.constant(out.device, h, ps))
-    dv = p.multiply(pw.T, gp, products=products) if needs[2] else None
+    high = (
+        _SCORE_TAPE != "legacy"
+        and products == 1
+        and h == 4
+        and qp.hi.shape[-1] == 128
+        and f == 160
+        and p._supported_sm75(out.device)
+    )
+    compact = high and _SCORE_TAPE == "compact" and score_products == 1 and all(needs)
+    dv = p.multiply(pw.T, gp, products=products) if needs[2] and not compact else None
     dq = dk = None
     if needs[0] or needs[1]:
         delta = torch.empty((h, n), device=out.device, dtype=torch.float32)
@@ -86,9 +100,26 @@ def _cached_packed_vjp(
             num_warps=4,
         )
         ss = 128.0 * ps
-        ds_words = multiply_and_pack(
-            gp, vp, words, delta, ps, ss, scale, n, separate=True, products=score_products
+        packed = multiply_and_pack(
+            gp,
+            vp,
+            words,
+            delta,
+            ps,
+            ss,
+            scale,
+            n,
+            separate=True,
+            products=score_products,
+            output_high=high,
+            probability_high=compact,
         )
+        if compact:
+            ds_words, prob_hi = packed
+            high_pw = p.Words(prob_hi, p.constant(out.device, h, ps))
+            dv = p.multiply(high_pw.T, gp, products=products)
+        else:
+            ds_words = packed
         ds = p.Words(ds_words, p.constant(out.device, h, ss))
         if needs[0]:
             dq = p.multiply(ds, p.Packed(kp.hi, kp.lo, kp.scale * gp.scale), products=products)

@@ -30,6 +30,9 @@ def multiply(a, b, query_tokens=None, *, products=3):
         raise ValueError("Expected one, two or three high/low products")
     ah, al, asc, wa = operands(a)
     bh, bl, bsc, wb = operands(b)
+    high_words = wa and ah.dtype == torch.float16
+    if high_words and products != 1:
+        raise ValueError("High-only score tapes require a one-product VJP")
     h, m, k = ah.shape
     n = bh.shape[-1]
     if k <= 512:
@@ -90,12 +93,12 @@ def multiply(a, b, query_tokens=None, *, products=3):
         split,
         products,
         accumulate,
+        high_words,
         num_warps=warps,
         num_stages=stages
     )
     PACK_COUNTS[
-        ("matrix_three_product_flops_" if products == 3 else "matrix_reduced_product_flops_")
-        + role
+        ("matrix_three_product_flops_" if products == 3 else "matrix_reduced_product_flops_") + role
     ] += (2 * products * h * m * n * k)
     return out[:, 0] if split == 1 else out.sum(1)
 
@@ -358,6 +361,8 @@ def constant(device, heads, value):
 
 
 class Words:
+    """Packed hi/lo words, or an internal FP16 high tape for one-product VJPs."""
+
     def __init__(self, words, scale):
         self.words, self.scale = words, scale
 
@@ -399,6 +404,7 @@ def _tuned_mm(
     SPLIT: tl.constexpr,
     PRODUCTS: tl.constexpr = 3,
     ACCUMULATE: tl.constexpr = False,
+    HIGH_WORDS: tl.constexpr = False,
 ):
     pid = tl.program_id(0)
     nm = tl.cdiv(M, BM)
@@ -427,7 +433,11 @@ def _tuned_mm(
         ma = (i[:, None] < M) & (ki[None, :] < K)
         mb = (ki[:, None] < K) & (j[None, :] < N)
         if WA:
-            ah, al = _parts(tl.load(AH + ap, ma, 0))
+            if HIGH_WORDS:
+                ah = tl.load(AH + ap, ma, 0.0)
+                al = tl.full((BM, BK), 0.0, tl.float16)
+            else:
+                ah, al = _parts(tl.load(AH + ap, ma, 0))
         else:
             ah = tl.load(AH + ap, ma, 0.0)
             al = tl.load(AL + ap, ma, 0.0)

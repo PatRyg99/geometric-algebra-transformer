@@ -521,6 +521,7 @@ def worker(a):
             cache_call_mb=comp._CACHE_CALL_MB,
             cache_graph_fraction=comp._CACHE_GRAPH_FRACTION,
             cache_small_device_call_mb=forward_guard._SMALL_DEVICE_CACHE_CALL_MB,
+            score_tape_mode=forward_guard._SCORE_TAPE,
             cache_effective_call_limit_bytes=forward_guard._cache_call_limit(
                 next(model.parameters())
             ),

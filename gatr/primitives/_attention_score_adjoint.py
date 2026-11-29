@@ -41,6 +41,9 @@ def _multiply_pack(
     SS: tl.constexpr,
     SCALE: tl.constexpr,
     PRODUCTS: tl.constexpr = 3,
+    OUTPUT_HIGH: tl.constexpr = False,
+    PROB_HIGH=None,
+    SAVE_PROB_HIGH: tl.constexpr = False,
 ):
     pid = tl.program_id(0)
     nm = tl.cdiv(M, BM)
@@ -96,13 +99,36 @@ def _multiply_pack(
     mask = (i[:, None] < M) & (j[None, :] < N)
     dp = (acc + cross * (1.0 / 4096.0)) * scale
     hi, lo = p._parts(tl.load(PW_SOURCE + offsets, mask, 0))
+    if SAVE_PROB_HIGH:
+        tl.store(PROB_HIGH + offsets, hi, mask)
     prob = (hi.to(tl.float32) + lo.to(tl.float32) * (1.0 / 4096.0)) * PS
     delta = tl.load(DELTA + h * M + i, i < M, 0.0)
     value = prob * (dp - delta[:, None]) * SCALE
-    tl.store(C + offsets, p._word(value / SS), mask)
+    if OUTPUT_HIGH:
+        tl.store(C + offsets, (value / SS).to(tl.float16), mask)
+    else:
+        tl.store(C + offsets, p._word(value / SS), mask)
 
 
-def multiply_and_pack(gp, vp, words, delta, ps, ss, scale, tokens, separate=False, *, products=3):
+def multiply_and_pack(
+    gp,
+    vp,
+    words,
+    delta,
+    ps,
+    ss,
+    scale,
+    tokens,
+    separate=False,
+    *,
+    products=3,
+    output_high=False,
+    probability_high=False
+):
+    if output_high and not separate:
+        raise ValueError("High score tapes must use a separate workspace")
+    if probability_high and not output_high:
+        raise ValueError("Probability compaction requires high score output")
     one = p.constant(gp.hi.device, gp.hi.shape[0], 1.0)
     ah, al, asc, wa = p.operands(p.Packed(gp.hi, gp.lo, one))
     bh, bl, bsc, wb = p.operands(vp.T)
@@ -113,7 +139,12 @@ def multiply_and_pack(gp, vp, words, delta, ps, ss, scale, tokens, separate=Fals
     bm, bn, bk, warps, stages, group, split = config
     if split != 1:
         raise ValueError("Fused score packing requires a single dP reduction partition")
-    result = torch.empty_like(words) if separate else words
+    result = (
+        torch.empty_like(words, dtype=torch.float16 if output_high else words.dtype)
+        if separate
+        else words
+    )
+    prob_hi = torch.empty_like(result) if probability_high else None
     _multiply_pack[(triton.cdiv(m, bm) * triton.cdiv(n, bn), h)](
         ah,
         al,
@@ -140,6 +171,9 @@ def multiply_and_pack(gp, vp, words, delta, ps, ss, scale, tokens, separate=Fals
         ss,
         scale,
         products,
+        output_high,
+        prob_hi,
+        probability_high,
         num_warps=warps,
         num_stages=stages,
     )
@@ -147,4 +181,10 @@ def multiply_and_pack(gp, vp, words, delta, ps, ss, scale, tokens, separate=Fals
         "matrix_three_product_flops_DP" if products == 3 else "matrix_reduced_product_flops_DP"
     ] += (2 * products * h * m * n * k)
     p.PACK_COUNTS["avoided_dp_matrix_traffic_bytes"] += 8 * h * m * n
-    return result
+    if output_high:
+        p.PACK_COUNTS["high_score_tape_calls"] += 1
+        p.PACK_COUNTS["score_low_half_store_bytes_removed"] += 2 * h * m * n
+        if probability_high:
+            p.PACK_COUNTS["compacted_probability_calls"] += 1
+            p.PACK_COUNTS["probability_high_copy_bytes"] += 2 * h * m * n
+    return (result, prob_hi) if probability_high else result

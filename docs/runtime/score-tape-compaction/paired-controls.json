@@ -1,0 +1,29 @@
+{
+  "cycles": [
+    {
+      "cycle": 0,
+      "legacy_ms": 669.8372975,
+      "compact_ms": 641.07525125,
+      "speedup": 1.0448653199354028
+    },
+    {
+      "cycle": 1,
+      "legacy_ms": 663.44837525,
+      "compact_ms": 643.1171724999999,
+      "speedup": 1.031613528015379
+    },
+    {
+      "cycle": 2,
+      "legacy_ms": 666.4048417500001,
+      "compact_ms": 650.67154125,
+      "speedup": 1.0241800962583594
+    }
+  ],
+  "geometric_mean_speedup": 1.0335176355245868,
+  "cycle_log_t95": [
+    1.0078480229926887,
+    1.0598410460423966
+  ],
+  "p_two_sided": 0.030028172613453967,
+  "assumptions": "Three complete ABBA cycles; Student t interval for cycle log speedups with two degrees of freedom. Native times do not enter the incremental comparison."
+}

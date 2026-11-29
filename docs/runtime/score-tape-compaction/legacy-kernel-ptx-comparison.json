@@ -1,0 +1,38 @@
+[
+  {
+    "role": "QK",
+    "normalized_ptx_equal": true,
+    "shared": [
+      32768,
+      32768
+    ],
+    "sha256": [
+      "e7ba6e14a6e815f2191ac0860cdd1c895cf2b26f143cf7aba806951aece6c96b",
+      "e7ba6e14a6e815f2191ac0860cdd1c895cf2b26f143cf7aba806951aece6c96b"
+    ]
+  },
+  {
+    "role": "DV",
+    "normalized_ptx_equal": true,
+    "shared": [
+      32768,
+      32768
+    ],
+    "sha256": [
+      "2c296f0eb4a4cf07b2884e64b7e1fc40c122c75ef029b2d6d4a5973f5dca31cd",
+      "2c296f0eb4a4cf07b2884e64b7e1fc40c122c75ef029b2d6d4a5973f5dca31cd"
+    ]
+  },
+  {
+    "role": "DP",
+    "normalized_ptx_equal": true,
+    "shared": [
+      24576,
+      24576
+    ],
+    "sha256": [
+      "1cdb9df7c19de5bc7952c602bf2d4e50f1e99d55742e25cbb8c8c96e360bb3e5",
+      "1cdb9df7c19de5bc7952c602bf2d4e50f1e99d55742e25cbb8c8c96e360bb3e5"
+    ]
+  }
+]

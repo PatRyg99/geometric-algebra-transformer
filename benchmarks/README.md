@@ -232,3 +232,24 @@ application flags. Other widths are checked too; some trade more transient
 memory for time. Native 10k/32/128 needs matched checkpointing on the local GPU.
 The diagnostic trace preserves captured projection modules and verifies that
 their forward replay counters advance during profiling.
+
+The cached SM75 16-MV attention adjoint can store the already consumed high
+halves in contiguous internal FP16 tapes. Public tensors and accumulation stay
+FP32; the full saved probability words remain immutable. The default
+`GATR_COMPENSATED_SCORE_TAPE=compact` writes probability and score high halves
+in the score producer, then uses them for the existing one-product DV/DQ/DK.
+The two half workspaces together occupy the former 32-bit score workspace.
+Set `GATR_COMPENSATED_SCORE_TAPE=high` to compact only scores, or `legacy` to
+use the prior word layout for matched controls. Other product counts, channel
+families and hardware retain their existing implementations. This switch does
+not enable the compensated attention backend or change its admission guards.
+
+The [score-tape training report](../docs/runtime/score-tape-compaction/report.html)
+records the full FP32 matrix, 101-update changing-input checks, kernel profiles,
+and memory tradeoffs. Three clean-source ABBA cycles measure a 3.35% incremental
+speedup (95% interval 0.78–5.98% under the stated cycle-level analysis). A fresh
+regular AB-GATr 5k / 16-MV / 64-scalar comparison measures 3.160x full-training
+speedup over pristine Native with application runtime optimizations and CUDA
+graphs enabled on both sides. All 47 runs and 3,463 regression tests pass the
+reported checks; 74 tests skip. The 4x target remains unmet. BF16 and Ampere
+execution remain deferred to hardware validation.

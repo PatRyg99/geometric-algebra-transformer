@@ -1,0 +1,32 @@
+{
+  "/initial/outputs": {
+    "checks": 376,
+    "mismatches": 0,
+    "max_absolute": 3.039836883544922e-06
+  },
+  "/initial/parameter_gradients": {
+    "checks": 41031,
+    "mismatches": 0,
+    "max_absolute": 3.725290298461914e-09
+  },
+  "/final/parameters": {
+    "checks": 43522,
+    "mismatches": 0,
+    "max_absolute": 5.558133125305176e-06
+  },
+  "/final/optimizer": {
+    "checks": 123093,
+    "mismatches": 0,
+    "max_absolute": 5.384208634495735e-10
+  },
+  "/final/outputs": {
+    "checks": 376,
+    "mismatches": 0,
+    "max_absolute": 1.3709068298339844e-06
+  },
+  "/final/parameter_gradients": {
+    "checks": 41031,
+    "mismatches": 0,
+    "max_absolute": 2.9103830456733704e-11
+  }
+}
