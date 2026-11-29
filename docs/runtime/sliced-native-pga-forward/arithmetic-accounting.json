@@ -1,0 +1,58 @@
+[
+  {
+    "operation": "geometric_product",
+    "forward_nonzero_terms": 192,
+    "per_output_terms": [
+      8,
+      16,
+      8,
+      8,
+      8,
+      16,
+      16,
+      16,
+      8,
+      8,
+      8,
+      16,
+      16,
+      16,
+      8,
+      16
+    ],
+    "native_left_reduction_additions_per_row": 240,
+    "native_right_reduction_additions_per_row": 304,
+    "notes": "Right has four zero-initialized, four-term sequential accumulators, then three adds. Products/NaN selection/add-sign work are extra. No matrix/FLOP reduction claimed by the Native-order sparse-adjoint change relative to the preceding sparse adjoint.",
+    "previous_sparse_both_vjp_nominal_flops_per_row": 736,
+    "new_native_order_both_vjp_nominal_flops_per_row": 928,
+    "nominal_flop_ratio": 1.2608695652173914
+  },
+  {
+    "operation": "join",
+    "forward_nonzero_terms": 81,
+    "per_output_terms": [
+      16,
+      8,
+      8,
+      8,
+      8,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      2,
+      2,
+      2,
+      2,
+      1
+    ],
+    "native_left_reduction_additions_per_row": 240,
+    "native_right_reduction_additions_per_row": 304,
+    "notes": "Right has four zero-initialized, four-term sequential accumulators, then three adds. Products/NaN selection/add-sign work are extra. No matrix/FLOP reduction claimed by the Native-order sparse-adjoint change relative to the preceding sparse adjoint.",
+    "previous_sparse_both_vjp_nominal_flops_per_row": 292,
+    "new_native_order_both_vjp_nominal_flops_per_row": 706,
+    "nominal_flop_ratio": 2.4178082191780823
+  }
+]

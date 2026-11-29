@@ -125,6 +125,18 @@ class Bilinear(torch.autograd.Function):
     def backward(ctx, g):
         x, y = ctx.saved_tensors
         needs = ctx.needs_input_grad
+        from gatr.utils import fused_cuda
+
+        if (
+            not torch.is_grad_enabled()
+            and not ctx.higher
+            and fused_cuda.enabled("pga_native_order_eager", x.device)
+        ):
+            from . import _native_pga_order as native_order
+
+            if native_order.eligible(x, y, 1):
+                native_order.COUNTS["eager_backward_calls"] += 1
+                return native_order.run(x, y, g, 1, needs)
         if torch.is_grad_enabled():
             ctx.higher = True
         if ctx.higher or not safe(x, y, g):

@@ -423,7 +423,46 @@ If you find our code useful, please cite:
 ```
 
 
-## Current runtime training result
+## Final qualified runtime training result
+
+The [final report](docs/runtime/final-abgatr-fp32/report.html) records mean
+training-step speedups of **3.356× at 5k** and **3.841× at 10k**
+anchors per geometry/domain pool for regular AB-GATr FP32 training steps,
+16 MV / 64 scalar channels, with application runtime optimizations and CUDA
+graphs enabled on both sides. The report includes the complete channel/size
+matrix, cache-on/off results, forward/backward phases, FLOP accounting and
+measured memory peaks. Prepared synthetic inputs exclude dataset loading and
+radius-graph construction from these timings. The 4× target at 5k remains unmet.
+Median step ratios are **3.483× / 3.919×**. Mean results retain all slower steps.
+
+All **2,124,680** recorded model precision checks pass, including
+outputs, parameter gradients, checkpoint parameters and Adam state at every
+update of four 101-update trajectories. FP32 uses PyTorch pointwise
+`atol=1e-5, rtol=1.3e-6`. Interfaces and checkpoint keys remain compatible.
+Application and experiment files were not edited. BF16/Ampere execution still
+requires validation on the target hardware; existing Ampere support is retained.
+
+Reproduce the full-training grid (set `CUDA_VISIBLE_DEVICES` for your GPU):
+
+```bash
+python benchmarks/profile_library_training.py \
+  --native-root /path/to/pristine-qualcomm-gatr \
+  --application-root /path/to/VASCUL-AID --architecture abgatr \
+  --application-runtime-optimizations --application-cuda-graphs \
+  --library-mlp-graphs --tokens 500 1000 5000 10000 --widths 8 16 32 \
+  --dtypes float32 --profiles cached --repeats 98 --stress-updates 101 \
+  --stress-tokens 5000 10000 --memory-budget-gb 48 --out results/abgatr-final
+```
+
+The cached preset defaults to probability caching on. Repeat with
+`--no-cache-probabilities` to measure recomputation and lower memory use.
+`--no-native-order-pga-adjoint` selects the preceding PGA graph adjoint path.
+`--no-sliced-pga-forward` selects Native PGA forward.
+`--no-native-order-eager-pga` selects the preceding eager PGA backward path.
+
+The sections below retain the earlier measurement contexts; historical headline ratios use median step times.
+
+## Native-order backward milestone
 
 The [Native-order PGA report](docs/runtime/native-order-pga-adjoints/report.html)
 records **3.427× at 5k** and **3.895× at 10k**

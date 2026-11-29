@@ -43,6 +43,18 @@ def main():
         default=True,
         help="Use validated Native-order PGA adjoints with --library-mlp-graphs; disable for the preceding guard path",
     )
+    p.add_argument(
+        "--sliced-pga-forward",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Enable validated sparse Native-order PGA forward with --library-mlp-graphs; unsupported shapes use Native",
+    )
+    p.add_argument(
+        "--native-order-eager-pga",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Enable validated Native-order eager PGA backward with --library-mlp-graphs",
+    )
     p.add_argument("--stress-tokens", nargs="+", type=int, default=[5000])
     p.add_argument("--repeats", type=int, default=31)
     p.add_argument("--stress-updates", type=int, default=101)
@@ -144,6 +156,8 @@ def main():
                 (
                     ",mlp_graph,mlp_graph_sparse"
                     + (",pga_native_order" if a.native_order_pga_adjoint else "")
+                    + (",pga_sliced_forward" if a.sliced_pga_forward else "")
+                    + (",pga_native_order_eager" if a.native_order_eager_pga else "")
                 )
                 if a.library_mlp_graphs
                 else ""

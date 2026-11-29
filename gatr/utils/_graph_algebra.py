@@ -58,6 +58,12 @@ def capture_owner(record):
 
 
 def _native(kind, x, y):
+    if _OWNER.get() is not None and not _FORCE_NATIVE.get() and not torch.is_grad_enabled():
+        from gatr.primitives import _native_pga_forward as sparse_forward
+
+        if sparse_forward.eligible(x, y, kind):
+            _OWNER.get()._native_order_forward = True
+            return sparse_forward.run(x, y, kind)
     from gatr.primitives import _native_flash_backward as gp
     from gatr.primitives import _native_join_backward as join
 
@@ -210,6 +216,8 @@ def join(x, y, reference):
 
 def capture_guard(record, stream):
     record._pga_guard_graph = None
+    if getattr(record, "_native_order_forward", False):
+        _COUNTS["native_order_forward_records"] += 1
     if getattr(record, "_native_order_pga", False):
         _COUNTS["native_order_graph_records"] += 1
     if not record._pga_guard_flags:

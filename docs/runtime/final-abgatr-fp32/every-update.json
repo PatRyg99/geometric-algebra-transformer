@@ -1,0 +1,52 @@
+{
+  "rows": [
+    {
+      "tokens": 5000,
+      "width": 16,
+      "scalars": 64,
+      "cache": true,
+      "updates": 101,
+      "checks": 450359,
+      "passed": true,
+      "timing_valid": false
+    },
+    {
+      "tokens": 5000,
+      "width": 16,
+      "scalars": 64,
+      "cache": false,
+      "updates": 101,
+      "checks": 450359,
+      "passed": true,
+      "timing_valid": false
+    },
+    {
+      "tokens": 10000,
+      "width": 16,
+      "scalars": 64,
+      "cache": true,
+      "updates": 101,
+      "checks": 450359,
+      "passed": true,
+      "timing_valid": false
+    },
+    {
+      "tokens": 10000,
+      "width": 16,
+      "scalars": 64,
+      "cache": false,
+      "updates": 101,
+      "checks": 450359,
+      "passed": true,
+      "timing_valid": false
+    }
+  ],
+  "maximum_absolute_by_category": {
+    "outputs": 2.384185791015625e-06,
+    "parameter_gradients": 4.656612873077393e-10,
+    "parameters": 5.558133125305176e-06,
+    "optimizer": 4.729372449219227e-11
+  },
+  "all_passed": true,
+  "checks": 1801436
+}

@@ -1,0 +1,16 @@
+[
+  {
+    "tokens": 5000,
+    "previous_allocated_gib": 15.370106220245361,
+    "new_allocated_gib": 15.412688255310059,
+    "previous_reserved_gib": 19.248046875,
+    "new_reserved_gib": 17.306640625
+  },
+  {
+    "tokens": 10000,
+    "previous_allocated_gib": 14.510703086853027,
+    "new_allocated_gib": 14.531067371368408,
+    "previous_reserved_gib": 22.244140625,
+    "new_reserved_gib": 21.333984375
+  }
+]

@@ -1,0 +1,12 @@
+{
+  "GATR_ATTENTION_BACKEND": "compensated_backward",
+  "GATR_FUSED_CUDA": "attention,routing,norm,norm_fused,views,select,attention_strides,pack_shared_heads,gp_backward,join_backward,inactive_grade,mlp_graph,mlp_graph_sparse,pga_native_order,pga_sliced_forward,pga_native_order_eager",
+  "GATR_COMPENSATED_FORWARD": "cached",
+  "GATR_COMPENSATED_CACHE": "1",
+  "GATR_COMPENSATED_WORD_ONLY": "1",
+  "GATR_COMPENSATED_REUSE_CACHE": "1",
+  "GATR_COMPENSATED_RANGE_POLICY": "signal_budget",
+  "GATR_COMPENSATED_FUSE_SCORE_ADJOINT": "1",
+  "GATR_COMPENSATED_MEMORY_BUDGET_MB": "49152",
+  "GATR_COMPENSATED_CACHE_RESERVE_MB": "8192"
+}
