@@ -437,12 +437,21 @@ and defaults on in the optimized cached preset. BF16 and Ampere execution remain
 pending hardware validation; the next target is 4× on the same configuration.
 
 With optional MLP CUDA graphs, a probability cache is also capped at one twelfth
-of actual device memory per attention call. This leaves room for graph pools on
-24 GiB devices and scales with 40–48 GiB devices; the existing reserve and
-per-call limits still apply. Override with
+of actual device memory per attention call. Devices with at most 26 GiB also
+apply a 1500 MiB per-call cap: a four-head 10k × 10k probability matrix and its
+separate score-adjoint workspace otherwise compete with graph-private memory
+on 24 GiB cards. The 5k cache and proportional 40–48 GiB planning are preserved.
+Set `GATR_COMPENSATED_SMALL_DEVICE_CACHE_CALL_MB=0` to restore the proportional
+policy, or choose another MiB limit. Existing reserve and per-call limits still
+apply. Override the proportional limit with
 `GATR_COMPENSATED_CACHE_GRAPH_FRACTION` (0 disables this additional cap), or
 `--cache-graph-fraction` in the profiling script. `--no-cache-probabilities`
 continues to disable probability caching entirely.
+
+The [small-device admission report](docs/runtime/small-device-admission/report.html)
+records the complete FP32 grid, paired memory-pressure controls and 101-update
+changing-input checks. Its 5k run is 3.34× against the archived Native reference;
+the 4× target remains unmet, and this is not an unconditional policy speedup.
 
 The SM75 compensated backend can retain partial sums directly in Tensor Core
 MMA accumulators for selected products in the validated 16-MV attention family.

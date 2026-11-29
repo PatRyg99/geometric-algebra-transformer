@@ -1,0 +1,20 @@
+[
+  {
+    "cycle": 0,
+    "old_ms": 2051.683908,
+    "bounded_ms": 1848.1350255,
+    "incremental_speedup": 1.1101374519131422
+  },
+  {
+    "cycle": 1,
+    "old_ms": 1850.3423605,
+    "bounded_ms": 1850.9084604999998,
+    "incremental_speedup": 0.9996941501905249
+  },
+  {
+    "cycle": 2,
+    "old_ms": 2060.5436,
+    "bounded_ms": 1853.2854555,
+    "incremental_speedup": 1.1118328231006829
+  }
+]

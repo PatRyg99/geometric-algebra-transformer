@@ -5,6 +5,7 @@ products. It leaves a configurable reserve and falls back to streaming/native.
 Saved probabilities are immutable, including repeated backward calls.
 """
 import math
+import os
 
 import torch
 import triton
@@ -20,6 +21,15 @@ from ._attention_score_adjoint import multiply_and_pack
 from ._attention_signal_budget import forward_range_ok
 from ._streaming_word_forward import forward as streaming_forward
 
+# On local 24-GiB cards, graph-private scratch cannot be reused by an
+# eager probability/adjoint allocation. Keep a 10k x 10k four-head P plus
+# its separate dS workspace from being admitted under the default reserve.
+# Larger 40--48-GiB systems retain the proportional limit. Zero opts out.
+_SMALL_DEVICE_CACHE_CALL_MB = max(
+    0, int(os.environ.get("GATR_COMPENSATED_SMALL_DEVICE_CACHE_CALL_MB", "1500"))
+)
+_SMALL_DEVICE_BYTES = 26 * 1024**3
+
 
 def _cache_call_limit(q):
     from gatr.utils import fused_cuda
@@ -28,6 +38,8 @@ def _cache_call_limit(q):
     if comp._CACHE_GRAPH_FRACTION and fused_cuda.enabled("mlp_graph", q.device):
         capacity = torch.cuda.get_device_properties(q.device).total_memory
         limit = min(limit, int(capacity * comp._CACHE_GRAPH_FRACTION))
+        if _SMALL_DEVICE_CACHE_CALL_MB and capacity <= _SMALL_DEVICE_BYTES:
+            limit = min(limit, _SMALL_DEVICE_CACHE_CALL_MB * 1024**2)
     return limit
 
 

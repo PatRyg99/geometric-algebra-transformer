@@ -1,0 +1,75 @@
+{
+  "rows": 44,
+  "pointwise_checks": 237132,
+  "all_passed": true,
+  "runtime_suite": {
+    "passed": 3436,
+    "skipped": 74
+  },
+  "fp32": {
+    "atol": 1e-05,
+    "rtol": 1.3e-06
+  },
+  "small_device_cap_mib": 1500,
+  "small_device_threshold_gib": 26,
+  "physical_gib": 23.47,
+  "proportional_graph_fraction": 0.08333333333333333,
+  "larger_device_planning_gib": [
+    40,
+    48
+  ],
+  "bf16_ampere_execution": "Deferred to user hardware; no BF16 or Ampere gain claim.",
+  "target_4x": "Unmet",
+  "paired_controls": [
+    {
+      "cycle": 0,
+      "old_ms": 2051.683908,
+      "bounded_ms": 1848.1350255,
+      "incremental_speedup": 1.1101374519131422
+    },
+    {
+      "cycle": 1,
+      "old_ms": 1850.3423605,
+      "bounded_ms": 1850.9084604999998,
+      "incremental_speedup": 0.9996941501905249
+    },
+    {
+      "cycle": 2,
+      "old_ms": 2060.5436,
+      "bounded_ms": 1853.2854555,
+      "incremental_speedup": 1.1118328231006829
+    }
+  ],
+  "precision_groups": {
+    "/initial/outputs": {
+      "tensor_checks": 352,
+      "mismatches": 0,
+      "max_absolute": 3.039836883544922e-06
+    },
+    "/initial/parameter_gradients": {
+      "tensor_checks": 38412,
+      "mismatches": 0,
+      "max_absolute": 3.725290298461914e-09
+    },
+    "/final/parameters": {
+      "tensor_checks": 40744,
+      "mismatches": 0,
+      "max_absolute": 5.558133125305176e-06
+    },
+    "/final/optimizer": {
+      "tensor_checks": 115236,
+      "mismatches": 0,
+      "max_absolute": 5.384208634495735e-10
+    },
+    "/final/outputs": {
+      "tensor_checks": 352,
+      "mismatches": 0,
+      "max_absolute": 1.3709068298339844e-06
+    },
+    "/final/parameter_gradients": {
+      "tensor_checks": 38412,
+      "mismatches": 0,
+      "max_absolute": 2.2737367544323206e-11
+    }
+  }
+}

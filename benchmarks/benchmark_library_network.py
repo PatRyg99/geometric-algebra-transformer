@@ -497,6 +497,7 @@ def worker(a):
     if a.worker == "candidate" and a.backend == "compensated_backward":
         from gatr.primitives import _attention_distribution_guard as guard
         from gatr.primitives import _compensated_attention as comp
+        from gatr.primitives import _guarded_attention_forward as forward_guard
 
         result.update(
             max_dot_bound=guard._MAX_DOT_BOUND,
@@ -519,6 +520,10 @@ def worker(a):
             cache_reserve_mb=comp._CACHE_RESERVE_MB,
             cache_call_mb=comp._CACHE_CALL_MB,
             cache_graph_fraction=comp._CACHE_GRAPH_FRACTION,
+            cache_small_device_call_mb=forward_guard._SMALL_DEVICE_CACHE_CALL_MB,
+            cache_effective_call_limit_bytes=forward_guard._cache_call_limit(
+                next(model.parameters())
+            ),
             cache_memory_budget_mb=comp._CACHE_MEMORY_MB,
             runtime_stack_supported=comp._supported(torch.device("cuda")),
             experimental_ampere_requested=comp._EXPERIMENTAL_AMPERE,

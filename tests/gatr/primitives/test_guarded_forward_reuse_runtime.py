@@ -203,8 +203,15 @@ def test_cached_backward_reserves_a_separate_score_adjoint(guarded_precision, mo
 
 @pytest.mark.parametrize(
     "tokens,qfactor,capacity_gb,expected",
-    [(5000, 2, 23, True), (10000, 1, 23, True), (10000, 2, 23, False),
-     (10000, 2, 40, True), (10000, 2, 48, True)],
+    [
+        (5000, 2, 23, True),
+        (10000, 1, 23, False),
+        (10000, 1, 24, False),
+        (10000, 1, 40, True),
+        (10000, 2, 23, False),
+        (10000, 2, 40, True),
+        (10000, 2, 48, True),
+    ],
 )
 def test_graph_probability_cache_respects_device_capacity(
     tokens, qfactor, capacity_gb, expected, monkeypatch
@@ -221,9 +228,7 @@ def test_graph_probability_cache_respects_device_capacity(
     monkeypatch.setattr(comp, "_CACHE_MEMORY_MB", 0)
     monkeypatch.setattr(comp, "_CACHE_RESERVE_MB", 0)
     monkeypatch.setattr(comp, "_QUERY_BLOCK", 0)
-    monkeypatch.setattr(
-        torch.cuda, "mem_get_info", lambda device: (40 * 1024**3, 48 * 1024**3)
-    )
+    monkeypatch.setattr(torch.cuda, "mem_get_info", lambda device: (40 * 1024**3, 48 * 1024**3))
     from types import SimpleNamespace
 
     monkeypatch.setattr(
@@ -236,5 +241,12 @@ def test_graph_probability_cache_respects_device_capacity(
     q = torch.empty(1, device="cuda").as_strided((1, 4, qfactor * tokens, 128), (0, 0, 0, 0))
     fits, _ = _cache_fits(q, ([0, qfactor * tokens], [0, tokens]))
     assert fits is expected
+    # Disabling the small-device safeguard restores the proportional policy.
+    from gatr.primitives import _guarded_attention_forward as forward
+
+    monkeypatch.setattr(forward, "_SMALL_DEVICE_CACHE_CALL_MB", 0)
+    if tokens == 10000 and qfactor == 1:
+        assert _cache_fits(q, ([0, qfactor * tokens], [0, tokens]))[0]
+    # The existing complete graph-limit opt-out also disables the safeguard.
     monkeypatch.setattr(comp, "_CACHE_GRAPH_FRACTION", 0)
     assert _cache_fits(q, ([0, qfactor * tokens], [0, tokens]))[0]

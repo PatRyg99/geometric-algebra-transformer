@@ -1,0 +1,32 @@
+{
+  "/initial/outputs": {
+    "tensor_checks": 352,
+    "mismatches": 0,
+    "max_absolute": 3.039836883544922e-06
+  },
+  "/initial/parameter_gradients": {
+    "tensor_checks": 38412,
+    "mismatches": 0,
+    "max_absolute": 3.725290298461914e-09
+  },
+  "/final/parameters": {
+    "tensor_checks": 40744,
+    "mismatches": 0,
+    "max_absolute": 5.558133125305176e-06
+  },
+  "/final/optimizer": {
+    "tensor_checks": 115236,
+    "mismatches": 0,
+    "max_absolute": 5.384208634495735e-10
+  },
+  "/final/outputs": {
+    "tensor_checks": 352,
+    "mismatches": 0,
+    "max_absolute": 1.3709068298339844e-06
+  },
+  "/final/parameter_gradients": {
+    "tensor_checks": 38412,
+    "mismatches": 0,
+    "max_absolute": 2.2737367544323206e-11
+  }
+}
