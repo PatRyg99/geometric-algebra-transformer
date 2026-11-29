@@ -137,7 +137,7 @@ class _Captured(_Native):
     @staticmethod
     def backward(ctx, g):
         from gatr.primitives import _native_join_backward as join
-        from gatr.primitives._flash_clifford import geometric_product_backward
+        from gatr.primitives._native_flash_backward import adjoint as geometric_product_adjoint
 
         x, y = ctx.saved_tensors
         record = ctx.owner() if ctx.owner is not None else None
@@ -148,28 +148,16 @@ class _Captured(_Native):
             record._pga_guard_flags.append(_guard_flags(x, y, g))
         if ctx.kind == 0:
             xx, yy, gg = [t.reshape(-1, t.shape[-2], 16).contiguous() for t in (x, y, g)]
-            dx, dy = geometric_product_backward(xx, yy, gg, blade_major=False)
+            dx, dy = geometric_product_adjoint(xx, yy, gg)
             return (
                 dx.reshape_as(x) if needs[0] else None,
                 dy.reshape_as(y) if needs[1] else None,
                 None,
             )
         xx, yy, gg = [t.contiguous() for t in (x, y, g)]
-        rows = x.numel() // 16
         dx = torch.empty_like(x, memory_format=torch.contiguous_format) if needs[0] else None
         dy = torch.empty_like(y, memory_format=torch.contiguous_format) if needs[1] else None
-        join._backward[(triton.cdiv(rows, 64), 16)](
-            xx,
-            yy,
-            gg,
-            dx,
-            dy,
-            *join.tables(x.device),
-            rows,
-            64,
-            *needs,
-            num_warps=4,
-        )
+        join.adjoint(xx, yy, gg, dx, dy, needs)
         return dx, dy, None
 
 

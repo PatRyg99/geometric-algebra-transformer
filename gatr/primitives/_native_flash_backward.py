@@ -114,10 +114,8 @@ class Product(torch.autograd.Function):
                     )
                 )
             return tuple(next(it) if n else None for n in needs)
-        from gatr.primitives._flash_clifford import geometric_product_backward
-
         xv, yv, gv = (t.reshape(-1, t.shape[-2], 16).contiguous() for t in (x, y, g))
-        dx, dy = geometric_product_backward(xv, yv, gv, blade_major=False)
+        dx, dy = adjoint(xv, yv, gv)
         COUNTS["flash_backward"] += 1
         COUNTS["flash_backward_rows"] += x.numel() // 16
         return tuple(
@@ -155,3 +153,14 @@ def product(x, y):
     ):
         return native(x, y)
     return Product.apply(x, y)
+
+
+def adjoint(x, y, g):
+    """Compute an adjoint after the existing local/record guard owns validation."""
+    from . import _sparse_pga_adjoint as sparse
+
+    if sparse.supported(x, y, g):
+        return sparse.run(x, y, g, torch.empty_like(x), torch.empty_like(y), 0)
+    from ._flash_clifford import geometric_product_backward
+
+    return geometric_product_backward(x, y, g, blade_major=False)

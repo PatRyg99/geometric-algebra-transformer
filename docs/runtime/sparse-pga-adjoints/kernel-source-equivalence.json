@@ -1,0 +1,12 @@
+[
+  {
+    "kind": 0,
+    "ast_equal": true,
+    "sha256": "95021ba2d8136fae4c5ebc537b773712fbf668eb5f560b30439a427e833add83"
+  },
+  {
+    "kind": 1,
+    "ast_equal": true,
+    "sha256": "344bfeeaf86affc71b4d48da2062a4438027f65f4675975ac5f68d32e15596cc"
+  }
+]

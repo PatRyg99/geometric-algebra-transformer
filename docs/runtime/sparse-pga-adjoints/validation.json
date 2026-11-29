@@ -1,0 +1,49 @@
+{
+  "rows": 59,
+  "validation_checks": 317835,
+  "pointwise_tensor_checks": 313113,
+  "runtime_suite": {
+    "passed": 3487,
+    "skipped": 74
+  },
+  "fp32": {
+    "atol": 1e-05,
+    "rtol": 1.3e-06
+  },
+  "precision_groups": {
+    "/initial/outputs": {
+      "checks": 472,
+      "mismatches": 0,
+      "max_absolute": 3.039836883544922e-06
+    },
+    "/initial/parameter_gradients": {
+      "checks": 51507,
+      "mismatches": 0,
+      "max_absolute": 3.725290298461914e-09
+    },
+    "/final/parameters": {
+      "checks": 54634,
+      "mismatches": 0,
+      "max_absolute": 5.580484867095947e-06
+    },
+    "/final/optimizer": {
+      "checks": 154521,
+      "mismatches": 0,
+      "max_absolute": 5.675246939063072e-10
+    },
+    "/final/outputs": {
+      "checks": 472,
+      "mismatches": 0,
+      "max_absolute": 1.296401023864746e-06
+    },
+    "/final/parameter_gradients": {
+      "checks": 51507,
+      "mismatches": 0,
+      "max_absolute": 4.3655745685100555e-11
+    }
+  },
+  "bf16_ampere": "Deferred to user hardware validation; no execution claim",
+  "native_commit": "6afc26f26b8fcf51136ae8c1d264a36e14b6e497",
+  "parent_commit": "15a7e58c031e6ff9f06b96df8599abc7e8cd46a9",
+  "target_4x_achieved": false
+}

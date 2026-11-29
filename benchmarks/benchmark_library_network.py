@@ -542,6 +542,11 @@ def worker(a):
     if a.worker == "candidate":
         packed_runtime = sys.modules.get("gatr.primitives._compensated_attention_kernels")
         graph_runtime = sys.modules.get("gatr.utils.cuda_graphs")
+        pga_adjoint = sys.modules.get("gatr.primitives._sparse_pga_adjoint")
+        result["generated_pga_adjoint_requested"] = bool(
+            getattr(pga_adjoint, "_ENABLED", False)
+        )
+        result["generated_pga_adjoint_scope"] = "Existing guarded FP32 SM75 paths only"
         result["persistent_accumulator_requested"] = bool(
             getattr(packed_runtime, "_PERSISTENT_ACCUMULATOR", False)
         )

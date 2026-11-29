@@ -1,0 +1,30 @@
+[
+  {
+    "kernel": "old_gp",
+    "logical_rows": 160000,
+    "shared_bytes": 0,
+    "ptx_instruction_lines": 1007,
+    "notes": "Static PTX instruction count excludes dynamic loop/grid multiplicity; not physical register occupancy, elapsed time or executed FLOPs."
+  },
+  {
+    "kernel": "old_join",
+    "logical_rows": 160000,
+    "shared_bytes": 512,
+    "ptx_instruction_lines": 479,
+    "notes": "Static PTX instruction count excludes dynamic loop/grid multiplicity; not physical register occupancy, elapsed time or executed FLOPs."
+  },
+  {
+    "kernel": "new_gp",
+    "logical_rows": 160000,
+    "shared_bytes": 3072,
+    "ptx_instruction_lines": 1618,
+    "notes": "Static PTX instruction count excludes dynamic loop/grid multiplicity; not physical register occupancy, elapsed time or executed FLOPs."
+  },
+  {
+    "kernel": "new_join",
+    "logical_rows": 160000,
+    "shared_bytes": 3072,
+    "ptx_instruction_lines": 1102,
+    "notes": "Static PTX instruction count excludes dynamic loop/grid multiplicity; not physical register occupancy, elapsed time or executed FLOPs."
+  }
+]

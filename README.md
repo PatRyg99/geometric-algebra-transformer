@@ -11,11 +11,12 @@ published at NeurIPS 2023.
 
 The `runtime-tolerant-optimisations` branch provides opt-in runtime paths while
 preserving interfaces, defaults and checkpoint keys. See the
-[current runtime report](docs/runtime/attention-runtime/REPORT.md) for measured
+[current full-training report](docs/runtime/sparse-pga-adjoints/report.html) for measured
 training gains, pointwise tolerance checks, FLOPs and memory costs, and the
 [profiling commands](benchmarks/README.md) for reproduction. Retained Ampere
 additions require hardware numerical and performance validation. Earlier
-normalization/replay results remain in the
+attention results remain in the [attention report](docs/runtime/attention-runtime/REPORT.md),
+and normalization/replay results in the
 [previous report](docs/runtime/tolerance-optimisations.md).
 
 ## 1. Abstract
@@ -427,7 +428,7 @@ If you find our code useful, please cite:
 The opt-in runtime backend reaches **3.032× full AB-GATr FP32 training speedup**
 at 5k anchors per pool and 16 MV / 64 scalar channels on the local SM75 stack,
 with application runtime optimizations and CUDA graphs enabled on both sides.
-The 95% interval is 3.013–3.043×; all 5,385 pointwise output, gradient,
+The 95% interval is 3.013–3.043×; all 5,385 output, gradient,
 checkpoint and Adam-state comparisons pass after 101 updates.
 
 See the [report and plots](docs/runtime/abgatr-three-times/report.html) for the
@@ -472,3 +473,39 @@ training, phase profiles, and cache memory tradeoffs. The new 101-update
 changing-input FP32 result is 3.133× at 5k anchors per pool and 16 MV / 64 scalar
 channels, with application runtime optimizations and CUDA graphs enabled on both
 sides. The 4× target remains unmet; BF16/Ampere execution is deferred.
+
+
+## Coalesced guarded PGA adjoints
+
+The existing guarded FP32 SM75 GP and join backward paths now use static
+nonzero formulas, balanced FP32 sums, 128-row tiles and coalesced stores.
+Native forward values, validation gates, higher-derivative fallbacks and the
+unrestricted flash-clifford API retain their preceding behavior. Public
+interfaces and checkpoint keys are unchanged. Set
+`GATR_GENERATED_PGA_ADJOINT=0` to select the preceding sparse adjoints; the new
+kernels default on only inside the existing opt-in supported runtime paths.
+
+The [report, tables and plots](docs/runtime/sparse-pga-adjoints/report.html)
+record a fresh **3.358× regular AB-GATr FP32 full-training speedup** at 5k
+anchors per geometry/domain pool and 16 MV / 64 scalar channels: 2082.065 ms
+for pristine Native versus 620.048 ms for the optimized library. Application
+runtime optimizations and CUDA graphs are enabled on both sides. Six clean
+51-update ABBA cycles isolate a 3.00% incremental speedup from these adjoints
+(95% cycle-log interval 2.49–3.51%); differences between total ratios measured
+in different sessions are not entirely attributable to this step.
+
+Validation passes 3487 tests (74 skips) and all 59 full-model comparisons,
+including the complete 500/1k/5k/10k × 8/32, 16/64, 32/128 static matrix with
+probability caching on/off, four 101-update changing-input trajectories, a
+fresh Native comparison and two large-token profiles. All 313113 nonempty
+pointwise tensor comparisons pass FP32 atol=1e-5, rtol=1.3e-6 for outputs,
+parameter gradients, checkpoints and Adam states.
+
+The join adjoint reduces valid-row source arithmetic from 1504 to 292 FLOPs
+and removes its 10 KiB per-device index/sign table payload. GP nonzero
+arithmetic and activation/probability-cache storage are unchanged; actual
+model peaks and increased on-chip shared-memory use are reported explicitly.
+Caching remains switchable and default-on in the optimized cached preset.
+The 4× target remains unmet. BF16/Ampere execution is deferred to user
+hardware validation, and existing 40–48-GB planning and local 24-GiB limits
+are preserved.

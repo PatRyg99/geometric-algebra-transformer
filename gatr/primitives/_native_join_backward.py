@@ -146,9 +146,7 @@ class Bilinear(torch.autograd.Function):
         rows = x.numel() // 16
         dx = torch.empty_like(x, memory_format=torch.contiguous_format) if needs[0] else None
         dy = torch.empty_like(y, memory_format=torch.contiguous_format) if needs[1] else None
-        _backward[(triton.cdiv(rows, 64), 16)](
-            xx, yy, gg, dx, dy, *tables(x.device), rows, 64, *needs, num_warps=4
-        )
+        adjoint(xx, yy, gg, dx, dy, needs)
         COUNTS["sparse_backward_rows"] += rows
         return dx, dy
 
@@ -182,3 +180,16 @@ def join(x, y, reference):
         return _NATIVE(x, y, reference)
     scalar = reference[..., 14:15] if enabled("views", reference.device) else reference[..., [14]]
     return scalar * Bilinear.apply(x, y)
+
+
+def adjoint(x, y, g, dx, dy, needs):
+    """Compute a join adjoint under the caller's unchanged validation gate."""
+    from . import _sparse_pga_adjoint as sparse
+
+    if sparse.supported(x, y, g):
+        return sparse.run(x, y, g, dx, dy, 1, needs)
+    rows = x.numel() // 16
+    _backward[(triton.cdiv(rows, 64), 16)](
+        x, y, g, dx, dy, *tables(x.device), rows, 64, *needs, num_warps=4
+    )
+    return dx, dy

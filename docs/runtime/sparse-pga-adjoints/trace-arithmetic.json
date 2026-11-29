@@ -1,0 +1,1768 @@
+[
+  {
+    "previous": {
+      "tokens": 5000,
+      "generated": false,
+      "valid_rows": {
+        "gp": 2200008,
+        "join": 2200008
+      },
+      "call_count": {
+        "gp": 20,
+        "join": 20
+      },
+      "row_histograms": {
+        "gp": {
+          "40000": 4,
+          "40008": 1,
+          "80000": 5,
+          "160000": 10
+        },
+        "join": {
+          "40000": 4,
+          "40008": 1,
+          "80000": 5,
+          "160000": 10
+        }
+      },
+      "logical_gp_flops": 1619205888,
+      "logical_join_flops": 3308812032,
+      "logical_pga_flops": 4928017920,
+      "pga_cuda_ms": {
+        "gp": 3.064961,
+        "join": 21.808684000000003
+      },
+      "launches": {
+        "gp": [
+          {
+            "grid": [
+              1250,
+              1,
+              1
+            ],
+            "cuda_ms": 0.074336,
+            "shared": 0,
+            "registers": 96
+          },
+          {
+            "grid": [
+              1250,
+              1,
+              1
+            ],
+            "cuda_ms": 0.108512,
+            "shared": 0,
+            "registers": 96
+          },
+          {
+            "grid": [
+              1250,
+              1,
+              1
+            ],
+            "cuda_ms": 0.109056,
+            "shared": 0,
+            "registers": 96
+          },
+          {
+            "grid": [
+              1250,
+              1,
+              1
+            ],
+            "cuda_ms": 0.074432,
+            "shared": 0,
+            "registers": 96
+          },
+          {
+            "grid": [
+              1250,
+              1,
+              1
+            ],
+            "cuda_ms": 0.109344,
+            "shared": 0,
+            "registers": 96
+          },
+          {
+            "grid": [
+              1250,
+              1,
+              1
+            ],
+            "cuda_ms": 0.108512,
+            "shared": 0,
+            "registers": 96
+          },
+          {
+            "grid": [
+              2500,
+              1,
+              1
+            ],
+            "cuda_ms": 0.20448,
+            "shared": 0,
+            "registers": 96
+          },
+          {
+            "grid": [
+              2500,
+              1,
+              1
+            ],
+            "cuda_ms": 0.211552,
+            "shared": 0,
+            "registers": 96
+          },
+          {
+            "grid": [
+              2500,
+              1,
+              1
+            ],
+            "cuda_ms": 0.212576,
+            "shared": 0,
+            "registers": 96
+          },
+          {
+            "grid": [
+              2500,
+              1,
+              1
+            ],
+            "cuda_ms": 0.2112,
+            "shared": 0,
+            "registers": 96
+          },
+          {
+            "grid": [
+              2500,
+              1,
+              1
+            ],
+            "cuda_ms": 0.22028899999999998,
+            "shared": 0,
+            "registers": 96
+          },
+          {
+            "grid": [
+              2500,
+              1,
+              1
+            ],
+            "cuda_ms": 0.220159,
+            "shared": 0,
+            "registers": 96
+          },
+          {
+            "grid": [
+              2500,
+              1,
+              1
+            ],
+            "cuda_ms": 0.21856,
+            "shared": 0,
+            "registers": 96
+          },
+          {
+            "grid": [
+              2500,
+              1,
+              1
+            ],
+            "cuda_ms": 0.214208,
+            "shared": 0,
+            "registers": 96
+          },
+          {
+            "grid": [
+              2500,
+              1,
+              1
+            ],
+            "cuda_ms": 0.21184,
+            "shared": 0,
+            "registers": 96
+          },
+          {
+            "grid": [
+              2500,
+              1,
+              1
+            ],
+            "cuda_ms": 0.212576,
+            "shared": 0,
+            "registers": 96
+          },
+          {
+            "grid": [
+              1250,
+              1,
+              1
+            ],
+            "cuda_ms": 0.07753600000000001,
+            "shared": 0,
+            "registers": 96
+          },
+          {
+            "grid": [
+              1250,
+              1,
+              1
+            ],
+            "cuda_ms": 0.07759999999999999,
+            "shared": 0,
+            "registers": 96
+          },
+          {
+            "grid": [
+              1250,
+              1,
+              1
+            ],
+            "cuda_ms": 0.11283199999999999,
+            "shared": 0,
+            "registers": 96
+          },
+          {
+            "grid": [
+              1251,
+              1,
+              1
+            ],
+            "cuda_ms": 0.075361,
+            "shared": 0,
+            "registers": 96
+          }
+        ],
+        "join": [
+          {
+            "grid": [
+              625,
+              16,
+              1
+            ],
+            "cuda_ms": 0.390175,
+            "shared": 512,
+            "registers": 58
+          },
+          {
+            "grid": [
+              1250,
+              16,
+              1
+            ],
+            "cuda_ms": 0.7702720000000001,
+            "shared": 512,
+            "registers": 58
+          },
+          {
+            "grid": [
+              1250,
+              16,
+              1
+            ],
+            "cuda_ms": 0.771519,
+            "shared": 512,
+            "registers": 58
+          },
+          {
+            "grid": [
+              625,
+              16,
+              1
+            ],
+            "cuda_ms": 0.38956799999999997,
+            "shared": 512,
+            "registers": 58
+          },
+          {
+            "grid": [
+              1250,
+              16,
+              1
+            ],
+            "cuda_ms": 0.7709750000000001,
+            "shared": 512,
+            "registers": 58
+          },
+          {
+            "grid": [
+              1250,
+              16,
+              1
+            ],
+            "cuda_ms": 0.7706230000000001,
+            "shared": 512,
+            "registers": 58
+          },
+          {
+            "grid": [
+              2500,
+              16,
+              1
+            ],
+            "cuda_ms": 1.535711,
+            "shared": 512,
+            "registers": 58
+          },
+          {
+            "grid": [
+              2500,
+              16,
+              1
+            ],
+            "cuda_ms": 1.573374,
+            "shared": 512,
+            "registers": 58
+          },
+          {
+            "grid": [
+              2500,
+              16,
+              1
+            ],
+            "cuda_ms": 1.587806,
+            "shared": 512,
+            "registers": 58
+          },
+          {
+            "grid": [
+              2500,
+              16,
+              1
+            ],
+            "cuda_ms": 1.58819,
+            "shared": 512,
+            "registers": 58
+          },
+          {
+            "grid": [
+              2500,
+              16,
+              1
+            ],
+            "cuda_ms": 1.6435499999999998,
+            "shared": 512,
+            "registers": 58
+          },
+          {
+            "grid": [
+              2500,
+              16,
+              1
+            ],
+            "cuda_ms": 1.628574,
+            "shared": 512,
+            "registers": 58
+          },
+          {
+            "grid": [
+              2500,
+              16,
+              1
+            ],
+            "cuda_ms": 1.616831,
+            "shared": 512,
+            "registers": 58
+          },
+          {
+            "grid": [
+              2500,
+              16,
+              1
+            ],
+            "cuda_ms": 1.600479,
+            "shared": 512,
+            "registers": 58
+          },
+          {
+            "grid": [
+              2500,
+              16,
+              1
+            ],
+            "cuda_ms": 1.600767,
+            "shared": 512,
+            "registers": 58
+          },
+          {
+            "grid": [
+              2500,
+              16,
+              1
+            ],
+            "cuda_ms": 1.588063,
+            "shared": 512,
+            "registers": 58
+          },
+          {
+            "grid": [
+              625,
+              16,
+              1
+            ],
+            "cuda_ms": 0.40112000000000003,
+            "shared": 512,
+            "registers": 58
+          },
+          {
+            "grid": [
+              625,
+              16,
+              1
+            ],
+            "cuda_ms": 0.401088,
+            "shared": 512,
+            "registers": 58
+          },
+          {
+            "grid": [
+              1250,
+              16,
+              1
+            ],
+            "cuda_ms": 0.788735,
+            "shared": 512,
+            "registers": 58
+          },
+          {
+            "grid": [
+              626,
+              16,
+              1
+            ],
+            "cuda_ms": 0.391264,
+            "shared": 512,
+            "registers": 58
+          }
+        ]
+      },
+      "note": "Valid-row logical source FLOPs. Excludes inactive/padded rows, unchanged guards, scalar reference multiplication, other network operations and any Native fallback recomputation. Register and shared data are trace metadata, not FLOP counters."
+    },
+    "current": {
+      "tokens": 5000,
+      "generated": true,
+      "valid_rows": {
+        "gp": 2200008,
+        "join": 2200008
+      },
+      "call_count": {
+        "gp": 20,
+        "join": 20
+      },
+      "row_histograms": {
+        "gp": {
+          "40000": 4,
+          "40008": 1,
+          "80000": 5,
+          "160000": 10
+        },
+        "join": {
+          "40000": 4,
+          "40008": 1,
+          "80000": 5,
+          "160000": 10
+        }
+      },
+      "logical_gp_flops": 1619205888,
+      "logical_join_flops": 642402336,
+      "logical_pga_flops": 2261608224,
+      "pga_cuda_ms": {
+        "gp": 1.628575,
+        "join": 1.548702
+      },
+      "launches": {
+        "gp": [
+          {
+            "grid": [
+              313,
+              1,
+              1
+            ],
+            "cuda_ms": 0.029184,
+            "shared": 3072,
+            "registers": 72
+          },
+          {
+            "grid": [
+              625,
+              1,
+              1
+            ],
+            "cuda_ms": 0.063552,
+            "shared": 3072,
+            "registers": 72
+          },
+          {
+            "grid": [
+              625,
+              1,
+              1
+            ],
+            "cuda_ms": 0.06364800000000001,
+            "shared": 3072,
+            "registers": 72
+          },
+          {
+            "grid": [
+              313,
+              1,
+              1
+            ],
+            "cuda_ms": 0.029152,
+            "shared": 3072,
+            "registers": 72
+          },
+          {
+            "grid": [
+              625,
+              1,
+              1
+            ],
+            "cuda_ms": 0.064416,
+            "shared": 3072,
+            "registers": 72
+          },
+          {
+            "grid": [
+              625,
+              1,
+              1
+            ],
+            "cuda_ms": 0.063295,
+            "shared": 3072,
+            "registers": 72
+          },
+          {
+            "grid": [
+              1250,
+              1,
+              1
+            ],
+            "cuda_ms": 0.1144,
+            "shared": 3072,
+            "registers": 72
+          },
+          {
+            "grid": [
+              1250,
+              1,
+              1
+            ],
+            "cuda_ms": 0.11392000000000001,
+            "shared": 3072,
+            "registers": 72
+          },
+          {
+            "grid": [
+              1250,
+              1,
+              1
+            ],
+            "cuda_ms": 0.117728,
+            "shared": 3072,
+            "registers": 72
+          },
+          {
+            "grid": [
+              1250,
+              1,
+              1
+            ],
+            "cuda_ms": 0.114944,
+            "shared": 3072,
+            "registers": 72
+          },
+          {
+            "grid": [
+              1250,
+              1,
+              1
+            ],
+            "cuda_ms": 0.11750400000000001,
+            "shared": 3072,
+            "registers": 72
+          },
+          {
+            "grid": [
+              1250,
+              1,
+              1
+            ],
+            "cuda_ms": 0.117216,
+            "shared": 3072,
+            "registers": 72
+          },
+          {
+            "grid": [
+              1250,
+              1,
+              1
+            ],
+            "cuda_ms": 0.11696,
+            "shared": 3072,
+            "registers": 72
+          },
+          {
+            "grid": [
+              1250,
+              1,
+              1
+            ],
+            "cuda_ms": 0.11606399999999999,
+            "shared": 3072,
+            "registers": 72
+          },
+          {
+            "grid": [
+              1250,
+              1,
+              1
+            ],
+            "cuda_ms": 0.11686400000000001,
+            "shared": 3072,
+            "registers": 72
+          },
+          {
+            "grid": [
+              1250,
+              1,
+              1
+            ],
+            "cuda_ms": 0.11344,
+            "shared": 3072,
+            "registers": 72
+          },
+          {
+            "grid": [
+              313,
+              1,
+              1
+            ],
+            "cuda_ms": 0.030656,
+            "shared": 3072,
+            "registers": 72
+          },
+          {
+            "grid": [
+              313,
+              1,
+              1
+            ],
+            "cuda_ms": 0.030496,
+            "shared": 3072,
+            "registers": 72
+          },
+          {
+            "grid": [
+              625,
+              1,
+              1
+            ],
+            "cuda_ms": 0.06563200000000001,
+            "shared": 3072,
+            "registers": 72
+          },
+          {
+            "grid": [
+              313,
+              1,
+              1
+            ],
+            "cuda_ms": 0.029504000000000002,
+            "shared": 3072,
+            "registers": 72
+          }
+        ],
+        "join": [
+          {
+            "grid": [
+              313,
+              1,
+              1
+            ],
+            "cuda_ms": 0.026944,
+            "shared": 3072,
+            "registers": 64
+          },
+          {
+            "grid": [
+              625,
+              1,
+              1
+            ],
+            "cuda_ms": 0.058464,
+            "shared": 3072,
+            "registers": 64
+          },
+          {
+            "grid": [
+              625,
+              1,
+              1
+            ],
+            "cuda_ms": 0.059616,
+            "shared": 3072,
+            "registers": 64
+          },
+          {
+            "grid": [
+              313,
+              1,
+              1
+            ],
+            "cuda_ms": 0.026848,
+            "shared": 3072,
+            "registers": 64
+          },
+          {
+            "grid": [
+              625,
+              1,
+              1
+            ],
+            "cuda_ms": 0.06,
+            "shared": 3072,
+            "registers": 64
+          },
+          {
+            "grid": [
+              625,
+              1,
+              1
+            ],
+            "cuda_ms": 0.06268800000000001,
+            "shared": 3072,
+            "registers": 64
+          },
+          {
+            "grid": [
+              1250,
+              1,
+              1
+            ],
+            "cuda_ms": 0.11056,
+            "shared": 3072,
+            "registers": 64
+          },
+          {
+            "grid": [
+              1250,
+              1,
+              1
+            ],
+            "cuda_ms": 0.107711,
+            "shared": 3072,
+            "registers": 64
+          },
+          {
+            "grid": [
+              1250,
+              1,
+              1
+            ],
+            "cuda_ms": 0.11155200000000001,
+            "shared": 3072,
+            "registers": 64
+          },
+          {
+            "grid": [
+              1250,
+              1,
+              1
+            ],
+            "cuda_ms": 0.109951,
+            "shared": 3072,
+            "registers": 64
+          },
+          {
+            "grid": [
+              1250,
+              1,
+              1
+            ],
+            "cuda_ms": 0.113024,
+            "shared": 3072,
+            "registers": 64
+          },
+          {
+            "grid": [
+              1250,
+              1,
+              1
+            ],
+            "cuda_ms": 0.11104,
+            "shared": 3072,
+            "registers": 64
+          },
+          {
+            "grid": [
+              1250,
+              1,
+              1
+            ],
+            "cuda_ms": 0.111168,
+            "shared": 3072,
+            "registers": 64
+          },
+          {
+            "grid": [
+              1250,
+              1,
+              1
+            ],
+            "cuda_ms": 0.110528,
+            "shared": 3072,
+            "registers": 64
+          },
+          {
+            "grid": [
+              1250,
+              1,
+              1
+            ],
+            "cuda_ms": 0.108928,
+            "shared": 3072,
+            "registers": 64
+          },
+          {
+            "grid": [
+              1250,
+              1,
+              1
+            ],
+            "cuda_ms": 0.111872,
+            "shared": 3072,
+            "registers": 64
+          },
+          {
+            "grid": [
+              313,
+              1,
+              1
+            ],
+            "cuda_ms": 0.027968,
+            "shared": 3072,
+            "registers": 64
+          },
+          {
+            "grid": [
+              313,
+              1,
+              1
+            ],
+            "cuda_ms": 0.028736,
+            "shared": 3072,
+            "registers": 64
+          },
+          {
+            "grid": [
+              625,
+              1,
+              1
+            ],
+            "cuda_ms": 0.064,
+            "shared": 3072,
+            "registers": 64
+          },
+          {
+            "grid": [
+              313,
+              1,
+              1
+            ],
+            "cuda_ms": 0.027104,
+            "shared": 3072,
+            "registers": 64
+          }
+        ]
+      },
+      "note": "Valid-row logical source FLOPs. Excludes inactive/padded rows, unchanged guards, scalar reference multiplication, other network operations and any Native fallback recomputation. Register and shared data are trace metadata, not FLOP counters."
+    },
+    "logical_flops_saved": 2666409696
+  },
+  {
+    "previous": {
+      "tokens": 10000,
+      "generated": false,
+      "valid_rows": {
+        "gp": 4400008,
+        "join": 4400008
+      },
+      "call_count": {
+        "gp": 20,
+        "join": 20
+      },
+      "row_histograms": {
+        "gp": {
+          "80000": 4,
+          "80008": 1,
+          "160000": 5,
+          "320000": 10
+        },
+        "join": {
+          "80000": 4,
+          "80008": 1,
+          "160000": 5,
+          "320000": 10
+        }
+      },
+      "logical_gp_flops": 3238405888,
+      "logical_join_flops": 6617612032,
+      "logical_pga_flops": 9856017920,
+      "pga_cuda_ms": {
+        "gp": 6.6535590000000004,
+        "join": 49.295770000000005
+      },
+      "launches": {
+        "gp": [
+          {
+            "grid": [
+              2500,
+              1,
+              1
+            ],
+            "cuda_ms": 0.149248,
+            "shared": 0,
+            "registers": 96
+          },
+          {
+            "grid": [
+              2500,
+              1,
+              1
+            ],
+            "cuda_ms": 0.217472,
+            "shared": 0,
+            "registers": 96
+          },
+          {
+            "grid": [
+              2500,
+              1,
+              1
+            ],
+            "cuda_ms": 0.236224,
+            "shared": 0,
+            "registers": 96
+          },
+          {
+            "grid": [
+              2500,
+              1,
+              1
+            ],
+            "cuda_ms": 0.167136,
+            "shared": 0,
+            "registers": 96
+          },
+          {
+            "grid": [
+              2500,
+              1,
+              1
+            ],
+            "cuda_ms": 0.239264,
+            "shared": 0,
+            "registers": 96
+          },
+          {
+            "grid": [
+              2500,
+              1,
+              1
+            ],
+            "cuda_ms": 0.24335900000000002,
+            "shared": 0,
+            "registers": 96
+          },
+          {
+            "grid": [
+              5000,
+              1,
+              1
+            ],
+            "cuda_ms": 0.452415,
+            "shared": 0,
+            "registers": 96
+          },
+          {
+            "grid": [
+              5000,
+              1,
+              1
+            ],
+            "cuda_ms": 0.46422399999999997,
+            "shared": 0,
+            "registers": 96
+          },
+          {
+            "grid": [
+              5000,
+              1,
+              1
+            ],
+            "cuda_ms": 0.46633600000000003,
+            "shared": 0,
+            "registers": 96
+          },
+          {
+            "grid": [
+              5000,
+              1,
+              1
+            ],
+            "cuda_ms": 0.454335,
+            "shared": 0,
+            "registers": 96
+          },
+          {
+            "grid": [
+              5000,
+              1,
+              1
+            ],
+            "cuda_ms": 0.472479,
+            "shared": 0,
+            "registers": 96
+          },
+          {
+            "grid": [
+              5000,
+              1,
+              1
+            ],
+            "cuda_ms": 0.463295,
+            "shared": 0,
+            "registers": 96
+          },
+          {
+            "grid": [
+              5000,
+              1,
+              1
+            ],
+            "cuda_ms": 0.473696,
+            "shared": 0,
+            "registers": 96
+          },
+          {
+            "grid": [
+              5000,
+              1,
+              1
+            ],
+            "cuda_ms": 0.475967,
+            "shared": 0,
+            "registers": 96
+          },
+          {
+            "grid": [
+              5000,
+              1,
+              1
+            ],
+            "cuda_ms": 0.466559,
+            "shared": 0,
+            "registers": 96
+          },
+          {
+            "grid": [
+              5000,
+              1,
+              1
+            ],
+            "cuda_ms": 0.480928,
+            "shared": 0,
+            "registers": 96
+          },
+          {
+            "grid": [
+              2500,
+              1,
+              1
+            ],
+            "cuda_ms": 0.16556700000000002,
+            "shared": 0,
+            "registers": 96
+          },
+          {
+            "grid": [
+              2500,
+              1,
+              1
+            ],
+            "cuda_ms": 0.16380699999999998,
+            "shared": 0,
+            "registers": 96
+          },
+          {
+            "grid": [
+              2500,
+              1,
+              1
+            ],
+            "cuda_ms": 0.23296,
+            "shared": 0,
+            "registers": 96
+          },
+          {
+            "grid": [
+              2501,
+              1,
+              1
+            ],
+            "cuda_ms": 0.16828800000000002,
+            "shared": 0,
+            "registers": 96
+          }
+        ],
+        "join": [
+          {
+            "grid": [
+              1250,
+              16,
+              1
+            ],
+            "cuda_ms": 0.796158,
+            "shared": 512,
+            "registers": 58
+          },
+          {
+            "grid": [
+              2500,
+              16,
+              1
+            ],
+            "cuda_ms": 1.587037,
+            "shared": 512,
+            "registers": 58
+          },
+          {
+            "grid": [
+              2500,
+              16,
+              1
+            ],
+            "cuda_ms": 1.766942,
+            "shared": 512,
+            "registers": 58
+          },
+          {
+            "grid": [
+              1250,
+              16,
+              1
+            ],
+            "cuda_ms": 0.887359,
+            "shared": 512,
+            "registers": 58
+          },
+          {
+            "grid": [
+              2500,
+              16,
+              1
+            ],
+            "cuda_ms": 1.767645,
+            "shared": 512,
+            "registers": 58
+          },
+          {
+            "grid": [
+              2500,
+              16,
+              1
+            ],
+            "cuda_ms": 1.8015340000000002,
+            "shared": 512,
+            "registers": 58
+          },
+          {
+            "grid": [
+              5000,
+              16,
+              1
+            ],
+            "cuda_ms": 3.5301709999999997,
+            "shared": 512,
+            "registers": 58
+          },
+          {
+            "grid": [
+              5000,
+              16,
+              1
+            ],
+            "cuda_ms": 3.6314520000000003,
+            "shared": 512,
+            "registers": 58
+          },
+          {
+            "grid": [
+              5000,
+              16,
+              1
+            ],
+            "cuda_ms": 3.5971149999999996,
+            "shared": 512,
+            "registers": 58
+          },
+          {
+            "grid": [
+              5000,
+              16,
+              1
+            ],
+            "cuda_ms": 3.666587,
+            "shared": 512,
+            "registers": 58
+          },
+          {
+            "grid": [
+              5000,
+              16,
+              1
+            ],
+            "cuda_ms": 3.631578,
+            "shared": 512,
+            "registers": 58
+          },
+          {
+            "grid": [
+              5000,
+              16,
+              1
+            ],
+            "cuda_ms": 3.596859,
+            "shared": 512,
+            "registers": 58
+          },
+          {
+            "grid": [
+              5000,
+              16,
+              1
+            ],
+            "cuda_ms": 3.666235,
+            "shared": 512,
+            "registers": 58
+          },
+          {
+            "grid": [
+              5000,
+              16,
+              1
+            ],
+            "cuda_ms": 3.666395,
+            "shared": 512,
+            "registers": 58
+          },
+          {
+            "grid": [
+              5000,
+              16,
+              1
+            ],
+            "cuda_ms": 3.631034,
+            "shared": 512,
+            "registers": 58
+          },
+          {
+            "grid": [
+              5000,
+              16,
+              1
+            ],
+            "cuda_ms": 3.6950030000000003,
+            "shared": 512,
+            "registers": 58
+          },
+          {
+            "grid": [
+              1250,
+              16,
+              1
+            ],
+            "cuda_ms": 0.8800309999999999,
+            "shared": 512,
+            "registers": 58
+          },
+          {
+            "grid": [
+              1250,
+              16,
+              1
+            ],
+            "cuda_ms": 0.869919,
+            "shared": 512,
+            "registers": 58
+          },
+          {
+            "grid": [
+              2500,
+              16,
+              1
+            ],
+            "cuda_ms": 1.732157,
+            "shared": 512,
+            "registers": 58
+          },
+          {
+            "grid": [
+              1251,
+              16,
+              1
+            ],
+            "cuda_ms": 0.894559,
+            "shared": 512,
+            "registers": 58
+          }
+        ]
+      },
+      "note": "Valid-row logical source FLOPs. Excludes inactive/padded rows, unchanged guards, scalar reference multiplication, other network operations and any Native fallback recomputation. Register and shared data are trace metadata, not FLOP counters."
+    },
+    "current": {
+      "tokens": 10000,
+      "generated": true,
+      "valid_rows": {
+        "gp": 4400008,
+        "join": 4400008
+      },
+      "call_count": {
+        "gp": 20,
+        "join": 20
+      },
+      "row_histograms": {
+        "gp": {
+          "80000": 4,
+          "80008": 1,
+          "160000": 5,
+          "320000": 10
+        },
+        "join": {
+          "80000": 4,
+          "80008": 1,
+          "160000": 5,
+          "320000": 10
+        }
+      },
+      "logical_gp_flops": 3238405888,
+      "logical_join_flops": 1284802336,
+      "logical_pga_flops": 4523208224,
+      "pga_cuda_ms": {
+        "gp": 3.302429,
+        "join": 3.213050999999999
+      },
+      "launches": {
+        "gp": [
+          {
+            "grid": [
+              625,
+              1,
+              1
+            ],
+            "cuda_ms": 0.065088,
+            "shared": 3072,
+            "registers": 72
+          },
+          {
+            "grid": [
+              1250,
+              1,
+              1
+            ],
+            "cuda_ms": 0.11411199999999999,
+            "shared": 3072,
+            "registers": 72
+          },
+          {
+            "grid": [
+              1250,
+              1,
+              1
+            ],
+            "cuda_ms": 0.11980800000000001,
+            "shared": 3072,
+            "registers": 72
+          },
+          {
+            "grid": [
+              625,
+              1,
+              1
+            ],
+            "cuda_ms": 0.070048,
+            "shared": 3072,
+            "registers": 72
+          },
+          {
+            "grid": [
+              1250,
+              1,
+              1
+            ],
+            "cuda_ms": 0.12512099999999998,
+            "shared": 3072,
+            "registers": 72
+          },
+          {
+            "grid": [
+              1250,
+              1,
+              1
+            ],
+            "cuda_ms": 0.123872,
+            "shared": 3072,
+            "registers": 72
+          },
+          {
+            "grid": [
+              2500,
+              1,
+              1
+            ],
+            "cuda_ms": 0.230079,
+            "shared": 3072,
+            "registers": 72
+          },
+          {
+            "grid": [
+              2500,
+              1,
+              1
+            ],
+            "cuda_ms": 0.239551,
+            "shared": 3072,
+            "registers": 72
+          },
+          {
+            "grid": [
+              2500,
+              1,
+              1
+            ],
+            "cuda_ms": 0.233536,
+            "shared": 3072,
+            "registers": 72
+          },
+          {
+            "grid": [
+              2500,
+              1,
+              1
+            ],
+            "cuda_ms": 0.23833600000000002,
+            "shared": 3072,
+            "registers": 72
+          },
+          {
+            "grid": [
+              2500,
+              1,
+              1
+            ],
+            "cuda_ms": 0.234112,
+            "shared": 3072,
+            "registers": 72
+          },
+          {
+            "grid": [
+              2500,
+              1,
+              1
+            ],
+            "cuda_ms": 0.23603200000000002,
+            "shared": 3072,
+            "registers": 72
+          },
+          {
+            "grid": [
+              2500,
+              1,
+              1
+            ],
+            "cuda_ms": 0.233632,
+            "shared": 3072,
+            "registers": 72
+          },
+          {
+            "grid": [
+              2500,
+              1,
+              1
+            ],
+            "cuda_ms": 0.237792,
+            "shared": 3072,
+            "registers": 72
+          },
+          {
+            "grid": [
+              2500,
+              1,
+              1
+            ],
+            "cuda_ms": 0.23472,
+            "shared": 3072,
+            "registers": 72
+          },
+          {
+            "grid": [
+              2500,
+              1,
+              1
+            ],
+            "cuda_ms": 0.23702299999999998,
+            "shared": 3072,
+            "registers": 72
+          },
+          {
+            "grid": [
+              625,
+              1,
+              1
+            ],
+            "cuda_ms": 0.068928,
+            "shared": 3072,
+            "registers": 72
+          },
+          {
+            "grid": [
+              625,
+              1,
+              1
+            ],
+            "cuda_ms": 0.069408,
+            "shared": 3072,
+            "registers": 72
+          },
+          {
+            "grid": [
+              1250,
+              1,
+              1
+            ],
+            "cuda_ms": 0.121727,
+            "shared": 3072,
+            "registers": 72
+          },
+          {
+            "grid": [
+              626,
+              1,
+              1
+            ],
+            "cuda_ms": 0.06950400000000001,
+            "shared": 3072,
+            "registers": 72
+          }
+        ],
+        "join": [
+          {
+            "grid": [
+              625,
+              1,
+              1
+            ],
+            "cuda_ms": 0.059232,
+            "shared": 3072,
+            "registers": 64
+          },
+          {
+            "grid": [
+              1250,
+              1,
+              1
+            ],
+            "cuda_ms": 0.111264,
+            "shared": 3072,
+            "registers": 64
+          },
+          {
+            "grid": [
+              1250,
+              1,
+              1
+            ],
+            "cuda_ms": 0.113728,
+            "shared": 3072,
+            "registers": 64
+          },
+          {
+            "grid": [
+              625,
+              1,
+              1
+            ],
+            "cuda_ms": 0.06624,
+            "shared": 3072,
+            "registers": 64
+          },
+          {
+            "grid": [
+              1250,
+              1,
+              1
+            ],
+            "cuda_ms": 0.12153499999999999,
+            "shared": 3072,
+            "registers": 64
+          },
+          {
+            "grid": [
+              1250,
+              1,
+              1
+            ],
+            "cuda_ms": 0.118304,
+            "shared": 3072,
+            "registers": 64
+          },
+          {
+            "grid": [
+              2500,
+              1,
+              1
+            ],
+            "cuda_ms": 0.22515100000000002,
+            "shared": 3072,
+            "registers": 64
+          },
+          {
+            "grid": [
+              2500,
+              1,
+              1
+            ],
+            "cuda_ms": 0.232672,
+            "shared": 3072,
+            "registers": 64
+          },
+          {
+            "grid": [
+              2500,
+              1,
+              1
+            ],
+            "cuda_ms": 0.22931200000000002,
+            "shared": 3072,
+            "registers": 64
+          },
+          {
+            "grid": [
+              2500,
+              1,
+              1
+            ],
+            "cuda_ms": 0.232191,
+            "shared": 3072,
+            "registers": 64
+          },
+          {
+            "grid": [
+              2500,
+              1,
+              1
+            ],
+            "cuda_ms": 0.229791,
+            "shared": 3072,
+            "registers": 64
+          },
+          {
+            "grid": [
+              2500,
+              1,
+              1
+            ],
+            "cuda_ms": 0.232768,
+            "shared": 3072,
+            "registers": 64
+          },
+          {
+            "grid": [
+              2500,
+              1,
+              1
+            ],
+            "cuda_ms": 0.230048,
+            "shared": 3072,
+            "registers": 64
+          },
+          {
+            "grid": [
+              2500,
+              1,
+              1
+            ],
+            "cuda_ms": 0.23475200000000002,
+            "shared": 3072,
+            "registers": 64
+          },
+          {
+            "grid": [
+              2500,
+              1,
+              1
+            ],
+            "cuda_ms": 0.229024,
+            "shared": 3072,
+            "registers": 64
+          },
+          {
+            "grid": [
+              2500,
+              1,
+              1
+            ],
+            "cuda_ms": 0.23248,
+            "shared": 3072,
+            "registers": 64
+          },
+          {
+            "grid": [
+              625,
+              1,
+              1
+            ],
+            "cuda_ms": 0.065535,
+            "shared": 3072,
+            "registers": 64
+          },
+          {
+            "grid": [
+              625,
+              1,
+              1
+            ],
+            "cuda_ms": 0.065952,
+            "shared": 3072,
+            "registers": 64
+          },
+          {
+            "grid": [
+              1250,
+              1,
+              1
+            ],
+            "cuda_ms": 0.116576,
+            "shared": 3072,
+            "registers": 64
+          },
+          {
+            "grid": [
+              626,
+              1,
+              1
+            ],
+            "cuda_ms": 0.066496,
+            "shared": 3072,
+            "registers": 64
+          }
+        ]
+      },
+      "note": "Valid-row logical source FLOPs. Excludes inactive/padded rows, unchanged guards, scalar reference multiplication, other network operations and any Native fallback recomputation. Register and shared data are trace metadata, not FLOP counters."
+    },
+    "logical_flops_saved": 5332809696
+  }
+]

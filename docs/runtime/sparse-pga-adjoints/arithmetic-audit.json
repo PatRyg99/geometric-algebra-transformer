@@ -1,0 +1,41 @@
+[
+  {
+    "kind": "gp",
+    "nonzero_bilinear_coefficients": 192,
+    "active_adjoint_output_blades": [
+      16,
+      16
+    ],
+    "logical_multiplications_per_row_both_adjoints": 384,
+    "logical_additions_per_row_both_adjoints": 352,
+    "logical_flops_per_row": 736,
+    "input_bytes_per_row": 192,
+    "output_bytes_per_row": 128,
+    "old_join_padded_arithmetic_flops_per_row": null,
+    "remarks": "Counts exclude unchanged guard kernels, graph copies, padding, instruction-level CSE and memory replay; not measured DRAM. Nonzero arithmetic is unchanged versus earlier hand-unrolled GP; gain comes from row tiling, balanced reductions and coalesced stores, subject to hardware profiling."
+  },
+  {
+    "kind": "join",
+    "nonzero_bilinear_coefficients": 81,
+    "active_adjoint_output_blades": [
+      16,
+      16
+    ],
+    "logical_multiplications_per_row_both_adjoints": 162,
+    "logical_additions_per_row_both_adjoints": 130,
+    "logical_flops_per_row": 292,
+    "input_bytes_per_row": 192,
+    "output_bytes_per_row": 128,
+    "old_join_padded_arithmetic_flops_per_row": 1504,
+    "remarks": "Counts exclude unchanged guard kernels, graph copies, padding, instruction-level CSE and memory replay; not measured DRAM. Old join counts correspond to eager source loads and two multiplications per padded term; cache reuse/compiler optimizations can reduce physical instructions or DRAM. New direct sparse arithmetic 292 vs 1504 source FLOPs per row (5.15x) is not a full-model speed ratio.",
+    "old_nominal_padded_operand_load_bytes_per_row": 4096,
+    "old_table_load_bytes_amortized_per_row": 160,
+    "new_nominal_operand_load_bytes_per_row": 192,
+    "old_output_bytes_per_row": 128,
+    "new_output_bytes_per_row": 128,
+    "table_dtype_audit": "Per 64-row / output-blade CTA: four int64 coordinate arrays and two FP32 sign arrays, 16 entries each; (4*8+2*4)*16*16/64 = 160 nominal bytes/row, before cache reuse.",
+    "old_cached_index_sign_table_bytes_per_device": 10240,
+    "new_index_sign_table_bytes_per_device": 0,
+    "memory_note": "Eligible new calls omit the old six 16x16 index/sign tensors: four int64 and two FP32 arrays. Other Native basis tensors and probability caches remain unchanged; whole-model allocated/reserved peaks are measured separately."
+  }
+]
