@@ -423,7 +423,32 @@ If you find our code useful, please cite:
 ```
 
 
-## Runtime training milestone
+## Current runtime training result
+
+The [Native-order PGA report](docs/runtime/native-order-pga-adjoints/report.html)
+records **3.427× at 5k** and **3.895× at 10k**
+anchors per geometry/domain pool for regular AB-GATr FP32 full training,
+16 MV / 64 scalar channels, with application runtime optimizations and
+CUDA graphs enabled on both sides. The 4× target at 5k remains unmet.
+Six independent 51-update ABBA cycles isolate a **1.33%** incremental
+training gain from Native-order PGA adjoints (95% interval 0.16–2.52%).
+The complete size/channel/cache matrix and 101-update changing inputs pass
+PyTorch FP32 pointwise output, gradient, checkpoint and Adam-state checks.
+
+Enable this optional path with `pga_native_order` alongside `mlp_graph_sparse`
+in `GATR_FUSED_CUDA`. The profiling script enables it with
+`--library-mlp-graphs`; use `--no-native-order-pga-adjoint` for the preceding
+PGA guard path. Unsupported stacks and modes retain the documented fallbacks.
+The new reduction order removes supported MLP PGA validation overhead while
+retaining Native forward operations. Public interfaces and checkpoint keys
+remain compatible. Probability caching stays switchable and default-on in
+the optimized cached preset. BF16/Ampere hardware execution remains deferred.
+
+The preceding [streaming attention report](docs/runtime/streaming-score-adjoint/report.html)
+records the separately validated large-token score-adjoint gain. The sections
+below preserve earlier milestones and their measurement contexts.
+
+## Original three-times milestone
 
 The opt-in runtime backend reaches **3.032× full AB-GATr FP32 training speedup**
 at 5k anchors per pool and 16 MV / 64 scalar channels on the local SM75 stack,

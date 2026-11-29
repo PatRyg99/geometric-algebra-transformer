@@ -37,13 +37,20 @@ def main():
         action="store_true",
         help="Opt in to guarded sparse-PGA MLP graphs; adds persistent memory on SM75",
     )
+    p.add_argument(
+        "--native-order-pga-adjoint",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Use validated Native-order PGA adjoints with --library-mlp-graphs; disable for the preceding guard path",
+    )
     p.add_argument("--stress-tokens", nargs="+", type=int, default=[5000])
     p.add_argument("--repeats", type=int, default=31)
     p.add_argument("--stress-updates", type=int, default=101)
     p.add_argument("--memory-budget-gb", type=float, default=48)
     p.add_argument("--cache-reserve-mb", type=int, default=8192)
     p.add_argument(
-        "--cache-graph-fraction", type=float,
+        "--cache-graph-fraction",
+        type=float,
         default=float(os.environ.get("GATR_COMPENSATED_CACHE_GRAPH_FRACTION", 1 / 12)),
         help="Maximum probability cache per call as a device-memory fraction with MLP graphs; 0 disables this cap",
     )
@@ -132,7 +139,15 @@ def main():
             "--backends",
             "compensated_backward",
             "--features",
-            FEATURES + (",mlp_graph,mlp_graph_sparse" if a.library_mlp_graphs else ""),
+            FEATURES
+            + (
+                (
+                    ",mlp_graph,mlp_graph_sparse"
+                    + (",pga_native_order" if a.native_order_pga_adjoint else "")
+                )
+                if a.library_mlp_graphs
+                else ""
+            ),
             "--dtype",
             dtype,
             "--repeats",
@@ -227,8 +242,7 @@ def main():
                         and r.get("scope") != "abgatr"
                     ]
                     if not any(
-                        r.get("status") == "measured" and r.get("precision_passed")
-                        for r in fitting
+                        r.get("status") == "measured" and r.get("precision_passed") for r in fitting
                     ):
                         failed = True
             print(f"{profile}/{dtype}: {a.stress_updates} changing-input updates", flush=True)

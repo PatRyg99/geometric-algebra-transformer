@@ -1,0 +1,10 @@
+{
+  "checks": 323244,
+  "tensor_comparisons": 318420,
+  "nonempty_tensor_comparisons": 317940,
+  "empty_tensor_checks": 480,
+  "elements_compared": 624383784,
+  "mismatched": 0,
+  "atol": 1e-05,
+  "rtol": 1.3e-06
+}

@@ -132,7 +132,16 @@ class _Captured(_Native):
     def forward(ctx, x, y, kind):
         owner = _OWNER.get()
         ctx.owner = weakref.ref(owner) if owner is not None else None
-        return _Native.forward(ctx, x, y, kind)
+        result = _Native.forward(ctx, x, y, kind)
+        from . import fused_cuda
+
+        ctx.native_order_requested = fused_cuda.enabled("pga_native_order", x.device)
+        ctx.native_order_eligible = False
+        if ctx.native_order_requested:
+            from gatr.primitives._native_pga_order import eligible
+
+            ctx.native_order_eligible = eligible(x, y, kind)
+        return result
 
     @staticmethod
     def backward(ctx, g):
@@ -144,6 +153,16 @@ class _Captured(_Native):
         if torch.is_grad_enabled() or record is None:
             return _Native.backward(ctx, g)
         needs = ctx.needs_input_grad[:2]
+        if getattr(ctx, "native_order_requested", False):
+            if not ctx.native_order_eligible:
+                return _Native.backward(ctx, g)
+            from gatr.primitives import _native_pga_order as native_order
+
+            if torch.cuda.is_current_stream_capturing():
+                record._native_order_pga = True
+            native_order.COUNTS["captured_backward_calls"] += 1
+            dx, dy = native_order.run(x, y, g, ctx.kind, needs)
+            return dx, dy, None
         if torch.cuda.is_current_stream_capturing():
             record._pga_guard_flags.append(_guard_flags(x, y, g))
         if ctx.kind == 0:
@@ -191,6 +210,8 @@ def join(x, y, reference):
 
 def capture_guard(record, stream):
     record._pga_guard_graph = None
+    if getattr(record, "_native_order_pga", False):
+        _COUNTS["native_order_graph_records"] += 1
     if not record._pga_guard_flags:
         return
     current = torch.cuda.current_stream(record.inputs[0].device)
@@ -207,6 +228,8 @@ def capture_guard(record, stream):
 
 def validated_gradients(record, inputs, upstream, values):
     if record._pga_guard_graph is None:
+        if getattr(record, "_native_order_pga", False):
+            _COUNTS["native_order_graph_backward"] += 1
         return values
     record._pga_guard_graph.replay()
     if bool(record._pga_guards_valid):

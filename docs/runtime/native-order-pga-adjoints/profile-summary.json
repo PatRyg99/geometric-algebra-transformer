@@ -1,0 +1,198 @@
+[
+  {
+    "tokens": 5000,
+    "version": "preceding",
+    "group": "Attention GEMMs",
+    "milliseconds": 137.17192499999993,
+    "total_ms": 498.3831430000001
+  },
+  {
+    "tokens": 5000,
+    "version": "preceding",
+    "group": "dP / score packing",
+    "milliseconds": 46.374488,
+    "total_ms": 498.3831430000001
+  },
+  {
+    "tokens": 5000,
+    "version": "preceding",
+    "group": "Probability normalization",
+    "milliseconds": 37.062516,
+    "total_ms": 498.3831430000001
+  },
+  {
+    "tokens": 5000,
+    "version": "preceding",
+    "group": "Streaming score adjoint",
+    "milliseconds": 0,
+    "total_ms": 498.3831430000001
+  },
+  {
+    "tokens": 5000,
+    "version": "preceding",
+    "group": "Native SGEMM",
+    "milliseconds": 102.176886,
+    "total_ms": 498.3831430000001
+  },
+  {
+    "tokens": 5000,
+    "version": "preceding",
+    "group": "Copies",
+    "milliseconds": 30.585889000000023,
+    "total_ms": 498.3831430000001
+  },
+  {
+    "tokens": 5000,
+    "version": "preceding",
+    "group": "Other kernels",
+    "milliseconds": 145.0114390000001,
+    "total_ms": 498.3831430000001
+  },
+  {
+    "tokens": 5000,
+    "version": "new",
+    "group": "Attention GEMMs",
+    "milliseconds": 137.90597599999995,
+    "total_ms": 500.98752500000023
+  },
+  {
+    "tokens": 5000,
+    "version": "new",
+    "group": "dP / score packing",
+    "milliseconds": 46.975181,
+    "total_ms": 500.98752500000023
+  },
+  {
+    "tokens": 5000,
+    "version": "new",
+    "group": "Probability normalization",
+    "milliseconds": 37.122476000000006,
+    "total_ms": 500.98752500000023
+  },
+  {
+    "tokens": 5000,
+    "version": "new",
+    "group": "Streaming score adjoint",
+    "milliseconds": 0,
+    "total_ms": 500.98752500000023
+  },
+  {
+    "tokens": 5000,
+    "version": "new",
+    "group": "Native SGEMM",
+    "milliseconds": 103.25197700000001,
+    "total_ms": 500.98752500000023
+  },
+  {
+    "tokens": 5000,
+    "version": "new",
+    "group": "Copies",
+    "milliseconds": 30.678491000000015,
+    "total_ms": 500.98752500000023
+  },
+  {
+    "tokens": 5000,
+    "version": "new",
+    "group": "Other kernels",
+    "milliseconds": 145.0534240000003,
+    "total_ms": 500.98752500000023
+  },
+  {
+    "tokens": 10000,
+    "version": "preceding",
+    "group": "Attention GEMMs",
+    "milliseconds": 229.13205900000008,
+    "total_ms": 1570.7368370000008
+  },
+  {
+    "tokens": 10000,
+    "version": "preceding",
+    "group": "dP / score packing",
+    "milliseconds": 18.41103,
+    "total_ms": 1570.7368370000008
+  },
+  {
+    "tokens": 10000,
+    "version": "preceding",
+    "group": "Probability normalization",
+    "milliseconds": 11.68983,
+    "total_ms": 1570.7368370000008
+  },
+  {
+    "tokens": 10000,
+    "version": "preceding",
+    "group": "Streaming score adjoint",
+    "milliseconds": 405.62375099999997,
+    "total_ms": 1570.7368370000008
+  },
+  {
+    "tokens": 10000,
+    "version": "preceding",
+    "group": "Native SGEMM",
+    "milliseconds": 207.23657700000004,
+    "total_ms": 1570.7368370000008
+  },
+  {
+    "tokens": 10000,
+    "version": "preceding",
+    "group": "Copies",
+    "milliseconds": 58.57002199999992,
+    "total_ms": 1570.7368370000008
+  },
+  {
+    "tokens": 10000,
+    "version": "preceding",
+    "group": "Other kernels",
+    "milliseconds": 640.0735680000008,
+    "total_ms": 1570.7368370000008
+  },
+  {
+    "tokens": 10000,
+    "version": "new",
+    "group": "Attention GEMMs",
+    "milliseconds": 229.31772399999994,
+    "total_ms": 1573.5697910000006
+  },
+  {
+    "tokens": 10000,
+    "version": "new",
+    "group": "dP / score packing",
+    "milliseconds": 18.408052,
+    "total_ms": 1573.5697910000006
+  },
+  {
+    "tokens": 10000,
+    "version": "new",
+    "group": "Probability normalization",
+    "milliseconds": 11.690085,
+    "total_ms": 1573.5697910000006
+  },
+  {
+    "tokens": 10000,
+    "version": "new",
+    "group": "Streaming score adjoint",
+    "milliseconds": 408.0785879999999,
+    "total_ms": 1573.5697910000006
+  },
+  {
+    "tokens": 10000,
+    "version": "new",
+    "group": "Native SGEMM",
+    "milliseconds": 208.06094099999996,
+    "total_ms": 1573.5697910000006
+  },
+  {
+    "tokens": 10000,
+    "version": "new",
+    "group": "Copies",
+    "milliseconds": 58.59952399999997,
+    "total_ms": 1573.5697910000006
+  },
+  {
+    "tokens": 10000,
+    "version": "new",
+    "group": "Other kernels",
+    "milliseconds": 639.4148770000008,
+    "total_ms": 1573.5697910000006
+  }
+]
