@@ -86,6 +86,9 @@ def runtime_statistics(reset=False):
 
 
 def _safe(q, k, v, g=None, full=False, scale=None):
+    if q.shape[1] > 1 and q.stride(1) == 0:
+        _COUNTS["native_shared_queries"] += 1
+        return False
     if g is not None and _RANGE_POLICY == "signal_budget":
         from ._attention_signal_budget import backward_range_ok
 
@@ -129,7 +132,20 @@ def _safe(q, k, v, g=None, full=False, scale=None):
     from ._attention_distribution_guard import coupled_range_ok
 
     _COUNTS["coupled_dot_checks"] += 1
-    return bool(flags.all() & coupled_range_ok(stats, q, k, scale))
+    valid = flags.all() & coupled_range_ok(stats, q, k, scale)
+    if q.shape[1] == 4 and q.shape[-1] == 128:
+        from ._attention_signal_budget import _heads_distinct_compiled
+
+        try:
+            valid = valid & _heads_distinct_compiled(q)
+        except (
+            torch._dynamo.exc.CacheLimitExceeded,
+            torch._dynamo.exc.BackendCompilerFailed,
+            torch._dynamo.exc.Unsupported,
+        ):
+            _COUNTS["native_query_diversity_compile_guard"] += 1
+            return False
+    return bool(valid)
 
 
 def _unconserved_vjp(q, k, v, g, out, starts, scale, needs, block, products=3, score_products=3):

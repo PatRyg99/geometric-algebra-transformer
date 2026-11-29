@@ -522,6 +522,11 @@ def worker(a):
             cache_graph_fraction=comp._CACHE_GRAPH_FRACTION,
             cache_small_device_call_mb=forward_guard._SMALL_DEVICE_CACHE_CALL_MB,
             score_tape_mode=forward_guard._SCORE_TAPE,
+            streaming_lse_adjoint_requested=os.environ.get(
+                "GATR_COMPENSATED_STREAMING_LSE_ADJOINT", "1"
+            )
+            == "1",
+            streaming_lse_adjoint_scope="Guarded FP32 SM75, 8192..16384 tokens per region, 16 MV / 64 scalar",
             cache_effective_call_limit_bytes=forward_guard._cache_call_limit(
                 next(model.parameters())
             ),
@@ -533,6 +538,7 @@ def worker(a):
         for module_name, key in (
             ("gatr.primitives._compensated_attention_kernels", "pack"),
             ("gatr.primitives._compensated_word_attention", "words"),
+            ("gatr.primitives._streaming_attention_adjoint", "streaming_adjoint"),
         ):
             module = sys.modules.get(module_name)
             if module is not None:
@@ -543,9 +549,7 @@ def worker(a):
         packed_runtime = sys.modules.get("gatr.primitives._compensated_attention_kernels")
         graph_runtime = sys.modules.get("gatr.utils.cuda_graphs")
         pga_adjoint = sys.modules.get("gatr.primitives._sparse_pga_adjoint")
-        result["generated_pga_adjoint_requested"] = bool(
-            getattr(pga_adjoint, "_ENABLED", False)
-        )
+        result["generated_pga_adjoint_requested"] = bool(getattr(pga_adjoint, "_ENABLED", False))
         result["generated_pga_adjoint_scope"] = "Existing guarded FP32 SM75 paths only"
         result["persistent_accumulator_requested"] = bool(
             getattr(packed_runtime, "_PERSISTENT_ACCUMULATOR", False)
@@ -613,9 +617,7 @@ def compare(a, b, path=""):
     if isinstance(a, list):
         if not isinstance(b, list) or len(a) != len(b):
             return [dict(path=path, passed=False, reason="length")]
-        return [
-            r for i, (x, y) in enumerate(zip(a, b)) for r in compare(x, y, path + "/" + str(i))
-        ]
+        return [r for i, (x, y) in enumerate(zip(a, b)) for r in compare(x, y, path + "/" + str(i))]
     return [dict(path=path, passed=a == b)]
 
 
@@ -710,9 +712,7 @@ def main(a):
                 if a.application_cuda_graphs:
                     command.append("--application-cuda-graphs")
                 command.append(
-                    "--cache-probabilities"
-                    if a.cache_probabilities
-                    else "--no-cache-probabilities"
+                    "--cache-probabilities" if a.cache_probabilities else "--no-cache-probabilities"
                 )
                 worker_env = None
                 if side == "candidate" and a.adaptive_cache_reserve:
@@ -786,9 +786,7 @@ def main(a):
                     baseline_peak_bytes=native_timing["peak_bytes"],
                     candidate_peak_bytes=timing["peak_bytes"],
                     dense_adjoint_rms_sq_limit=timing.get("dense_adjoint_rms_sq_limit"),
-                    compensated_adjoint_rms_sq_limit=timing.get(
-                        "compensated_adjoint_rms_sq_limit"
-                    ),
+                    compensated_adjoint_rms_sq_limit=timing.get("compensated_adjoint_rms_sq_limit"),
                     compensated_forward_active=timing.get("compensated_forward_active", False),
                     minimum_key_spread=timing.get("minimum_key_spread"),
                     minimum_logit_spread=timing.get("minimum_logit_spread"),

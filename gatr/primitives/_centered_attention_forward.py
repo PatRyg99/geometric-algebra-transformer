@@ -68,6 +68,10 @@ def tensors(q, k, v, starts, scale):
         & (vr <= 0.25 * (1 - 1e-6))
         & (bound <= 40 * (1 - 1e-6)).all()
     )
+    if q.shape[1] == 4 and q.shape[-1] == 128:
+        distinct = (q - q[:, :1]).square().mean()
+        magnitude = q.square().mean().clamp_min(1e-8)
+        ok = ok & (distinct > 1.0e-8 * magnitude)
     parts = []
     for a, b, c, d in zip(starts[0], starts[0][1:], starts[1], starts[1][1:]):
         kc, km = centered(k[0, :, c:d])
@@ -309,6 +313,9 @@ def forward(ctx, q, k, v, mask, scale, starts):
         if comp._FORWARD_POLICY == "cached" and comp._CACHE_ENABLED
         else (False, 0)
     )
+    from . import _streaming_attention_adjoint as adjoint
+
+    use_lse = not cache and adjoint.eligible(q, k, v, starts)
     outputs = []
     words = []
     flags = []
@@ -321,7 +328,9 @@ def forward(ctx, q, k, v, mask, scale, starts):
                 outputs.append(p.multiply(pw, vp) + vm)
                 words.append(pw.words)
             else:
-                value, _, valid = packed_forward(qp, kp, vp, scale, offset, tiles)
+                value, row_norm, valid = packed_forward(qp, kp, vp, scale, offset, tiles)
+                if use_lse:
+                    words.extend((qp.hi, qp.lo, kp.hi, kp.lo, row_norm))
                 outputs.append(value + vm)
                 flags.append(valid.reshape(-1))
         if flags and not bool(torch.cat(flags).all()):
@@ -338,11 +347,14 @@ def forward(ctx, q, k, v, mask, scale, starts):
         mask,
         scale,
         starts,
-        "cached" if cache else "centered_streaming",
+        "cached" if cache else ("centered_streaming_lse" if use_lse else "centered_streaming"),
     )
     ctx.centered_family = True
     comp._COUNTS["centered_forward"] += 1
     comp._COUNTS["cached_forward" if cache else "centered_streaming_forward"] += 1
+    if use_lse:
+        adjoint.COUNTS["forward_calls"] += 1
+        adjoint.COUNTS["saved_linear_bytes"] += sum(t.untyped_storage().nbytes() for t in words)
     return out.transpose(1, 2)
 
 

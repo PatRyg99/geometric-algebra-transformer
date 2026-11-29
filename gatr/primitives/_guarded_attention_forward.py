@@ -57,9 +57,7 @@ def _cache_fits(q, starts):
     backward_extra = max(regions, default=0)
     free, _ = torch.cuda.mem_get_info(q.device)
     if comp._REUSE_CACHE:
-        free += max(
-            0, torch.cuda.memory_reserved(q.device) - torch.cuda.memory_allocated(q.device)
-        )
+        free += max(0, torch.cuda.memory_reserved(q.device) - torch.cuda.memory_allocated(q.device))
     if comp._CACHE_MEMORY_MB:
         free = min(free, comp._CACHE_MEMORY_MB * 1024**2 - torch.cuda.memory_allocated(q.device))
     return (
@@ -274,7 +272,13 @@ class GuardedForward(torch.autograd.Function):
                     )
                 else:
                     comp._COUNTS["distribution_guard_checks"] += 1
-                    values = comp._vjp(
+                    dispatch = comp._vjp
+                    extra = {}
+                    if ctx.strategy == "centered_streaming_lse":
+                        from ._streaming_attention_adjoint import vjp as dispatch
+
+                        extra["tape"] = words
+                    values = dispatch(
                         q,
                         k,
                         value_v,
@@ -286,6 +290,7 @@ class GuardedForward(torch.autograd.Function):
                         comp._QUERY_BLOCK,
                         products=products,
                         score_products=score_products,
+                        **extra,
                     )
             except BackwardRangeError as error:
                 error.__traceback__ = None

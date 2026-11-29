@@ -1,0 +1,226 @@
+[
+  {
+    "tokens": 5000,
+    "version": "retained",
+    "category": "_tuned_mm",
+    "milliseconds": 137.19647799999998,
+    "fraction": 0.276017165763109
+  },
+  {
+    "tokens": 5000,
+    "version": "retained",
+    "category": "_forward",
+    "milliseconds": 9.307281999999999,
+    "fraction": 0.018724748886031903
+  },
+  {
+    "tokens": 5000,
+    "version": "retained",
+    "category": "_multiply_pack",
+    "milliseconds": 46.24122299999999,
+    "fraction": 0.09302987583894017
+  },
+  {
+    "tokens": 5000,
+    "version": "retained",
+    "category": "_prob",
+    "milliseconds": 37.132063,
+    "fraction": 0.07470371643357497
+  },
+  {
+    "tokens": 5000,
+    "version": "retained",
+    "category": "_adjoint",
+    "milliseconds": 0,
+    "fraction": 0.0
+  },
+  {
+    "tokens": 5000,
+    "version": "retained",
+    "category": "Native SGEMM",
+    "milliseconds": 101.39651299999997,
+    "fraction": 0.20399341546159974
+  },
+  {
+    "tokens": 5000,
+    "version": "retained",
+    "category": "Copy kernels",
+    "milliseconds": 30.565167999999986,
+    "fraction": 0.06149218380396959
+  },
+  {
+    "tokens": 5000,
+    "version": "retained",
+    "category": "Other",
+    "milliseconds": 135.21904700000022,
+    "fraction": 0.27203889381277474
+  },
+  {
+    "tokens": 5000,
+    "version": "candidate",
+    "category": "_tuned_mm",
+    "milliseconds": 137.17192499999993,
+    "fraction": 0.2752338776434096
+  },
+  {
+    "tokens": 5000,
+    "version": "candidate",
+    "category": "_forward",
+    "milliseconds": 9.322405999999997,
+    "fraction": 0.01870529958915564
+  },
+  {
+    "tokens": 5000,
+    "version": "candidate",
+    "category": "_multiply_pack",
+    "milliseconds": 46.374488,
+    "fraction": 0.0930498726759705
+  },
+  {
+    "tokens": 5000,
+    "version": "candidate",
+    "category": "_prob",
+    "milliseconds": 37.062516,
+    "fraction": 0.07436550878688125
+  },
+  {
+    "tokens": 5000,
+    "version": "candidate",
+    "category": "_adjoint",
+    "milliseconds": 0,
+    "fraction": 0.0
+  },
+  {
+    "tokens": 5000,
+    "version": "candidate",
+    "category": "Native SGEMM",
+    "milliseconds": 102.176886,
+    "fraction": 0.20501673749426952
+  },
+  {
+    "tokens": 5000,
+    "version": "candidate",
+    "category": "Copy kernels",
+    "milliseconds": 30.585889000000023,
+    "fraction": 0.06137023177768278
+  },
+  {
+    "tokens": 5000,
+    "version": "candidate",
+    "category": "Other",
+    "milliseconds": 135.6890330000001,
+    "fraction": 0.2722584720326307
+  },
+  {
+    "tokens": 10000,
+    "version": "retained",
+    "category": "_tuned_mm",
+    "milliseconds": 478.4962000000001,
+    "fraction": 0.27670437537870524
+  },
+  {
+    "tokens": 10000,
+    "version": "retained",
+    "category": "_forward",
+    "milliseconds": 377.34261699999996,
+    "fraction": 0.21820936747408018
+  },
+  {
+    "tokens": 10000,
+    "version": "retained",
+    "category": "_multiply_pack",
+    "milliseconds": 200.44608899999997,
+    "fraction": 0.11591379378529933
+  },
+  {
+    "tokens": 10000,
+    "version": "retained",
+    "category": "_prob",
+    "milliseconds": 146.73062700000003,
+    "fraction": 0.0848512621269736
+  },
+  {
+    "tokens": 10000,
+    "version": "retained",
+    "category": "_adjoint",
+    "milliseconds": 0,
+    "fraction": 0.0
+  },
+  {
+    "tokens": 10000,
+    "version": "retained",
+    "category": "Native SGEMM",
+    "milliseconds": 203.700243,
+    "fraction": 0.11779560319142653
+  },
+  {
+    "tokens": 10000,
+    "version": "retained",
+    "category": "Copy kernels",
+    "milliseconds": 58.54030999999995,
+    "fraction": 0.03385264065425338
+  },
+  {
+    "tokens": 10000,
+    "version": "retained",
+    "category": "Other",
+    "milliseconds": 264.0125579999981,
+    "fraction": 0.1526729573892617
+  },
+  {
+    "tokens": 10000,
+    "version": "candidate",
+    "category": "_tuned_mm",
+    "milliseconds": 229.13205900000008,
+    "fraction": 0.14587552389592298
+  },
+  {
+    "tokens": 10000,
+    "version": "candidate",
+    "category": "_forward",
+    "milliseconds": 374.74398000000014,
+    "fraction": 0.23857846277784847
+  },
+  {
+    "tokens": 10000,
+    "version": "candidate",
+    "category": "_multiply_pack",
+    "milliseconds": 18.41103,
+    "fraction": 0.011721269640026906
+  },
+  {
+    "tokens": 10000,
+    "version": "candidate",
+    "category": "_prob",
+    "milliseconds": 11.68983,
+    "fraction": 0.007442258769665561
+  },
+  {
+    "tokens": 10000,
+    "version": "candidate",
+    "category": "_adjoint",
+    "milliseconds": 405.62375099999997,
+    "fraction": 0.258237880111549
+  },
+  {
+    "tokens": 10000,
+    "version": "candidate",
+    "category": "Native SGEMM",
+    "milliseconds": 207.23657700000004,
+    "fraction": 0.13193589920244542
+  },
+  {
+    "tokens": 10000,
+    "version": "candidate",
+    "category": "Copy kernels",
+    "milliseconds": 58.57002199999992,
+    "fraction": 0.037288246267824614
+  },
+  {
+    "tokens": 10000,
+    "version": "candidate",
+    "category": "Other",
+    "milliseconds": 265.3295880000005,
+    "fraction": 0.16892045933471692
+  }
+]

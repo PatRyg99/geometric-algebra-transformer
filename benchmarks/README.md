@@ -253,3 +253,60 @@ speedup over pristine Native with application runtime optimizations and CUDA
 graphs enabled on both sides. All 47 runs and 3,463 regression tests pass the
 reported checks; 74 tests skip. The 4x target remains unmet. BF16 and Ampere
 execution remain deferred to hardware validation.
+
+
+## Large-region streaming adjoint
+
+The [streaming-adjoint report](../docs/runtime/streaming-score-adjoint/report.html)
+contains the refreshed regular AB-GATr results, the complete 500/1k/5k/10k ×
+8/32, 16/64, 32/128 matrix with probability caching on/off, phase timings,
+allocated/reserved peaks, and changing-input Adam checks. Application runtime
+optimizations and CUDA graphs are enabled on both sides. The synthetic fixture
+has zero extra queries and dropout disabled; these are not the separate AAA
+profiler's dropout=0.1, one-query, forward/backward-only measurements.
+
+`GATR_COMPENSATED_STREAMING_LSE_ADJOINT=1` is the default inside the supported
+optimized path. It saves packed Q/K and row normalizers from the unchanged
+three-product streaming forward and fuses backward score reconstruction,
+normalization and score packing in feature tiles. It applies only to validated
+FP32 SM75 calls with four heads, 128/160 packed QK/value widths and 8192–16384
+tokens per region. Set the variable to `0` for the preceding streaming adjoint.
+It leaves the 5k kernel path unchanged. It does not enable the compensated
+backend by itself.
+
+The logical matrix FLOP count is unchanged. Saved Q/K and row normalizers cost
+additional linear memory; avoiding the old materialized FP32 scores and packed probability words does
+not reduce total quadratic scratch because score/probability half tapes take
+their place. `--no-cache-probabilities` still disables quadratic saved probabilities;
+it can retain this linear tape. Unsupported, unsafe, partial and higher-order
+calls keep the preceding or Native fallback. Shared or nearly identical query
+heads use Native fallback after a stricter Adam trajectory exposed an error in
+the preceding backend. Guard compilation failures also select Native.
+
+Reproduce the ordinary parameter-training control from this checkout:
+
+```bash
+export CUDA_VISIBLE_DEVICES=0
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+export TORCHINDUCTOR_COMPILE_THREADS=1 CUBLAS_WORKSPACE_CONFIG=:4096:8
+export GATR_COMPENSATED_WORD_ONLY=1 GATR_COMPENSATED_REUSE_CACHE=1
+export GATR_COMPENSATED_RANGE_POLICY=signal_budget
+export GATR_COMPENSATED_FUSE_SCORE_ADJOINT=1
+export GATR_COMPENSATED_FORWARD=cached
+export GATR_COMPENSATED_MEMORY_BUDGET_MB=49152
+python benchmarks/benchmark_library_network.py \
+  --native-root /path/to/pristine-qualcomm-gatr \
+  --application-root /path/to/VASCUL-AID --architecture abgatr \
+  --application-runtime-optimizations --application-cuda-graphs \
+  --no-input-gradients --tokens 5000 10000 --widths 16 \
+  --backends compensated_backward \
+  --features attention,routing,norm,norm_fused,views,select,attention_strides,pack_shared_heads,gp_backward,join_backward,inactive_grade,mlp_graph,mlp_graph_sparse \
+  --adaptive-cache-reserve --data-variants 3 --warmup 3 --repeats 98 \
+  --cache-probabilities --out results/streaming-adjoint
+```
+
+Use `--no-cache-probabilities` and a separate output directory for the cache-off
+control, or add `--trace` for kernel/operator profiles. The larger 10k/32/128
+local-memory case requires `--checkpoint-blocks` on both sides; the matrix report
+uses that setting only for that case. BF16 and Ampere runtime acceptance remain
+pending user hardware validation; earlier Ampere additions are retained.

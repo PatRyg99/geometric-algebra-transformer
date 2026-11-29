@@ -11,7 +11,7 @@ published at NeurIPS 2023.
 
 The `runtime-tolerant-optimisations` branch provides opt-in runtime paths while
 preserving interfaces, defaults and checkpoint keys. See the
-[current full-training report](docs/runtime/sparse-pga-adjoints/report.html) for measured
+[current full-training report](docs/runtime/streaming-score-adjoint/report.html) for measured
 training gains, pointwise tolerance checks, FLOPs and memory costs, and the
 [profiling commands](benchmarks/README.md) for reproduction. Retained Ampere
 additions require hardware numerical and performance validation. Earlier

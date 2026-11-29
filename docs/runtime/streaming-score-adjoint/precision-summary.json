@@ -1,0 +1,10 @@
+{
+  "checks": 323244,
+  "tensor_comparisons": 318420,
+  "nonempty_tensor_comparisons": 317940,
+  "empty_tensor_checks": 480,
+  "elements_compared": 626303784,
+  "mismatched": 0,
+  "fp32_atol": 1e-05,
+  "fp32_rtol": 1.3e-06
+}

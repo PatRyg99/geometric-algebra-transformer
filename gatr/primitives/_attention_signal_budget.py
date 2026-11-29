@@ -17,6 +17,8 @@ def _stats(
     SF: tl.constexpr,
     BF: tl.constexpr,
     BR: tl.constexpr,
+    COHERENCE=None,
+    CHECK_HEADS: tl.constexpr = False,
 ):
     h = tl.program_id(0)
     r = tl.program_id(1) * BR + tl.arange(0, BR)
@@ -25,6 +27,12 @@ def _stats(
         X + h * SH + r[:, None] * SN + f[None, :] * SF, (r[:, None] < N) & (f[None, :] < F), 0.0
     )
     norm = tl.sum(x * x, 1) / F
+    if CHECK_HEADS:
+        reference = tl.load(
+            X + r[:, None] * SN + f[None, :] * SF, (r[:, None] < N) & (f[None, :] < F), 0.0
+        )
+        difference = x - reference
+        tl.store(COHERENCE + h * N + r, tl.sum(difference * difference, 1) / F, r < N)
     finite = tl.min((tl.abs(x) < float("inf")).to(tl.int32), 1)
     tl.store(S + h * N + r, tl.where(finite, norm, float("inf")), r < N)
 
@@ -40,6 +48,8 @@ def _bounds(
     D: tl.constexpr,
     SCALE: tl.constexpr,
     B: tl.constexpr,
+    COHERENCE=None,
+    CHECK_HEADS: tl.constexpr = False,
 ):
     h = tl.program_id(0)
     i = tl.arange(0, B)
@@ -59,7 +69,13 @@ def _bounds(
         & (bound <= 128.0 * (1.0 - 1e-6))
         & (tl.sqrt(v * g) * (1.0 + bound) <= 1e-5 * (1.0 - 1e-6))
     )
-    tl.store(FLAGS + h, finite & (original | extended))
+    distinct = True
+    if CHECK_HEADS:
+        total = tl.full((), 0.0, tl.float32)
+        for head in tl.static_range(H):
+            total += tl.sum(tl.load(COHERENCE + head * NQ + i, i < NQ, 0.0), 0)
+        distinct = (total / (H * NQ)) > 1.0e-8 * tl.maximum(q, 1.0e-8)
+    tl.store(FLAGS + h, finite & (original | extended) & distinct)
 
 
 def backward_range_ok(q, k, v, g, scale=None):
@@ -72,8 +88,14 @@ def backward_range_ok(q, k, v, g, scale=None):
         sum(t.shape[1] * t.shape[-2] for t in tensors), device=q.device, dtype=torch.float32
     )
     flags = torch.empty(q.shape[1], device=q.device, dtype=torch.bool)
+    check_heads = q.shape[1] == 4 and q.shape[-1] == 128
+    coherence = (
+        torch.empty((q.shape[1], q.shape[-2]), device=q.device, dtype=torch.float32)
+        if check_heads
+        else None
+    )
     offset = 0
-    for t in tensors:
+    for index, t in enumerate(tensors):
         h, n, f = t[0].shape
         _stats[(h, triton.cdiv(n, 16))](
             t[0],
@@ -83,6 +105,8 @@ def backward_range_ok(q, k, v, g, scale=None):
             *t[0].stride(),
             triton.next_power_of_2(f),
             16,
+            COHERENCE=coherence,
+            CHECK_HEADS=check_heads and index == 0,
             num_warps=4,
             enable_fp_fusion=False
         )
@@ -97,6 +121,8 @@ def backward_range_ok(q, k, v, g, scale=None):
         q.shape[-1],
         factor,
         triton.next_power_of_2(max(q.shape[-2], k.shape[-2], v.shape[-2])),
+        COHERENCE=coherence,
+        CHECK_HEADS=check_heads,
         num_warps=4,
         enable_fp_fusion=False,
     )
@@ -265,3 +291,14 @@ def forward_range_ok(q, k, v, scale):
         enable_fp_fusion=False,
     )
     return bool(flags.all() & value_flags.all())
+
+
+def _heads_distinct_tensor(q):
+    difference = (q - q[:, :1]).square().mean()
+    scale = q.square().mean().clamp_min(1e-8)
+    return difference > 1.0e-8 * scale
+
+
+_heads_distinct_compiled = torch.compile(
+    _heads_distinct_tensor, fullgraph=True, dynamic=False, options={"triton.cudagraphs": False}
+)
