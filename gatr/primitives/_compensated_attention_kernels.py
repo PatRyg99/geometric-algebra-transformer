@@ -14,12 +14,14 @@ import torch
 import triton
 import triton.language as tl
 
+from gatr.utils.fused_cuda import _supported as _supported_sm75
 from gatr.utils.fused_cuda import enabled
 
 from ._attention_distribution_guard import distribution_ok
 from ._compensated_attention_tuning import TABLE
 
 PACK_COUNTS = Counter()
+_PERSISTENT_ACCUMULATOR = os.environ.get("GATR_COMPENSATED_PERSISTENT_ACCUMULATOR", "1") == "1"
 _EXPERIMENTAL_AMPERE = os.environ.get("GATR_COMPENSATED_EXPERIMENTAL_AMPERE", "0") == "1"
 
 
@@ -49,6 +51,15 @@ def multiply(a, b, query_tokens=None, *, products=3):
         tokens = m
     if query_tokens is not None and role in ("QK", "DP"):
         tokens = query_tokens
+    # The complete AB-GATr matrix rejected altered width-8 accumulation.
+    # Keep the new rounding order within the validated width-16 family.
+    # Feature-axis dP sums retain the arithmetic used by score packing.
+    accumulate = (
+        _PERSISTENT_ACCUMULATOR
+        and width == 16
+        and _supported_sm75(ah.device)
+        and (k >= 4096 or (not wa and not wb and k % 80 != 0))
+    )
     if h == 4:
         config = TABLE.get((tokens, width, role), config)
     bm, bn, bk, warps, stages, group, split = config
@@ -78,6 +89,7 @@ def multiply(a, b, query_tokens=None, *, products=3):
         group,
         split,
         products,
+        accumulate,
         num_warps=warps,
         num_stages=stages
     )
@@ -386,6 +398,7 @@ def _tuned_mm(
     GM: tl.constexpr,
     SPLIT: tl.constexpr,
     PRODUCTS: tl.constexpr = 3,
+    ACCUMULATE: tl.constexpr = False,
 ):
     pid = tl.program_id(0)
     nm = tl.cdiv(M, BM)
@@ -424,18 +437,27 @@ def _tuned_mm(
             bh = tl.load(BH + bp, mb, 0.0)
             bl = tl.load(BL + bp, mb, 0.0)
         if PRODUCTS == 3:
-            cross += tl.dot(ah, bl)
+            if ACCUMULATE:
+                cross = tl.dot(ah, bl, cross)
+            else:
+                cross += tl.dot(ah, bl)
         if PRODUCTS >= 2:
-            cross += tl.dot(al, bh)
-        product = tl.dot(ah, bh)
-        acc = tl.inline_asm_elementwise(
-            "add.rn.f32 $0, $1, $2;",
-            constraints="=f,f,f",
-            args=[acc, product],
-            dtype=tl.float32,
-            is_pure=True,
-            pack=1,
-        )
+            if ACCUMULATE:
+                cross = tl.dot(al, bh, cross)
+            else:
+                cross += tl.dot(al, bh)
+        if ACCUMULATE:
+            acc = tl.dot(ah, bh, acc)
+        else:
+            product = tl.dot(ah, bh)
+            acc = tl.inline_asm_elementwise(
+                "add.rn.f32 $0, $1, $2;",
+                constraints="=f,f,f",
+                args=[acc, product],
+                dtype=tl.float32,
+                is_pure=True,
+                pack=1,
+            )
     scale = tl.load(AS + h) * tl.load(BS + h)
     tl.store(
         C + (h * SPLIT + part) * M * N + i[:, None] * N + j[None, :],

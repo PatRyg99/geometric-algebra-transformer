@@ -1,0 +1,66 @@
+[
+  {
+    "tokens": 5000,
+    "width": 16,
+    "scalars": 64,
+    "cache": true,
+    "updates": 101,
+    "checks": 450359,
+    "passed": true,
+    "timing_valid": false,
+    "maximum_absolute_by_category": {
+      "outputs": 2.3245811462402344e-06,
+      "parameter_gradients": 3.4927438719023485e-10,
+      "parameters": 5.543231964111328e-06,
+      "optimizer": 3.637978807091713e-11
+    }
+  },
+  {
+    "tokens": 5000,
+    "width": 16,
+    "scalars": 64,
+    "cache": false,
+    "updates": 101,
+    "checks": 450359,
+    "passed": true,
+    "timing_valid": false,
+    "maximum_absolute_by_category": {
+      "outputs": 2.175569534301758e-06,
+      "parameter_gradients": 3.4924596548080444e-10,
+      "parameters": 5.558133125305176e-06,
+      "optimizer": 3.637978807091713e-11
+    }
+  },
+  {
+    "tokens": 10000,
+    "width": 16,
+    "scalars": 64,
+    "cache": true,
+    "updates": 101,
+    "checks": 450359,
+    "passed": true,
+    "timing_valid": false,
+    "maximum_absolute_by_category": {
+      "outputs": 2.294778823852539e-06,
+      "parameter_gradients": 4.656612873077393e-10,
+      "parameters": 4.1425228118896484e-06,
+      "optimizer": 4.3655745685100555e-11
+    }
+  },
+  {
+    "tokens": 10000,
+    "width": 16,
+    "scalars": 64,
+    "cache": false,
+    "updates": 101,
+    "checks": 450359,
+    "passed": true,
+    "timing_valid": false,
+    "maximum_absolute_by_category": {
+      "outputs": 2.294778823852539e-06,
+      "parameter_gradients": 4.656612873077393e-10,
+      "parameters": 4.1425228118896484e-06,
+      "optimizer": 4.3655745685100555e-11
+    }
+  }
+]

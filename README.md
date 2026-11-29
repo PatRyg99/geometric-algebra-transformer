@@ -443,3 +443,23 @@ per-call limits still apply. Override with
 `GATR_COMPENSATED_CACHE_GRAPH_FRACTION` (0 disables this additional cap), or
 `--cache-graph-fraction` in the profiling script. `--no-cache-probabilities`
 continues to disable probability caching entirely.
+
+The SM75 compensated backend can retain partial sums directly in Tensor Core
+MMA accumulators for selected products in the validated 16-MV attention family.
+Widths 8 and 32 keep the preceding arithmetic. Feature-axis score-adjoint
+reductions keep the preceding arithmetic for every width.
+Set `GATR_COMPENSATED_PERSISTENT_ACCUMULATOR=0` to use the preceding partial-sum
+arithmetic. The nominal matrix-product FLOPs and global workspace are unchanged;
+this removes separate FP32 additions of block partial products.
+
+Optional MLP graph input and upstream-gradient copies use a single bit-preserving
+kernel for compatible contiguous FP32 buffers. Other layouts use ordinary tensor
+copies. Set `GATR_GRAPH_BATCHED_COPIES=0` to disable batching. These controls add
+no model parameters or checkpoint keys; both default on in supported execution.
+
+The [AB-GATr accumulator/copy report](docs/runtime/abgatr-accumulator-copy/report.html)
+contains the complete size/channel matrix, repeated A/B runs, changing-input
+training, phase profiles, and cache memory tradeoffs. The new 101-update
+changing-input FP32 result is 3.133× at 5k anchors per pool and 16 MV / 64 scalar
+channels, with application runtime optimizations and CUDA graphs enabled on both
+sides. The 4× target remains unmet; BF16/Ampere execution is deferred.

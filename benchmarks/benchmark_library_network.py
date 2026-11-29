@@ -534,6 +534,15 @@ def worker(a):
                     module.PACK_COUNTS if key == "pack" else module.COUNTS
                 )
     if a.worker == "candidate":
+        packed_runtime = sys.modules.get("gatr.primitives._compensated_attention_kernels")
+        graph_runtime = sys.modules.get("gatr.utils.cuda_graphs")
+        result["persistent_accumulator_requested"] = bool(
+            getattr(packed_runtime, "_PERSISTENT_ACCUMULATOR", False)
+        )
+        result["persistent_accumulator_validated_widths"] = [16]
+        result["batched_graph_copies_requested"] = bool(
+            getattr(graph_runtime, "_BATCHED_INPUT_COPIES", False)
+        )
         graph_algebra = sys.modules.get("gatr.utils._graph_algebra")
         result["library_graph_statistics"] = dict(
             captured_records=sum(

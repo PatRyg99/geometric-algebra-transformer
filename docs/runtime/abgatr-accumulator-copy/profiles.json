@@ -1,0 +1,296 @@
+[
+  {
+    "tokens": 5000,
+    "self_cuda_total_ms": 539.5753810000007,
+    "operators": [
+      {
+        "operator": "GuardedForwardBackward",
+        "calls": "15",
+        "self_cuda_ms": "132.52540300000064",
+        "total_cuda_ms": "148.06312299999968",
+        "self_cpu_ms": "26.144573999996354"
+      },
+      {
+        "operator": "GuardedForward",
+        "calls": "15",
+        "self_cuda_ms": "127.54862700000035",
+        "total_cuda_ms": "135.66261000000085",
+        "self_cpu_ms": "19.848982999999585"
+      },
+      {
+        "operator": "GraphFeedforwardBackward",
+        "calls": "15",
+        "self_cuda_ms": "84.14063999999966",
+        "total_cuda_ms": "84.96051299999998",
+        "self_cpu_ms": "4.711725999999558"
+      },
+      {
+        "operator": "GraphFeedforward",
+        "calls": "15",
+        "self_cuda_ms": "49.323461999998884",
+        "total_cuda_ms": "50.00992799999927",
+        "self_cpu_ms": "2.222875999999953"
+      },
+      {
+        "operator": "aten::bmm",
+        "calls": "499",
+        "self_cuda_ms": "32.14682099999939",
+        "total_cuda_ms": "32.14682099999939",
+        "self_cpu_ms": "59.50005999999818"
+      },
+      {
+        "operator": "aten::copy_",
+        "calls": "998",
+        "self_cuda_ms": "20.354605999999016",
+        "total_cuda_ms": "20.354605999999016",
+        "self_cpu_ms": "8.511841000000524"
+      },
+      {
+        "operator": "aten::add_",
+        "calls": "1347",
+        "self_cuda_ms": "13.822506999999776",
+        "total_cuda_ms": "13.822506999999776",
+        "self_cpu_ms": "4.84772199999811"
+      },
+      {
+        "operator": "aten::mul",
+        "calls": "560",
+        "self_cuda_ms": "10.670388000000361",
+        "total_cuda_ms": "10.807157000000624",
+        "self_cpu_ms": "7.168497000000599"
+      },
+      {
+        "operator": "aten::sum",
+        "calls": "345",
+        "self_cuda_ms": "8.530356999998213",
+        "total_cuda_ms": "8.530356999998213",
+        "self_cpu_ms": "8.608540000000387"
+      },
+      {
+        "operator": "aten::cat",
+        "calls": "161",
+        "self_cuda_ms": "8.325227000000613",
+        "total_cuda_ms": "8.325227000000613",
+        "self_cpu_ms": "2.3945539999999292"
+      },
+      {
+        "operator": "aten::mm",
+        "calls": "530",
+        "self_cuda_ms": "7.369422999998622",
+        "total_cuda_ms": "9.01383299999842",
+        "self_cpu_ms": "60.710915000002174"
+      },
+      {
+        "operator": "aten::add",
+        "calls": "254",
+        "self_cuda_ms": "5.35476600000004",
+        "total_cuda_ms": "5.35476600000004",
+        "self_cpu_ms": "3.6617360000001753"
+      },
+      {
+        "operator": "aten::addmm",
+        "calls": "158",
+        "self_cuda_ms": "3.6946479999999937",
+        "total_cuda_ms": "5.358169999999806",
+        "self_cpu_ms": "21.48709600000049"
+      },
+      {
+        "operator": "aten::index_select",
+        "calls": "65",
+        "self_cuda_ms": "3.366770999999948",
+        "total_cuda_ms": "3.366770999999948",
+        "self_cpu_ms": "0.95773699999971"
+      },
+      {
+        "operator": "aten::_index_put_impl_",
+        "calls": "65",
+        "self_cuda_ms": "3.248093000001565",
+        "total_cuda_ms": "3.7313260000007595",
+        "self_cpu_ms": "2.3418649999984336"
+      },
+      {
+        "operator": "aten::fill_",
+        "calls": "383",
+        "self_cuda_ms": "2.8338670000003603",
+        "total_cuda_ms": "2.8338670000003603",
+        "self_cpu_ms": "2.1107650000001885"
+      },
+      {
+        "operator": "aten::sub",
+        "calls": "73",
+        "self_cuda_ms": "2.1523789999995024",
+        "total_cuda_ms": "2.1523789999995024",
+        "self_cpu_ms": "0.7436520000000455"
+      },
+      {
+        "operator": "BilinearBackward",
+        "calls": "5",
+        "self_cuda_ms": "2.0687289999998755",
+        "total_cuda_ms": "2.094233000000124",
+        "self_cpu_ms": "0.7760529999998981"
+      },
+      {
+        "operator": "FusedNormBackward",
+        "calls": "40",
+        "self_cuda_ms": "1.8014000000000814",
+        "total_cuda_ms": "2.0329830000000073",
+        "self_cpu_ms": "2.498646999999357"
+      },
+      {
+        "operator": "PackAttention",
+        "calls": "45",
+        "self_cuda_ms": "1.7829689999998881",
+        "total_cuda_ms": "1.7829689999998881",
+        "self_cpu_ms": "2.75275300000027"
+      }
+    ],
+    "note": "Diagnostic trace only. CUDA kernel rows and their CPU launch operators are separate to avoid double counting. Inclusive module times overlap; profiling samples are excluded from performance samples. Kernel sums are device work, not wall time."
+  },
+  {
+    "tokens": 10000,
+    "self_cuda_total_ms": 1777.320127,
+    "operators": [
+      {
+        "operator": "GuardedForwardBackward",
+        "calls": "15",
+        "self_cuda_ms": "839.3769759999965",
+        "total_cuda_ms": "869.7810239999976",
+        "self_cpu_ms": "29.444715000001015"
+      },
+      {
+        "operator": "GuardedForward",
+        "calls": "15",
+        "self_cuda_ms": "383.32256299999955",
+        "total_cuda_ms": "399.4478319999996",
+        "self_cpu_ms": "17.187240999998522"
+      },
+      {
+        "operator": "GraphFeedforwardBackward",
+        "calls": "15",
+        "self_cuda_ms": "169.23282500000101",
+        "total_cuda_ms": "170.77445100000176",
+        "self_cpu_ms": "4.9410989999976005"
+      },
+      {
+        "operator": "GraphFeedforward",
+        "calls": "15",
+        "self_cuda_ms": "100.39743000000101",
+        "total_cuda_ms": "101.70120000000118",
+        "self_cpu_ms": "1.9101709999994856"
+      },
+      {
+        "operator": "aten::bmm",
+        "calls": "499",
+        "self_cuda_ms": "63.85264600000033",
+        "total_cuda_ms": "63.85264600000033",
+        "self_cpu_ms": "59.36788800000232"
+      },
+      {
+        "operator": "aten::copy_",
+        "calls": "998",
+        "self_cuda_ms": "39.40403000000208",
+        "total_cuda_ms": "39.40403000000208",
+        "self_cpu_ms": "8.732653000003408"
+      },
+      {
+        "operator": "aten::add_",
+        "calls": "1347",
+        "self_cuda_ms": "28.29212999999968",
+        "total_cuda_ms": "28.29212999999968",
+        "self_cpu_ms": "4.905210000000102"
+      },
+      {
+        "operator": "aten::mul",
+        "calls": "560",
+        "self_cuda_ms": "22.73559700000078",
+        "total_cuda_ms": "22.973195000000896",
+        "self_cpu_ms": "7.214872000000186"
+      },
+      {
+        "operator": "aten::cat",
+        "calls": "174",
+        "self_cuda_ms": "16.40287600000069",
+        "total_cuda_ms": "16.40287600000069",
+        "self_cpu_ms": "2.586960000001476"
+      },
+      {
+        "operator": "aten::sum",
+        "calls": "345",
+        "self_cuda_ms": "15.181605999999563",
+        "total_cuda_ms": "15.181605999999563",
+        "self_cpu_ms": "5.598697999999742"
+      },
+      {
+        "operator": "aten::mm",
+        "calls": "530",
+        "self_cuda_ms": "11.939433000000772",
+        "total_cuda_ms": "14.952002000000906",
+        "self_cpu_ms": "60.6168819999998"
+      },
+      {
+        "operator": "aten::add",
+        "calls": "254",
+        "self_cuda_ms": "11.05408700000012",
+        "total_cuda_ms": "11.05408700000012",
+        "self_cpu_ms": "3.6993329999997258"
+      },
+      {
+        "operator": "aten::index_select",
+        "calls": "65",
+        "self_cuda_ms": "7.2334859999999495",
+        "total_cuda_ms": "7.2334859999999495",
+        "self_cpu_ms": "0.9358169999997208"
+      },
+      {
+        "operator": "aten::addmm",
+        "calls": "158",
+        "self_cuda_ms": "7.058348999999689",
+        "total_cuda_ms": "10.108811999999853",
+        "self_cpu_ms": "21.69363099999993"
+      },
+      {
+        "operator": "aten::fill_",
+        "calls": "383",
+        "self_cuda_ms": "5.733483000001168",
+        "total_cuda_ms": "5.733483000001168",
+        "self_cpu_ms": "2.121603000000835"
+      },
+      {
+        "operator": "aten::_index_put_impl_",
+        "calls": "65",
+        "self_cuda_ms": "5.265941999998875",
+        "total_cuda_ms": "5.843639999998246",
+        "self_cpu_ms": "2.3855289999947034"
+      },
+      {
+        "operator": "BilinearBackward",
+        "calls": "5",
+        "self_cuda_ms": "4.525047000000137",
+        "total_cuda_ms": "4.554006000000285",
+        "self_cpu_ms": "0.7904170000007144"
+      },
+      {
+        "operator": "aten::sub",
+        "calls": "73",
+        "self_cuda_ms": "4.506996000000305",
+        "total_cuda_ms": "4.506996000000305",
+        "self_cpu_ms": "0.7905589999978856"
+      },
+      {
+        "operator": "PackAttention",
+        "calls": "45",
+        "self_cuda_ms": "3.4972410000001437",
+        "total_cuda_ms": "3.4972410000001437",
+        "self_cpu_ms": "2.690160999999269"
+      },
+      {
+        "operator": "FusedNormBackward",
+        "calls": "40",
+        "self_cuda_ms": "3.4879940000007625",
+        "total_cuda_ms": "3.9336240000008837",
+        "self_cpu_ms": "2.524117999999784"
+      }
+    ],
+    "note": "Diagnostic trace only. CUDA kernel rows and their CPU launch operators are separate to avoid double counting. Inclusive module times overlap; profiling samples are excluded from performance samples. Kernel sums are device work, not wall time."
+  }
+]

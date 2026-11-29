@@ -1,5 +1,6 @@
 """Capture geometric feedforward forward/backward with owned output and gradient buffers."""
 import copy
+import os
 import threading
 from collections import Counter
 from functools import lru_cache
@@ -8,6 +9,7 @@ import torch
 
 _CAPTURE_LOCK = threading.RLock()
 _COUNTS = Counter()
+_BATCHED_INPUT_COPIES = os.environ.get("GATR_GRAPH_BATCHED_COPIES", "1") == "1"
 
 
 def runtime_statistics(reset=False):
@@ -15,6 +17,17 @@ def runtime_statistics(reset=False):
     if reset:
         _COUNTS.clear()
     return result
+
+
+def _copy_inputs(targets, sources):
+    from ._graph_copy import copy_tensors
+
+    if _BATCHED_INPUT_COPIES and copy_tensors(targets, sources):
+        _COUNTS["batched_input_copies"] += 1
+        _COUNTS["removed_copy_launches"] += len(targets) - 1
+        return
+    for target, source in zip(targets, sources):
+        target.copy_(source)
 
 
 class _SharedPool:
@@ -129,8 +142,7 @@ class FeedforwardGraph:
 
     def _forward(self, inputs):
         with torch.no_grad():
-            for target, source in zip(self.inputs, inputs):
-                target.copy_(source)
+            _copy_inputs(self.inputs, inputs)
         self.forward_graph.replay()
         self.counter += 1
         self.current_generation = self.counter
@@ -151,16 +163,14 @@ class FeedforwardGraph:
             if self.current_generation != generation or (
                 self.shared is not None and self.shared.owner != (id(self), generation)
             ):
-                for target, source in zip(self.inputs, inputs):
-                    target.copy_(source)
+                _copy_inputs(self.inputs, inputs)
                 self.forward_graph.replay()
                 self.current_generation = generation
                 if self.shared is not None:
                     self.shared.owner = (id(self), generation)
                     self.shared.recomputations += 1
                     _COUNTS["shared_recompute"] += 1
-            for target, source in zip(self.upstream, upstream):
-                target.copy_(source)
+            _copy_inputs(self.upstream, upstream)
         self.backward_graph.replay()
         if self.shared is not None:
             self.shared.owner = None
