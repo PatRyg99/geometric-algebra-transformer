@@ -13,6 +13,7 @@ BACKWARD_FLAGS = ContextVar("gatr_attention_graph_backward_flags", default=None)
 CACHE_PLAN = ContextVar("gatr_attention_graph_cache", default=None)
 CHOICES = ContextVar("gatr_attention_graph_choices", default=None)
 _CHECKPOINT_PARENTS = WeakKeyDictionary()
+_CHECKPOINT_LOGGED = set()
 
 
 def _own_checkpoint(module):
@@ -32,6 +33,62 @@ def register_checkpoint_roots(roots):
 def checkpointed(module):
     return _own_checkpoint(module) or any(
         _own_checkpoint(parent) for parent in _CHECKPOINT_PARENTS.get(module, ())
+    )
+
+
+def checkpoint_mode(q_mv):
+    """Keep one stable tensor-saving implementation through recomputation.
+
+    The 256-feature family has large-model training qualification. Other
+    families keep native checkpoint arithmetic until separately qualified.
+    """
+    import torch
+
+    if (
+        q_mv.is_cuda
+        and q_mv.dtype == torch.float32
+        and q_mv.shape[-2] == 16
+        and not torch.is_autocast_enabled("cuda")
+        and torch.get_float32_matmul_precision() == "highest"
+        and not torch.backends.cuda.matmul.allow_tf32
+    ):
+        from gatr.primitives.attention import _ATTENTION_BACKEND
+
+        if _ATTENTION_BACKEND == "compensated_backward":
+            return "checkpoint_vjp"
+    return "native"
+
+
+def _log_checkpoint(q, k, v, selected):
+    import os
+
+    if os.environ.get("GATR_RUNTIME_LOG", "1") == "0":
+        return
+    key = (q.device, q.shape, k.shape, v.shape, selected)
+    if key in _CHECKPOINT_LOGGED:
+        return
+    _CHECKPOINT_LOGGED.add(key)
+    import json
+    import sys
+    import torch
+
+    properties = torch.cuda.get_device_properties(q.device)
+    print(
+        "GATr checkpoint runtime "
+        + json.dumps(
+            dict(
+                capability=[properties.major, properties.minor],
+                multiprocessors=properties.multi_processor_count,
+                q_shape=list(q.shape),
+                kv_shape=list(k.shape),
+                attention=selected,
+                forward="native",
+                probability_cache=False,
+                reason="Stable checkpoint recomputation; backward retains numeric guards and native fallback",
+            )
+        ),
+        file=sys.stderr,
+        flush=True,
     )
 
 
@@ -66,7 +123,7 @@ def dispatch(q, k, v, mask, scale):
     from gatr.primitives import _compensated_attention as attention
     from gatr.primitives._attention_layout import native_inputs
 
-    if mode == "native_vjp":
+    if mode in ("native_vjp", "checkpoint_vjp"):
         starts = attention._layout(q, k, v, mask)
         if (
             starts is not None
@@ -80,7 +137,12 @@ def dispatch(q, k, v, mask, scale):
                 for a, b, c, d in zip(starts[0], starts[0][1:], starts[1], starts[1][1:])
             )
         ):
+            if mode == "checkpoint_vjp":
+                _log_checkpoint(q, k, v, "native_forward_guarded_vjp")
+                attention._COUNTS["checkpoint_native_vjp_forward"] += 1
             return _native_vjp_class().apply(q, k, v, mask, scale, starts)
+        if mode == "checkpoint_vjp":
+            _log_checkpoint(q, k, v, "native")
         mode = "native"
 
     if mode == "centered_auto":

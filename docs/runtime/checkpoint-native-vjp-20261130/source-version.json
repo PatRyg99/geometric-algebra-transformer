@@ -1,0 +1,9 @@
+{
+  "candidate": {
+    "sha256": "6cd34b57c986f132ab1f4a05b2b908390275f9ca688cb70b6889cad6ea701d37",
+    "archive": "/home/rygielpt/VASCUL-AID/.runtime-benchmarks/gatr-20261128/abgatr-followup/hopper-portability-20261130/checkpoint-sources/6cd34b57c986f132ab1f4a05b2b908390275f9ca688cb70b6889cad6ea701d37.zip",
+    "files": 239
+  },
+  "base": "2adabe77dc8a7d7f67197fc7e546ea17c30d2cde",
+  "native": "6afc26f26b8fcf51136ae8c1d264a36e14b6e497"
+}

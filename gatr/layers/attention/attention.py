@@ -82,7 +82,7 @@ class GeometricAttention(nn.Module):
             from gatr.utils import _attention_graph_context as execution
 
             if execution.checkpointed(self):
-                token = execution.MODE.set("native")
+                token = execution.MODE.set(execution.checkpoint_mode(q_mv))
                 try:
                     return self._forward_eager(q_mv, k_mv, v_mv, q_s, k_s, v_s, attention_mask)
                 finally:

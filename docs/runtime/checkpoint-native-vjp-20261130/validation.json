@@ -1,0 +1,17 @@
+{
+  "local_regression": {
+    "tests": 1472,
+    "passed": 1398,
+    "skipped": 74,
+    "failures": 0,
+    "errors": 0
+  },
+  "h100_checkpoint_tests": 20,
+  "precision": {
+    "float32": {
+      "atol": 1e-05,
+      "rtol": 1.3e-06
+    }
+  },
+  "all_cases_passed": true
+}
