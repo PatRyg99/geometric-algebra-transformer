@@ -683,13 +683,24 @@ def compare(a, b, path=""):
         from torch.testing._comparison import default_tolerances
 
         rtol, atol = default_tolerances(a.dtype)
-        ok = torch.isfinite(a) & torch.isfinite(b) & (delta <= atol + rtol * a.double().abs())
+        # RNG/mask hashes require integer equality. Converting adjacent int64
+        # values above 2**53 to double can erase their difference.
+        ok = (
+            torch.isfinite(a) & torch.isfinite(b) & (delta <= atol + rtol * a.double().abs())
+            if a.is_floating_point() or a.is_complex()
+            else a == b
+        )
+        maximum = float(delta.max()) if delta.numel() else 0.0
+        if not (a.is_floating_point() or a.is_complex()) and not bool(ok.all()):
+            maximum = float(
+                max(abs(int(x) - int(y)) for x, y in zip(a[~ok].tolist(), b[~ok].tolist()))
+            )
         return [
             dict(
                 path=path,
                 passed=bool(ok.all()),
                 mismatched=int((~ok).sum()),
-                max_absolute=float(delta.max()) if delta.numel() else 0.0,
+                max_absolute=maximum,
                 atol=atol,
                 rtol=rtol,
             )

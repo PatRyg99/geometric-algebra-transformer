@@ -12,6 +12,17 @@ bench = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(bench)
 
 
+def test_explicit_reserve_can_be_reproduced_without_native_peak_growth():
+    native_peak = 16 * 1024**3
+    assert bench.candidate_reserve_mb(SimpleNamespace(cache_reserve_mb=8192), native_peak) == 18023
+    assert (
+        bench.candidate_reserve_mb(
+            SimpleNamespace(cache_reserve_mb=8192, adaptive_cache_reserve=False), native_peak
+        )
+        == 8192
+    )
+
+
 @pytest.mark.parametrize(
     "policy,expected", [("auto", [False, True]), ("always", [True]), ("never", [False])]
 )

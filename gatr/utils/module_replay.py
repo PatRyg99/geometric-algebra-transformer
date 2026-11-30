@@ -647,8 +647,9 @@ class replay_modules:
             next(t.device for t in leaves if isinstance(t, torch.Tensor))
         ):
             # Whole stochastic tapes have a separate long-update qualification.
-            # Retain native attention for partitioned replay, short regions,
-            # other feature widths or an unavailable quadratic probability tape.
+            # Retain native attention for partitioned replay and short regions.
+            # Whole tapes may use the qualified centered cache at width128 or
+            # native forward plus the guarded full three-product VJP at256.
             if (
                 self.stochastic_replay
                 and cached
@@ -659,6 +660,18 @@ class replay_modules:
                 and 16 * pairs * self.attention_roots <= self.cache_budget(leaves)
             ):
                 reason = "whole stochastic replay: guarded centered cache fits memory budget"
+            elif (
+                self.stochastic_replay
+                and masks
+                and minimum >= attention._MIN_TOKENS
+                and head_widths
+                and all(width == 256 for width in head_widths)
+            ):
+                mode, cached, reason = (
+                    "native_vjp",
+                    False,
+                    "whole stochastic replay: native forward with guarded three-product backward",
+                )
             else:
                 mode, cached, reason = (
                     "native",

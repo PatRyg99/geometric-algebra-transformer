@@ -243,6 +243,15 @@ def summarize(pairs, tokens, width, args):
     return row
 
 
+def candidate_reserve_mb(args, native_peak):
+    """Keep the explicit reserve reproducible when Native peak growth is disabled."""
+    return (
+        max(args.cache_reserve_mb, math.ceil(native_peak * 1.1 / 1024**2))
+        if getattr(args, "adaptive_cache_reserve", True)
+        else args.cache_reserve_mb
+    )
+
+
 def run_case(args, env, tokens, width):
     import torch
     from benchmark_library_network import compare
@@ -324,9 +333,7 @@ def run_case(args, env, tokens, width):
                     command.append("--trace")
                 child_env = dict(
                     env,
-                    GATR_COMPENSATED_CACHE_RESERVE_MB=str(
-                        max(args.cache_reserve_mb, math.ceil(native_peak * 1.1 / 1024**2))
-                    ),
+                    GATR_COMPENSATED_CACHE_RESERVE_MB=str(candidate_reserve_mb(args, native_peak)),
                 )
                 save_json(out / "command.json", command)
                 print(
@@ -623,6 +630,12 @@ def main():
     )
     p.add_argument("--memory-budget-gb", type=float, default=48)
     p.add_argument("--cache-reserve-mb", type=int, default=8192)
+    p.add_argument(
+        "--adaptive-cache-reserve",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Raise the reserve to 110 percent of Native peak allocation; off honors --cache-reserve-mb exactly",
+    )
     p.add_argument("--cache-graph-fraction", type=float, default=1 / 12)
     p.add_argument(
         "--cpu-cores", help="Optional comma-separated CPU affinity; default inherits the launcher"

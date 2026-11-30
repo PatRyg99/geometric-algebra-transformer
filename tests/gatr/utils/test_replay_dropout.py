@@ -133,6 +133,38 @@ def test_stochastic_attention_plan_respects_width_tape_and_memory(
     plan = controller.plan([x, mask], model)
     expected_cache = stochastic and cache and width == 8
     assert plan["cache"] == expected_cache
-    assert plan["attention"] == ("auto" if expected_cache else "native")
+    expected_mode = (
+        "auto" if expected_cache else "native_vjp" if stochastic and width == 16 else "native"
+    )
+    assert plan["attention"] == expected_mode
     if expected_cache:
         assert "whole stochastic replay" in plan["reason"]
+
+
+@pytest.mark.parametrize("case", ["short", "no_mask", "partitioned", "explicit_native"])
+def test_stochastic_native_vjp_stays_scoped(case, monkeypatch):
+    if not torch.cuda.is_available():
+        pytest.skip("CUDA required")
+    from types import SimpleNamespace
+    from xformers.ops.fmha.attn_bias import BlockDiagonalMask
+    from gatr.layers.attention.attention import GeometricAttention
+    from gatr.primitives import _compensated_attention as attention
+
+    model = nn.Sequential(
+        GeometricAttention(
+            SimpleNamespace(num_heads=4, hidden_mv_channels=4, normalizer_eps=0.001)
+        ),
+        nn.Dropout(0.1),
+    )
+    x = torch.empty(1, device="cuda")
+    monkeypatch.setattr(torch.cuda, "get_device_capability", lambda device: (9, 0))
+    monkeypatch.setattr(attention, "_MIN_TOKENS", 4096)
+    controller = replay_modules(
+        [model],
+        stochastic_replay=case != "partitioned",
+        attention="native" if case == "explicit_native" else "auto",
+    )
+    leaves = [x]
+    if case != "no_mask":
+        leaves.append(BlockDiagonalMask.from_seqlens([1000 if case == "short" else 5000]))
+    assert controller.plan(leaves, model)["attention"] == "native"

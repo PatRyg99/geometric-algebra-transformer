@@ -1,0 +1,46 @@
+{
+  "local_tests": {
+    "tests": 76,
+    "failures": 0,
+    "errors": 0
+  },
+  "benchmark_tests": {
+    "tests": 26,
+    "failures": 0,
+    "errors": 0
+  },
+  "hardware_tests": {
+    "H100": 76,
+    "A40": 76,
+    "L40": 76,
+    "L40S": 76
+  },
+  "trajectories": [
+    {
+      "width": 8,
+      "updates": 101,
+      "passed": true,
+      "timing_valid": false,
+      "checks": 450460,
+      "reference": "/tmp/gatr-kernels-20261128/abgatr-followup/hopper-portability-20261130/stochastic-vjp-trajectory-5k8-local/updates",
+      "initial_final_checks": 5411,
+      "seed": 6119,
+      "data_variants": 3
+    },
+    {
+      "width": 32,
+      "updates": 101,
+      "passed": true,
+      "timing_valid": false,
+      "checks": 450460,
+      "reference": "/tmp/gatr-kernels-20261128/abgatr-followup/hopper-portability-20261130/stochastic-vjp-trajectory-5k32-local/updates",
+      "initial_final_checks": 5411,
+      "seed": 6119,
+      "data_variants": 3
+    }
+  ],
+  "tolerances": {
+    "atol": 1e-05,
+    "rtol": 1.3e-06
+  }
+}
