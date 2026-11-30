@@ -91,6 +91,9 @@ class _Record:
         self.generation, self.current = 0, -1
         self.pool, self.pool_stack, self.capture_rank = state.controller.pool(values[0].device)
         self.buffers = tuple(state.module.buffers())
+        self.buffer_metadata = tuple(
+            (b.shape, b.stride(), b.dtype, b.device, b.requires_grad) for b in self.buffers
+        )
         aliases = {id(p): p.detach().requires_grad_(p.requires_grad) for p in self.parameters}
         capture_parameters = tuple(aliases[id(p)] for p in self.parameters)
         aliases.update({id(b): b.detach().clone() for b in self.buffers})
@@ -186,6 +189,32 @@ class _Record:
         ), torch.enable_grad():
             self.packed, self.backward_flag = derivative()
         algebra.capture_guard(self, stream)
+
+    def unchanged_buffers(self):
+        """An identical checkpoint reload need not rebuild the CUDA graphs."""
+        current = tuple(self.state.module.buffers())
+        local = tuple(self.local.buffers())
+        if len(current) != len(self.buffers) or len(local) != len(current):
+            return False
+        metadata = tuple((b.shape, b.stride(), b.dtype, b.device, b.requires_grad) for b in current)
+        if metadata != self.buffer_metadata or any(
+            a is not b for a, b in zip(current, self.buffers)
+        ):
+            return False
+        try:
+            return all(
+                a.shape == b.shape
+                and a.dtype == b.dtype
+                and a.device == b.device
+                and torch.equal(
+                    a.detach().contiguous().reshape(-1).view(torch.uint8),
+                    b.detach().contiguous().reshape(-1).view(torch.uint8),
+                )
+                for a, b in zip(current, local)
+            )
+        except RuntimeError:
+            # Unusual buffer layouts retain ordinary capture invalidation.
+            return False
 
     def _call(self, module, values):
         leaves = list(self.static)
@@ -371,6 +400,23 @@ class _State:
         )
         with _CAPTURE_LOCK:
             record = self.records.get(key)
+            if record is None:
+                for previous, candidate in self.records.items():
+                    # Buffer versions may change when loading an identical
+                    # checkpoint. Check exact bytes only on that cache miss;
+                    # the ordinary training path adds no GPU synchronization.
+                    if (
+                        previous[:5] == key[:5]
+                        and previous[6:] == key[6:]
+                        and tuple(p for p, _ in previous[5]) == tuple(p for p, _ in key[5])
+                        and candidate.unchanged_buffers()
+                    ):
+                        record = candidate
+                        break
+                if record is not None:
+                    self.records.clear()
+                    self.records[key] = record
+                    _COUNTS["unchanged_buffer_capture_reuses"] += 1
             if record is None:
                 # Outstanding autograd tapes own their records independently.
                 # Retaining an obsolete shape or pre-load_state_dict capture
