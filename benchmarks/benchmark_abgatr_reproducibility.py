@@ -33,7 +33,7 @@ APPLICATION_DIRS = ("src/vascul_aid/models", "src/vascul_aid/utils", "src/vascul
 FEATURES = (
     "attention,routing,norm,norm_fused,views,select,attention_strides,pack_shared_heads,"
     "gp_backward,join_backward,inactive_grade,mlp_graph,mlp_graph_sparse,pga_native_order,"
-    "pga_sliced_forward,pga_native_order_eager"
+    "pga_sliced_forward,pga_native_order_eager,attention_graph,pga_guarded_forward"
 )
 
 
@@ -87,10 +87,15 @@ def environment(args):
         GATR_COMPENSATED_FUSE_SCORE_ADJOINT="1",
         GATR_COMPENSATED_MEMORY_BUDGET_MB=str(round(args.memory_budget_gb * 1024)),
         GATR_COMPENSATED_CACHE_GRAPH_FRACTION=str(args.cache_graph_fraction),
+        GATR_ATTENTION_GRAPH_MODE=getattr(args, "attention_graph_mode", "auto"),
     )
     if args.experimental_ampere:
         env["GATR_COMPENSATED_EXPERIMENTAL_AMPERE"] = "1"
     if getattr(args, "experimental_hopper", False):
+        env["GATR_COMPENSATED_EXPERIMENTAL_HOPPER"] = "1"
+    if getattr(args, "experimental_portable", False):
+        env["GATR_PORTABLE_RUNTIME_EXPERIMENT"] = "1"
+        env["GATR_COMPENSATED_EXPERIMENTAL_AMPERE"] = "1"
         env["GATR_COMPENSATED_EXPERIMENTAL_HOPPER"] = "1"
     return env
 
@@ -114,7 +119,7 @@ print(json.dumps(dict(name=p.name,capability=[p.major,p.minor],total_bytes=p.tot
     uuid=str(getattr(p,'uuid','unknown')),torch=torch.__version__,cuda=torch.version.cuda,
     python=sys.version,driver=driver,cudnn=torch.backends.cudnn.version(),
     compensated_attention_eligible=comp._supported(torch.device('cuda')),
-    fused_cuda_eligible=fused_cuda._supported(torch.device('cuda')),
+    fused_cuda_eligible=(fused_cuda._supported(torch.device('cuda')) or fused_cuda._portable_cuda_supported(torch.device('cuda'))),
     bf16_hardware=torch.cuda.is_bf16_supported(including_emulation=False),versions=versions)))
 """
     result = subprocess.run(
@@ -138,7 +143,7 @@ def dispatch_messages(gpu, dtype, experimental_ampere, experimental_hopper=False
         )
         if tuple(gpu["capability"]) == (9, 0):
             messages.append(
-                "Experimental SM90 path: H100 runtime precision/speed validation is pending."
+                "Experimental SM90 path: scoped H100 validation exists; this configuration must pass every precision check."
             )
     else:
         capability = tuple(gpu["capability"])
@@ -149,8 +154,8 @@ def dispatch_messages(gpu, dtype, experimental_ampere, experimental_hopper=False
                 if not experimental_hopper
                 else "experimental SM90 requires the pinned Torch 2.5.1/Triton 3.1.0 stack"
             )
-        elif capability in ((8, 0), (8, 6)) and not experimental_ampere:
-            reason = "SM80/86 requires --experimental-ampere and the pinned software stack"
+        elif capability in ((8, 0), (8, 6), (8, 9)) and not experimental_ampere:
+            reason = "SM80/86/89 requires --experimental-ampere or --experimental-portable and the pinned software stack"
         else:
             reason = "device or software version is outside the supported kernel gates"
         messages.append(f"Native attention fallback: {reason}.")
@@ -170,6 +175,8 @@ def matched_attempts(run_pair, policy):
 
 
 def summarize(pairs, tokens, width, args):
+    if any(not result.get("timing_valid", True) for pair in pairs for result in pair):
+        raise ValueError("Mask-audited runs are validation only; their timings cannot be speedups")
     native = [sample for a, _ in pairs for sample in a["samples"]]
     optimized = [sample for _, b in pairs for sample in b["samples"]]
     a = [sample["wall_ms"] for sample in native]
@@ -184,6 +191,7 @@ def summarize(pairs, tokens, width, args):
         mv_channels=width,
         scalar_channels=4 * width,
         dtype=args.dtype,
+        dropout=getattr(args, "dropout", 0.0),
         status="measured",
         precision_passed=True,
         cache_probabilities=args.cache_probabilities,
@@ -243,6 +251,11 @@ def run_case(args, env, tokens, width):
 
     def attempt(checkpointed):
         pairs = []
+        features = FEATURES.split(",")
+        if not getattr(args, "geometric_attention_graphs", True):
+            features.remove("attention_graph")
+        if getattr(args, "active_grade_dropout", False):
+            features.append("active_grade")
         for trial in range(args.trials):
             data = []
             native_peak = 0
@@ -270,7 +283,7 @@ def run_case(args, env, tokens, width):
                     "--backend",
                     "compensated_backward",
                     "--features",
-                    FEATURES,
+                    ",".join(features),
                     "--architecture",
                     "abgatr",
                     "--application-root",
@@ -281,6 +294,8 @@ def run_case(args, env, tokens, width):
                     str(width),
                     "--dtype",
                     args.dtype,
+                    "--seed",
+                    str(getattr(args, "seed", 6119)),
                     "--repeats",
                     str(args.repeats),
                     "--warmup",
@@ -298,6 +313,11 @@ def run_case(args, env, tokens, width):
                     command.append("--application-runtime-optimizations")
                 if args.application_cuda_graphs:
                     command.append("--application-cuda-graphs")
+                command += ["--dropout", str(getattr(args, "dropout", 0.0))]
+                if getattr(args, "library_block_graphs", False):
+                    command.append("--library-block-graphs")
+                if getattr(args, "stochastic_block_graphs", False):
+                    command.append("--stochastic-block-graphs")
                 if checkpointed:
                     command.append("--checkpoint-blocks")
                 if getattr(args, "trace", False):
@@ -414,7 +434,7 @@ def render(out):
         xticklabels=[f"{n/1000:g}k" for n in tokens],
         xlabel="Anchors per geometry/domain pool",
         ylabel="Native median / optimized median training step",
-        title=f"AB-GATr {settings['dtype']} — {gpu['name']}",
+        title=f"AB-GATr {settings['dtype']}, dropout={settings.get('dropout', 0.0):g} — {gpu['name']}",
     )
     axis.legend(loc="best")
     axis.grid(alpha=0.15)
@@ -478,6 +498,7 @@ def render(out):
         "tokens",
         "mv_channels",
         "scalar_channels",
+        "dropout",
         "status",
         "checkpointed",
         "native_median_ms",
@@ -514,7 +535,7 @@ def render(out):
     backend_note = (
         f"<p><strong>Custom attention unavailable in {unsupported}/{len(measured)} measured cases. "
         "These cases measure the native hardware/software fallback, not the custom attention kernels. "
-        "The existing --experimental-ampere flag admits SM80/86 only; it does not admit H100/SM90.</strong></p>"
+        "The --experimental-portable flag admits SM80/86/89/90 on the pinned software stack; admission is not a numerical qualification.</strong></p>"
         if unsupported
         else ""
     )
@@ -542,13 +563,49 @@ def main():
     p.add_argument("--trials", type=int, default=1)
     p.add_argument("--data-variants", type=int, default=1)
     p.add_argument("--dtype", choices=("float32", "bfloat16"), default="float32")
+    p.add_argument("--dropout", type=float, default=0.0)
+    p.add_argument("--seed", type=int, default=6119)
+    p.add_argument(
+        "--active-grade-dropout",
+        action=argparse.BooleanOptionalAction,
+        default=False,
+        help="Apply native random grade masks with the optional fused deterministic kernel",
+    )
     p.add_argument("--cache-probabilities", action=argparse.BooleanOptionalAction, default=True)
+    p.add_argument(
+        "--geometric-attention-graphs",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Bounded library capture of attention assembly; hardware policy selects the path",
+    )
+    p.add_argument(
+        "--attention-graph-mode",
+        choices=("auto", "native", "centered", "off"),
+        default="auto",
+        help="Automatic attention assembly strategy; record actual dispatch in worker logs",
+    )
     p.add_argument(
         "--application-runtime-optimizations", action=argparse.BooleanOptionalAction, default=True
     )
     p.add_argument("--application-cuda-graphs", action=argparse.BooleanOptionalAction, default=True)
+    p.add_argument(
+        "--library-block-graphs",
+        action=argparse.BooleanOptionalAction,
+        default=False,
+        help="Optional library replay with bounded shared storage and dropout-aware partitioning",
+    )
+    p.add_argument(
+        "--stochastic-block-graphs",
+        action="store_true",
+        help="Capture whole stochastic blocks with saved native RNG states",
+    )
     p.add_argument("--checkpoint", choices=("auto", "always", "never"), default="auto")
     p.add_argument("--experimental-ampere", action="store_true")
+    p.add_argument(
+        "--experimental-portable",
+        action="store_true",
+        help="Opt in to portable SM80/86/89/90 paths; A40/L40 require runtime qualification",
+    )
     p.add_argument(
         "--experimental-hopper",
         action="store_true",
@@ -584,6 +641,7 @@ def main():
         or args.warmup < 0
         or args.memory_budget_gb <= 0
         or not 0 <= args.cache_graph_fraction <= 1
+        or not 0 <= args.dropout < 1
     ):
         p.error(
             "Require positive sizes/counts/budget, nonnegative warmup and cache-graph-fraction in [0,1]"

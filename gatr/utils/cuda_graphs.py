@@ -245,8 +245,11 @@ def graph_forward(module, inputs):
     """
     from gatr.primitives.linear import _PREPARED_WEIGHTS
     from gatr.utils import fused_cuda
+    from gatr.utils._attention_graph_context import checkpointed
 
     function = module._forward_eager
+    if not torch.compiler.is_compiling() and checkpointed(module):
+        return function(*inputs)
     if (
         torch.compiler.is_compiling()
         or not all(
@@ -321,6 +324,10 @@ def graph_forward(module, inputs):
     with _CAPTURE_LOCK:
         record = cache.get(key)
         if record is None:
+            if fused_cuda._portable_cuda_supported(inputs[0].device):
+                if not _portable_capture_fits(module, inputs):
+                    _COUNTS["portable_memory_fallback"] += 1
+                    return function(*inputs)
             # Live autograd contexts retain their records after cache eviction.
             if len(cache) >= 2:
                 cache.pop(next(iter(cache)))
@@ -331,7 +338,30 @@ def graph_forward(module, inputs):
     return GraphFeedforward.apply(record, *inputs, *parameters)
 
 
+def _portable_capture_fits(module, inputs):
+    """Bound persistent Native PGA scratch and leave room for ordinary backward."""
+    from gatr.primitives import _compensated_attention as attention
+    from . import _graph_algebra
+
+    if not _graph_algebra.capture_fits(module, inputs):
+        return False
+    device = inputs[0].device
+    free, capacity = torch.cuda.mem_get_info(device)
+    budget = attention._CACHE_MEMORY_MB * 1024**2 or capacity
+    available = min(free, budget - torch.cuda.memory_allocated(device))
+    first = module.layers[0]
+    rows = 0
+    if hasattr(first, "linear_left"):
+        x = inputs[0]
+        positions = x.numel() // (x.shape[-2] * 16)
+        rows = positions * first.linear_left.weight.shape[0]
+    estimate = 2 * rows * 16 * 16 * 4 + 8 * sum(t.numel() for t in inputs)
+    return available - estimate >= attention._CACHE_RESERVE_MB * 1024**2
+
+
 def clear_cuda_graph_cache(module):
     """Release cached records; live autograd contexts keep their records until backward ends."""
     for child in module.modules():
         child.__dict__.pop("_cuda_graph_cache", None)
+        child.__dict__.pop("_geometric_graph_cache", None)
+        child.__dict__.pop("_geometric_graph_failed", None)

@@ -97,16 +97,25 @@ compiled = torch.compile(
 def prepare(q, k, v, starts, scale):
     if q.shape[-1] not in (64, 128) or not math.isfinite(scale):
         return None
-    try:
-        flag, parts = compiled(q, k, v, starts, scale)
-    except (
-        torch._dynamo.exc.CacheLimitExceeded,
-        torch._dynamo.exc.BackendCompilerFailed,
-        torch._dynamo.exc.Unsupported,
-    ):
-        comp._COUNTS["centered_prepare_eager_fallback"] += 1
+    from gatr.utils._attention_graph_context import FLAGS, checked
+
+    if FLAGS.get() is not None:
+        # A later Dynamo specialization can read the CUDA RNG state even
+        # after warmup. Record the ordinary tensor operations consistently
+        # during both warmup and capture; replay still uses one CUDA graph.
         flag, parts = tensors(q, k, v, starts, scale)
-    return parts if bool(flag) else None
+    else:
+        try:
+            flag, parts = compiled(q, k, v, starts, scale)
+        except (
+            torch._dynamo.exc.CacheLimitExceeded,
+            torch._dynamo.exc.BackendCompilerFailed,
+            torch._dynamo.exc.Unsupported,
+        ):
+            comp._COUNTS["centered_prepare_eager_fallback"] += 1
+            flag, parts = tensors(q, k, v, starts, scale)
+
+    return parts if checked(flag) else None
 
 
 @triton.jit
@@ -333,7 +342,9 @@ def forward(ctx, q, k, v, mask, scale, starts):
                     words.extend((qp.hi, qp.lo, kp.hi, kp.lo, row_norm))
                 outputs.append(value + vm)
                 flags.append(valid.reshape(-1))
-        if flags and not bool(torch.cat(flags).all()):
+        from gatr.utils._attention_graph_context import checked
+
+        if flags and not checked(torch.cat(flags)):
             raise BackwardRangeError("Streaming original-score conditioning")
     except (BackwardRangeError, torch.cuda.OutOfMemoryError, OutOfResources) as error:
         error.__traceback__ = None

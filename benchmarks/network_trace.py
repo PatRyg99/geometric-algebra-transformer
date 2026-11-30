@@ -1,6 +1,7 @@
 """Optional full-model CUDA trace; profiling overhead is excluded from timings."""
 import csv
 import json
+import sys
 from collections import defaultdict
 from pathlib import Path
 
@@ -24,6 +25,28 @@ def trace_step(model, operation, destination):
         if getattr(module, "_cuda_graph_cache", None):
             library_graph_modules.update(id(child) for child in module.modules())
     protected.update(library_graph_modules)
+    block_runtime = sys.modules.get("gatr.utils.module_replay")
+
+    def block_graph_state():
+        if block_runtime is None:
+            return dict(records=0, forward_replays=0)
+        selected = set(model.modules())
+        records = sum(
+            len(state.records)
+            for module, state in list(block_runtime._REGISTRY.items())
+            if module in selected
+        )
+        return dict(
+            records=records,
+            forward_replays=block_runtime.runtime_statistics().get("forward_replays", 0),
+        )
+
+    if block_runtime is not None:
+        selected = set(model.modules())
+        for module, state in list(block_runtime._REGISTRY.items()):
+            if module in selected and state.records:
+                protected.update(id(child) for child in module.modules())
+    blocks_before = block_graph_state()
 
     def library_graph_state():
         records = [
@@ -31,9 +54,7 @@ def trace_step(model, operation, destination):
             for module in model.modules()
             for record in getattr(module, "_cuda_graph_cache", {}).values()
         ]
-        return dict(
-            records=len(records), forward_replays=sum(record.counter for record in records)
-        )
+        return dict(records=len(records), forward_replays=sum(record.counter for record in records))
 
     library_before = library_graph_state()
 
@@ -55,9 +76,7 @@ def trace_step(model, operation, destination):
 
     def before(name):
         def enter(module, inputs):
-            scope = torch.profiler.record_function(
-                "module::" + name + "::" + type(module).__name__
-            )
+            scope = torch.profiler.record_function("module::" + name + "::" + type(module).__name__)
             scope.__enter__()
             active.setdefault(id(module), []).append(scope)
 
@@ -141,6 +160,12 @@ def trace_step(model, operation, destination):
                 writer.writeheader()
                 writer.writerows(ranges)
         library_after = library_graph_state()
+        blocks_after = block_graph_state()
+        if blocks_before["records"] and (
+            blocks_after["records"] != blocks_before["records"]
+            or blocks_after["forward_replays"] <= blocks_before["forward_replays"]
+        ):
+            raise RuntimeError("Profiling altered or disabled library module replay")
         if library_before["records"] and (
             library_after["records"] != library_before["records"]
             or library_after["forward_replays"] <= library_before["forward_replays"]
@@ -160,6 +185,8 @@ def trace_step(model, operation, destination):
             protected_library_graph_modules=len(library_graph_modules),
             library_graphs_before=library_before,
             library_graphs_after=library_after,
+            module_graphs_before=blocks_before,
+            module_graphs_after=blocks_after,
             trace=str(destination / "trace.json"),
             operators=str(destination / "operators.csv"),
             self_cuda_total_ms=sum(r["self_cuda_ms"] for r in kernels or rows),

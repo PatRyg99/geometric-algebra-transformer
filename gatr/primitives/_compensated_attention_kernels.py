@@ -22,8 +22,14 @@ from ._compensated_attention_tuning import TABLE
 
 PACK_COUNTS = Counter()
 _PERSISTENT_ACCUMULATOR = os.environ.get("GATR_COMPENSATED_PERSISTENT_ACCUMULATOR", "1") == "1"
-_EXPERIMENTAL_AMPERE = os.environ.get("GATR_COMPENSATED_EXPERIMENTAL_AMPERE", "0") == "1"
-_EXPERIMENTAL_HOPPER = os.environ.get("GATR_COMPENSATED_EXPERIMENTAL_HOPPER", "0") == "1"
+_EXPERIMENTAL_AMPERE = (
+    os.environ.get("GATR_COMPENSATED_EXPERIMENTAL_AMPERE", "0") == "1"
+    or os.environ.get("GATR_PORTABLE_RUNTIME_EXPERIMENT", "0") == "1"
+)
+_EXPERIMENTAL_HOPPER = (
+    os.environ.get("GATR_COMPENSATED_EXPERIMENTAL_HOPPER", "0") == "1"
+    or os.environ.get("GATR_PORTABLE_RUNTIME_EXPERIMENT", "0") == "1"
+)
 
 
 def multiply(a, b, query_tokens=None, *, products=3):
@@ -67,10 +73,14 @@ def multiply(a, b, query_tokens=None, *, products=3):
     if h == 4:
         config = TABLE.get((tokens, width, role), config)
     bm, bn, bk, warps, stages, group, split = config
+    if _EXPERIMENTAL_HOPPER and torch.cuda.get_device_capability(ah.device) == (9, 0):
+        # Eight-warp MMAv3 conversions in Triton 3.1 abort for several
+        # rectangular QK/dP layouts. This also covers uncatalogued token sizes.
+        warps = min(warps, 4)
     # Triton 3.1's SM80/86 multistage conversion rejects packed-word MMA
     # operands. Single-stage word loads avoid that compiler path; the SM90
     # experiment starts with the same conservative packed-word pipeline.
-    if wa and (
+    if (wa or wb) and (
         (_EXPERIMENTAL_AMPERE and torch.cuda.get_device_capability(ah.device)[0] == 8)
         or (_EXPERIMENTAL_HOPPER and torch.cuda.get_device_capability(ah.device) == (9, 0))
     ):

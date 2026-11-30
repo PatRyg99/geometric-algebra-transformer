@@ -126,7 +126,9 @@ def backward_range_ok(q, k, v, g, scale=None):
         num_warps=4,
         enable_fp_fusion=False,
     )
-    return bool(flags.all())
+    from gatr.utils._attention_graph_context import checked
+
+    return checked(flags)
 
 
 @triton.jit

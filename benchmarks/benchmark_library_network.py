@@ -36,6 +36,13 @@ def parser():
     p.add_argument("--warmup", type=int, default=3)
     p.add_argument("--checkpoint-blocks", action="store_true")
     p.add_argument("--dtype", choices=("float32", "bfloat16"), default="float32")
+    p.add_argument("--dropout", type=float, default=0.0)
+    p.add_argument("--seed", type=int, default=6119)
+    p.add_argument(
+        "--audit-dropout-masks",
+        action="store_true",
+        help="Validation only: reconstruct and compare dropout masks; timings are invalid",
+    )
     p.add_argument(
         "--data-variants",
         type=int,
@@ -62,6 +69,16 @@ def parser():
     p.add_argument("--application-root", type=Path, default=ROOT.parent)
     p.add_argument("--application-runtime-optimizations", action="store_true")
     p.add_argument("--application-cuda-graphs", action="store_true")
+    p.add_argument(
+        "--library-block-graphs",
+        action="store_true",
+        help="Use the library's optional owned replay for regular transformer blocks",
+    )
+    p.add_argument(
+        "--stochastic-block-graphs",
+        action="store_true",
+        help="Optional whole-block capture with owned native dropout RNG states",
+    )
     p.add_argument(
         "--cache-probabilities",
         action=argparse.BooleanOptionalAction,
@@ -145,7 +162,7 @@ def worker(a):
         torch.set_float32_matmul_precision("highest")
         torch.backends.cuda.matmul.allow_tf32 = False
         torch.backends.cudnn.allow_tf32 = False
-        torch.manual_seed(6119 + a.width)
+        torch.manual_seed(a.seed + a.width)
         model = (
             ABGATr(
                 2,
@@ -157,7 +174,7 @@ def worker(a):
                 blocks="scscscscs",
                 num_boundary_blocks=2,
                 num_domain_blocks=2,
-                dropout_probability=0.0,
+                dropout_probability=a.dropout,
                 pooling_mode="message_passing",
                 runtime_optimizations=a.application_runtime_optimizations,
                 runtime_cuda_graphs=a.application_cuda_graphs,
@@ -201,7 +218,7 @@ def worker(a):
     elif a.architecture == "mlp":
         from gatr.layers.mlp.mlp import GeoMLP
 
-        torch.manual_seed(6119 + a.width)
+        torch.manual_seed(a.seed + a.width)
         model = (
             torch.nn.ModuleList(
                 [
@@ -209,7 +226,7 @@ def worker(a):
                         MLPConfig(
                             mv_channels=[a.width, 2 * a.width, a.width],
                             s_channels=[4 * a.width, 8 * a.width, 4 * a.width],
-                            dropout_prob=0.0,
+                            dropout_prob=a.dropout,
                         )
                     )
                     for _ in range(a.layers)
@@ -241,7 +258,7 @@ def worker(a):
             return sum(t.square().mean() for t in out)
 
     else:
-        torch.manual_seed(6119 + a.width)
+        torch.manual_seed(a.seed + a.width)
         model = (
             GATr(
                 3,
@@ -253,7 +270,7 @@ def worker(a):
                 SelfAttentionConfig(num_heads=4, multi_query=True),
                 MLPConfig(),
                 num_blocks=a.layers,
-                dropout_prob=0.0,
+                dropout_prob=a.dropout,
                 checkpoint=["block"] if a.checkpoint_blocks else None,
             )
             .cuda()
@@ -264,6 +281,40 @@ def worker(a):
     else:
         a.checkpoint.parent.mkdir(exist_ok=True, parents=True)
         torch.save({k: v.detach().cpu() for k, v in model.state_dict().items()}, a.checkpoint)
+    replay_controller = None
+    if a.worker == "candidate" and a.library_block_graphs:
+        from contextlib import contextmanager
+        from gatr.utils.module_replay import replay_modules
+
+        @contextmanager
+        def capture_context():
+            # This adapter belongs to the application benchmark. The library
+            # utility itself has no dependency on VASCUL-AID.
+            if a.architecture != "abgatr" or not a.application_runtime_optimizations:
+                yield
+                return
+            from src.vascul_aid.models.nn.geometric_algebra import exact_runtime
+
+            token = exact_runtime._CURRENT.set(None)
+            try:
+                yield
+            finally:
+                exact_runtime._CURRENT.reset(token)
+
+        block_names = {
+            "GATrBlock",
+            "SelfAttentionBlock",
+            "AnchorAttentionBlock",
+            "CrossAttentionBlock",
+        }
+        replay_controller = replay_modules(
+            [m for m in model.modules() if type(m).__name__ in block_names],
+            capture_context=capture_context,
+            memory_budget_mb=int(os.environ.get("GATR_COMPENSATED_MEMORY_BUDGET_MB", "49152")),
+            reserve_mb=int(os.environ.get("GATR_COMPENSATED_CACHE_RESERVE_MB", "8192")),
+            stochastic_replay=a.stochastic_block_graphs,
+        )
+        replay_controller.__enter__()
     if a.architecture == "gatr":
         generator = torch.Generator().manual_seed(8019 + a.width)
         i = torch.arange(a.n * a.blocks) % a.n
@@ -336,6 +387,16 @@ def worker(a):
             return [cpu(v) for v in value]
         return value
 
+    from dropout_protocol import DropoutAudit, phase_seed
+
+    audit = DropoutAudit().install() if a.audit_dropout_masks else None
+
+    def reset_randomness(phase):
+        torch.manual_seed(phase_seed(a.seed, a.width, phase))
+        if audit is not None:
+            audit.phase = str(phase)
+
+    reset_randomness("initial")
     model.zero_grad(set_to_none=True)
     output = forward()
     objective = loss(output)
@@ -346,7 +407,10 @@ def worker(a):
         outputs=cpu(output),
         parameter_gradients={name: cpu(p.grad) for name, p in model.named_parameters()},
         input_gradients=cpu([t.grad for t in leaves]),
+        cuda_rng_state=torch.cuda.get_rng_state(),
     )
+    if audit is not None:
+        initial["dropout_masks"] = audit.snapshot()
     del output, objective
     model.zero_grad(set_to_none=True)
     for t in leaves:
@@ -360,6 +424,9 @@ def worker(a):
         nonlocal step_index
         select_variant(step_index)
         step_index += 1
+        # Reset outside the timer: graph/JIT warmup and prior validation must
+        # not shift the random masks of a matched training update.
+        reset_randomness(step_index)
         begin = time.perf_counter_ns()
         events = [torch.cuda.Event(enable_timing=True) for _ in range(4)]
         model.zero_grad(set_to_none=True)
@@ -403,13 +470,18 @@ def worker(a):
     for t in leaves:
         t.grad = None
     select_variant(0)
+    reset_randomness("final")
     updated = forward()
     loss(updated).backward()
     final.update(
         outputs=cpu(updated),
         parameter_gradients={name: cpu(p.grad) for name, p in model.named_parameters()},
         input_gradients=cpu([t.grad for t in leaves]),
+        cuda_rng_state=torch.cuda.get_rng_state(),
     )
+    if audit is not None:
+        final["dropout_masks"] = audit.snapshot()
+        audit.close()
     del updated
     a.out.mkdir(exist_ok=True, parents=True)
     # Raw validation arrays are large. Keep a transparent symlink in the run
@@ -458,6 +530,12 @@ def worker(a):
         input_gradients=not a.no_input_gradients,
         checkpoint_blocks=a.checkpoint_blocks,
         dtype=a.dtype,
+        dropout=a.dropout,
+        stochastic_block_graphs=a.stochastic_block_graphs,
+        seed=a.seed,
+        rng_protocol="seed reset before initial/final validation and every matched update; RNG states compared",
+        dropout_mask_audit=a.audit_dropout_masks,
+        timing_valid=not a.audit_dropout_masks,
         data_variants=a.data_variants,
         bf16_hardware=torch.cuda.is_bf16_supported(including_emulation=False),
         validation_archive=str(archive.resolve()),
@@ -534,7 +612,7 @@ def worker(a):
             runtime_stack_supported=comp._supported(torch.device("cuda")),
             experimental_ampere_requested=comp._EXPERIMENTAL_AMPERE,
             experimental_hopper_requested=comp._EXPERIMENTAL_HOPPER,
-            hopper_runtime_validation="Experimental SM90: no local runtime validation; this run must pass every precision check",
+            hopper_runtime_validation="SM90 has scoped FP32 training validation; this configuration must pass every precision check",
             ampere_runtime_validation="Pending user hardware validation; opt-in results are valid only when this run passes every precision check",
         )
         for module_name, key in (
@@ -577,6 +655,10 @@ def worker(a):
                 else {}
             ),
         )
+        if replay_controller is not None:
+            from gatr.utils.module_replay import runtime_statistics
+
+            result["library_block_graph_statistics"] = runtime_statistics()
     if a.range_diagnostics and a.worker == "candidate":
         from attention_diagnostics import observe
 
@@ -689,6 +771,10 @@ def main(a):
                     str(checkpoint),
                     "--dtype",
                     a.dtype,
+                    "--dropout",
+                    str(a.dropout),
+                    "--seed",
+                    str(a.seed),
                     "--data-variants",
                     str(a.data_variants),
                 ]
@@ -713,6 +799,12 @@ def main(a):
                     command.append("--application-runtime-optimizations")
                 if a.application_cuda_graphs:
                     command.append("--application-cuda-graphs")
+                if a.library_block_graphs:
+                    command.append("--library-block-graphs")
+                if a.stochastic_block_graphs:
+                    command.append("--stochastic-block-graphs")
+                if a.audit_dropout_masks:
+                    command.append("--audit-dropout-masks")
                 command.append(
                     "--cache-probabilities" if a.cache_probabilities else "--no-cache-probabilities"
                 )
@@ -759,6 +851,22 @@ def main(a):
                 (candidate / "precision.json").write_text(json.dumps(checks, indent=2) + "\n")
                 timing = json.loads((candidate / "result.json").read_text())
                 passed = all(x["passed"] for x in checks)
+                if not native_timing.get("timing_valid", True) or not timing.get(
+                    "timing_valid", True
+                ):
+                    row = dict(
+                        n=n,
+                        width=w,
+                        scalars=4 * w,
+                        backend=backend,
+                        status="validated" if passed else "rejected",
+                        precision_passed=passed,
+                        timing_valid=False,
+                        dropout_mask_audit=True,
+                    )
+                    rows.append(row)
+                    print(json.dumps(row), flush=True)
+                    continue
                 base_samples = native_timing["samples"]
                 new_samples = timing["samples"]
                 base = statistics.median(s["wall_ms"] for s in base_samples)
@@ -801,7 +909,7 @@ def main(a):
                 print(json.dumps(row), flush=True)
             (a.out / "results.json").write_text(json.dumps(rows, indent=2) + "\n")
     (a.out / "results.json").write_text(json.dumps(rows, indent=2) + "\n")
-    if any(r["status"] != "measured" for r in rows):
+    if any(r["status"] not in ("measured", "validated") for r in rows):
         raise SystemExit(1)
 
 

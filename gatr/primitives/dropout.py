@@ -52,6 +52,32 @@ def grade_dropout(x: torch.Tensor, p: float, training: bool = True) -> torch.Ten
     from gatr.utils import fused_cuda
 
     if (
+        isinstance(p, (float, int))
+        and 0 < p < 1
+        and training
+        and x.is_cuda
+        and x.dtype == torch.float32
+        and x.shape[-1] == 16
+        and x.numel()
+        and not torch.compiler.is_compiling()
+        and not torch.is_autocast_enabled("cuda")
+        and not torch.backends.cuda.matmul.allow_tf32
+        and torch.get_float32_matmul_precision() == "highest"
+        and fused_cuda.enabled("active_grade", x.device)
+    ):
+        from ._active_grade import active_grade
+
+        # Feature dropout samples one scalar per (row, grade), independently
+        # of its spatial extent. Keep the exact Native RNG operation/order.
+        mask = torch.nn.functional.dropout1d(
+            torch.ones((x.numel() // 16, 5, 1), device=x.device, dtype=x.dtype),
+            p=p,
+            training=True,
+            inplace=False,
+        )
+        return active_grade(x, mask)
+
+    if (
         _inactive_grade is not None
         and "inactive_grade" in fused_cuda._REQUESTED
         and isinstance(p, (float, int))

@@ -1,0 +1,13 @@
+{
+  "tests": 1461,
+  "passed": 1387,
+  "skipped": 74,
+  "failures": 0,
+  "errors": 0,
+  "seconds": 249.736,
+  "skip_reasons": {
+    "native varlen requires its API and Ampere or newer": 1,
+    "This GPU cannot run this kernel configuration": 60,
+    "Ampere runtime validation pending": 13
+  }
+}

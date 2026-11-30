@@ -29,7 +29,7 @@ from gatr.primitives._streaming_word_forward import _forward
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--out", type=Path, required=True)
-    p.add_argument("--targets", nargs="+", type=int, choices=(80, 86, 90), default=[80, 86])
+    p.add_argument("--targets", nargs="+", type=int, choices=(80, 86, 89, 90), default=[80, 86, 89])
     a = p.parse_args()
     a.out.parent.mkdir(parents=True, exist_ok=True)
     rows = []
@@ -54,7 +54,7 @@ def main():
             )
             # NVIDIA Hopper tuning guide: 227 KiB maximum shared memory/block.
             # https://docs.nvidia.com/cuda/hopper-tuning-guide/index.html
-            limit = {80: 163840, 86: 101376, 90: 227 * 1024}[target]
+            limit = {80: 163840, 86: 101376, 89: 101376, 90: 227 * 1024}[target]
             row.update(
                 status="compiled",
                 shared_bytes=obj.metadata.shared,
@@ -152,6 +152,8 @@ def main():
                     bstride = (k * nout, nout, 1)
                 config = matrix.TABLE[(n, w, "DP" if role == "DP_fused" else role)]
                 bm, bn, bk, warps, stages, group, split = config
+                if target == 90:
+                    warps = min(warps, 4)
                 if wa:
                     stages = 1
                 constants = dict(

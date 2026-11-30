@@ -65,11 +65,19 @@ def test_medians_means_and_peak_memory_are_distinct_metrics():
     assert row["native_peak_allocated_gib"] == 6
     assert row["optimized_peak_reserved_gib"] == 9
     assert row["scalar_channels"] == 64 and row["measured_steps"] == 6
+    assert row["dropout"] == 0.0
     assert row["checkpointed"] is True
     assert row["optimized_attention_forward_calls"] == 4
     assert row["optimized_attention_backward_calls"] == 6
     assert row["optimized_library_graph_records"] == 10
     assert row["optimized_native_platform_calls"] == 0
+
+
+def test_mask_audits_cannot_be_reported_as_performance_results():
+    with pytest.raises(ValueError, match="validation only"):
+        bench.summarize(
+            [[dict(timing_valid=False), dict(timing_valid=True)]], 5000, 16, SimpleNamespace()
+        )
 
 
 def test_inherited_experimental_flags_do_not_change_preset(monkeypatch):
@@ -129,6 +137,22 @@ def test_plotting_works_without_cuda_and_keeps_oom_as_missing_data(tmp_path):
     assert missing["status"] == "oom"
     assert missing["median_speedup"] == ""
     assert missing["optimized_peak_allocated_gib"] == ""
+
+
+def test_training_dropout_is_included_in_figure_title(tmp_path):
+    settings = dict(
+        tokens=[1000], widths=[8], dtype="float32", cache_probabilities=True, dropout=0.1
+    )
+    bench.save_json(
+        tmp_path / "experiment.json",
+        dict(settings=settings, gpu=dict(name="CPU", total_bytes=24 * 1024**3)),
+    )
+    bench.save_json(
+        tmp_path / "results.json",
+        [dict(tokens=1000, mv_channels=8, status="oom", checkpointed=True)],
+    )
+    bench.render(tmp_path)
+    assert "dropout=0.1" in (tmp_path / "median-speedup.svg").read_text()
 
 
 def test_worker_archive_roots_cannot_overwrite_another_cell(tmp_path, monkeypatch):
@@ -201,5 +225,5 @@ def test_hopper_requires_explicit_flag_and_reports_unvalidated_status():
     assert "GATR_COMPENSATED_EXPERIMENTAL_AMPERE" not in env
     gpu = dict(capability=[9, 0], compensated_attention_eligible=True, fused_cuda_eligible=False)
     messages = " ".join(bench.dispatch_messages(gpu, "float32", False, True))
-    assert "H100 runtime precision/speed validation is pending" in messages
+    assert "scoped H100 validation exists" in messages
     assert "MLP CUDA graphs are inactive" in messages

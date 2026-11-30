@@ -1,0 +1,281 @@
+{
+  "jobs": [
+    {
+      "job_id": 29866759,
+      "purpose": "SM90 entrypoint qualification:32attentiontests+5k16ABGATr",
+      "gpu_count": 1,
+      "elapsed_seconds": 177,
+      "gpu_hours": 0.049166666666666664,
+      "state": "COMPLETED",
+      "precision": "32microchecks and5385fullnetworktensorcomparisonspass",
+      "speedup": 0.9954748492782031,
+      "accepted_performance_improvement": false
+    },
+    {
+      "job_id": 29868065,
+      "purpose": "Portable Native-PGA MLP replay +norm/select at1k/5k16, cacheon/off",
+      "gpu_count": 1,
+      "elapsed_seconds": 150,
+      "gpu_hours": 0.041666666666666664,
+      "state": "COMPLETED",
+      "precision": "All3arms5385checks each pass",
+      "speedups": [
+        1.653991447,
+        1.425906734,
+        1.359514262
+      ],
+      "accepted_performance_improvement": "Provisional: requires full shape/long-update qualification"
+    },
+    {
+      "job_id": 29870749,
+      "purpose": "Raw attention/projection replay shortlist +16attention unit checks",
+      "gpu_count": 1,
+      "elapsed_seconds": 226,
+      "gpu_hours": 0.06277777777777778,
+      "state": "COMPLETED",
+      "precision": "All4arms5385checks each pass +16unitchecks",
+      "speedups": [
+        1.37750335,
+        1.293058322,
+        1.433062404,
+        1.369524752
+      ],
+      "accepted_performance_improvement": false
+    },
+    {
+      "job_id": 29872006,
+      "purpose": "Full attention unit qualification; stopped at an over-strict repeated-backward bitwise assertion",
+      "gpu_count": 1,
+      "elapsed_seconds": 25,
+      "gpu_hours": 0.006944444444444444,
+      "state": "FAILED",
+      "precision": "54passed, no dtype-tolerance failure reported; repeated backward must use accepted dtype defaults on H100 too",
+      "accepted_performance_improvement": false
+    },
+    {
+      "job_id": 29872121,
+      "purpose": "240fullattentionunits and5k16 portable/fullCached/fullLinear/fullNative variants",
+      "gpu_count": 1,
+      "elapsed_seconds": 201,
+      "gpu_hours": 0.05583333333333333,
+      "state": "COMPLETED",
+      "precision": "240unitchecks+all4arms5385tensorchecks eachpass",
+      "speedups": [
+        1.51739731,
+        1.56528555,
+        1.70866771
+      ],
+      "accepted_performance_improvement": "Provisional: Nativefullreplaywins; needsfullshape/longupdatequalification"
+    },
+    {
+      "job_id": 29872493,
+      "purpose": "SM90PGA48casequalification; stopped at FP32 tolerance failure",
+      "gpu_count": 1,
+      "elapsed_seconds": 52,
+      "gpu_hours": 0.014444444444444444,
+      "state": "FAILED",
+      "precision": "18passed;large40000rowgeometricforwardfailed2percentmaxabs160rel.015625. NoPGAcandidatebenchrun; H100PGAforward remainsdisabled.",
+      "accepted_performance_improvement": false
+    },
+    {
+      "job_id": 29872584,
+      "purpose": "NativeFP32completeblockreplay5k10k16, bothmatchedNative",
+      "gpu_count": 1,
+      "elapsed_seconds": 105,
+      "gpu_hours": 0.029166666666666667,
+      "state": "COMPLETED",
+      "precision": "Botharms5385tensorchecks eachpass",
+      "speedups": [
+        1.81820784,
+        1.4347091
+      ],
+      "accepted_performance_improvement": "Prototype improvement at5k, large-token gain insufficient;do notportgenericAPP-dependentutilityyet"
+    },
+    {
+      "job_id": 29873017,
+      "purpose": "H100PGAadjoints48checks +guardedblock5k10k16 threevariants",
+      "gpu_count": 1,
+      "elapsed_seconds": 262,
+      "gpu_hours": 0.07277777777777777,
+      "state": "COMPLETED",
+      "precision": "48adjointtests pass;all6arms5385checks pass",
+      "accepted_performance_improvement": "Provisional:5k16best2.019x,10k16best1.813x;no3xclaim"
+    },
+    {
+      "job_id": 29874118,
+      "purpose": "Bounded-forwardunits+macrothenwordviewcompilerqualification",
+      "gpu_count": 1,
+      "elapsed_seconds": 153,
+      "gpu_hours": 0.0425,
+      "state": "FAILED",
+      "precision": "54boundedPGAunitspassed;2networkmacrospassbutPGAentryinactive. WordtestabortedinORIGINALreference multiply WB-onlystage2 (missingoldWBstageclamp), NOTnewview;actualnewviewPVstage2alreadycasespassed. Nooptimizationretainedfromthese arms.",
+      "accepted_performance_improvement": false
+    },
+    {
+      "job_id": 29874736,
+      "purpose": "ActualPGAentryfix+48VJP/54FWunits+5k10k16packed/bounded4arms",
+      "gpu_count": 1,
+      "elapsed_seconds": 247,
+      "gpu_hours": 0.06861111111111111,
+      "state": "COMPLETED",
+      "precision": "48+54units and4x5385modelcheckspass;activationcounterspositive",
+      "speedups": [
+        2.1371705,
+        2.2082607,
+        2.0059877,
+        2.023833
+      ],
+      "accepted_performance_improvement": "Provisional,pendingallwidths/101steps/integratedsourcechecks"
+    },
+    {
+      "job_id": 29877735,
+      "purpose": "95 integrated production tests; isolated word reference aborted before model benchmark",
+      "gpu_count": 1,
+      "elapsed_seconds": 50,
+      "gpu_hours": 0.013888888888888888,
+      "state": "FAILED",
+      "precision": "95 production tests passed; word-view reference compiler abort, no numerical failure on new candidate",
+      "accepted_performance_improvement": false
+    },
+    {
+      "job_id": 29878123,
+      "purpose": "95 integrated tests; production replay 5k8/16/32 and10k16;30MMA tiles",
+      "gpu_count": 1,
+      "elapsed_seconds": 348,
+      "gpu_hours": 0.09666666666666666,
+      "state": "COMPLETED",
+      "precision": "95 units and4x5385 model comparisons passed; width8 performance regression is NOT retained",
+      "speedups": [
+        0.9456985,
+        2.1917458,
+        1.5726627,
+        1.5088614
+      ],
+      "accepted_performance_improvement": "No default rollout: needs safe performance fallback and memory reuse"
+    },
+    {
+      "job_id": 29880251,
+      "purpose": "Shared-pool and native-forward VJP coverage across widths",
+      "gpu_count": 1,
+      "elapsed_seconds": 214,
+      "gpu_hours": 0.059444444444444446,
+      "state": "FAILED",
+      "precision": "34+24 unit tests and 5k8/16 5385 checks passed; 5k32 aborted Triton compiler",
+      "speedups": [
+        2.3589492,
+        2.2011491
+      ],
+      "accepted_performance_improvement": "Shared pool 5k16 reserved VRAM30.44 to18.27GiB; width8 fixed 0.95x to2.36x; not shipping until rectangular32 compiled and fullgrid/101 qualified"
+    },
+    {
+      "job_id": 29880546,
+      "purpose": "Word-view macro followed by adversarial layout tests",
+      "gpu_count": 1,
+      "elapsed_seconds": 85,
+      "gpu_hours": 0.02361111111111111,
+      "state": "FAILED",
+      "precision": "5k16 model5385 checks passed but slower1.84x; newview longK layouts failcompiler",
+      "accepted_performance_improvement": false
+    },
+    {
+      "job_id": 29884735,
+      "purpose": "SM90 rectangular MMA fix: 5k32 and10k16 full models",
+      "gpu_count": 1,
+      "elapsed_seconds": 218,
+      "state": "COMPLETED",
+      "precision": "Both5385checks pass",
+      "speedups": [
+        1.7994,
+        1.6025
+      ],
+      "accepted_performance_improvement": "Rectangular compile fix validated;10k memory fallback requires followup",
+      "gpu_hours": 0.06055555555555556
+    },
+    {
+      "job_id": 29888270,
+      "purpose": "Resource policy width32 and10k16; dropout .1 capture qualification",
+      "gpu_count": 1,
+      "elapsed_seconds": 250,
+      "state": "FAILED",
+      "precision": "51dropout/RNGunits and3x5385 macrochecks passed;dropout macro failed due Dynamo RNG access during capture, not a tolerance failure",
+      "speedups": [
+        1.7992287,
+        1.8283338,
+        1.8265593
+      ],
+      "accepted_performance_improvement": "10k16 memory policy reserved45.77 to18.81GiB andspeed1.60 to1.83;dropout blocked pending capture fix",
+      "gpu_hours": 0.06944444444444445
+    },
+    {
+      "job_id": 29888795,
+      "elapsed_seconds": 148,
+      "gpu_count": 1,
+      "gpu_hours": 0.04111111111111111,
+      "state": "FAILED",
+      "purpose": "180 units pass; H100 dropout .1 numeric failure after capture fix"
+    },
+    {
+      "job_id": 29889081,
+      "elapsed_seconds": 276,
+      "gpu_count": 1,
+      "gpu_hours": 0.07666666666666666,
+      "state": "FAILED",
+      "purpose": "Dropout screens;5k16p0 2.147x passes; BF16 rejected; first two attention labels misrouted and excluded"
+    },
+    {
+      "job_id": 29889663,
+      "elapsed_seconds": 190,
+      "gpu_count": 1,
+      "gpu_hours": 0.05277777777777778,
+      "state": "FAILED",
+      "purpose": "Seeded mask audit: ALL masks and RNG states match; F32 andBF16 numeric failures remain"
+    },
+    {
+      "job_id": 29890100,
+      "elapsed_seconds": 340,
+      "gpu_count": 1,
+      "gpu_hours": 0.09444444444444444,
+      "state": "COMPLETED",
+      "purpose": "Native attention fallback F32p.1 passes1.553x;BF16 controls fail;5k32p0 validated1.803x with protected replay profiling"
+    },
+    {
+      "job_id": 29891572,
+      "elapsed_seconds": 257,
+      "gpu_count": 1,
+      "gpu_hours": 0.07138888888888889,
+      "state": "COMPLETED",
+      "purpose": "64 stochastic/mask units, actual H100 mask audit and 1k/5k16 dropout qualification"
+    },
+    {
+      "job_id": 29892786,
+      "elapsed_seconds": 330,
+      "gpu_count": 1,
+      "gpu_hours": 0.09166666666666666,
+      "state": "COMPLETED",
+      "purpose": "67 units, controlled precision-policy comparison and 101 Adam updates:450460 checks pass"
+    },
+    {
+      "job_id": 29893524,
+      "elapsed_seconds": 100,
+      "gpu_count": 1,
+      "gpu_hours": 0.027777777777777776,
+      "state": "COMPLETED",
+      "purpose": "Final policy:93 unit checks and public script 5k16 dropout.1:2.172x,5387 checks pass"
+    }
+  ],
+  "total_gpu_hours": 1.2233333333333332,
+  "budget_user_stated_gpu_hours": 104,
+  "pending_jobs": [
+    "EEMCS 865070 A40",
+    "EEMCS 865071 L40",
+    "EEMCS 865072 L40S"
+  ],
+  "cancelled_pending_jobs": [
+    864806,
+    864807,
+    864808,
+    864902,
+    864903,
+    864904
+  ]
+}

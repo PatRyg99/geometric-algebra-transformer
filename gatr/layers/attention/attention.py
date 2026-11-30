@@ -76,6 +76,32 @@ class GeometricAttention(nn.Module):
             Optional attention mask.
         """
 
+        from gatr.utils.fused_cuda import enabled
+
+        if not torch.compiler.is_compiling():
+            from gatr.utils import _attention_graph_context as execution
+
+            if execution.checkpointed(self):
+                token = execution.MODE.set("native")
+                try:
+                    return self._forward_eager(q_mv, k_mv, v_mv, q_s, k_s, v_s, attention_mask)
+                finally:
+                    execution.MODE.reset(token)
+
+        if (
+            not torch.compiler.is_compiling()
+            and isinstance(q_mv, torch.Tensor)
+            and q_mv.is_cuda
+            and enabled("attention_graph", q_mv.device)
+        ):
+            from gatr.utils._attention_graphs import graph_forward
+
+            result = graph_forward(self, q_mv, k_mv, v_mv, q_s, k_s, v_s, attention_mask)
+            if result is not None:
+                return result
+        return self._forward_eager(q_mv, k_mv, v_mv, q_s, k_s, v_s, attention_mask)
+
+    def _forward_eager(self, q_mv, k_mv, v_mv, q_s, k_s, v_s, attention_mask=None):
         weights = self.log_weights.exp()
         h_mv, h_s = geometric_attention(
             q_mv,
@@ -90,3 +116,14 @@ class GeometricAttention(nn.Module):
         )
 
         return h_mv, h_s
+
+    def __getstate__(self):
+        result = super().__getstate__()
+        result.pop("_geometric_graph_cache", None)
+        result.pop("_geometric_graph_failed", None)
+        return result
+
+    def _apply(self, function, recurse=True):
+        self.__dict__.pop("_geometric_graph_cache", None)
+        self.__dict__.pop("_geometric_graph_failed", None)
+        return super()._apply(function, recurse=recurse)

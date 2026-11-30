@@ -42,5 +42,7 @@ def distribution_ok(scores, prob, valid, ratio: tl.constexpr):
 
 
 def check(flags):
-    if not bool(flags.all()):
+    from gatr.utils._attention_graph_context import checked
+
+    if not checked(flags):
         raise BackwardRangeError("Effective softmax logit variance is too small")

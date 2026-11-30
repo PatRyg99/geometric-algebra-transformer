@@ -59,6 +59,23 @@ def capture_owner(record):
 
 def _native(kind, x, y):
     if _OWNER.get() is not None and not _FORCE_NATIVE.get() and not torch.is_grad_enabled():
+        from . import fused_cuda
+        from ._attention_graph_context import FLAGS
+        from gatr.primitives import _native_pga_order as order
+
+        if (
+            fused_cuda.enabled("pga_guarded_forward", x.device)
+            and torch.cuda.get_device_capability(x.device) == (9, 0)
+            and FLAGS.get() is not None
+            and order.eligible(x, y, kind)
+        ):
+            from gatr.primitives._bounded_pga_forward import evaluate
+
+            output, flags = evaluate(x, y, kind)
+            FLAGS.get().append(flags.reshape(-1))
+            _COUNTS["bounded_forward_calls"] += 1
+            _COUNTS["native_outer_workspace_bytes_avoided"] += x.numel() * 16 * 4
+            return output
         from gatr.primitives import _native_pga_forward as sparse_forward
 
         if sparse_forward.eligible(x, y, kind):

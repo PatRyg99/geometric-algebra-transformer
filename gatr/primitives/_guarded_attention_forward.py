@@ -49,6 +49,11 @@ def _cache_call_limit(q):
 
 
 def _cache_fits(q, starts):
+    from gatr.utils._attention_graph_context import CACHE_PLAN
+
+    plan = CACHE_PLAN.get()
+    if plan is not None:
+        return plan, 0
     qs, ks = starts
     regions = [4 * q.shape[1] * (b - a) * (d - c) for a, b, c, d in zip(qs, qs[1:], ks, ks[1:])]
     size = sum(regions)

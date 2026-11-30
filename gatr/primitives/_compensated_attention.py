@@ -56,8 +56,14 @@ if _QUERY_BLOCK < 0:
 _COUNTS = Counter()
 
 
-_EXPERIMENTAL_AMPERE = os.environ.get("GATR_COMPENSATED_EXPERIMENTAL_AMPERE", "0") == "1"
-_EXPERIMENTAL_HOPPER = os.environ.get("GATR_COMPENSATED_EXPERIMENTAL_HOPPER", "0") == "1"
+_EXPERIMENTAL_AMPERE = (
+    os.environ.get("GATR_COMPENSATED_EXPERIMENTAL_AMPERE", "0") == "1"
+    or os.environ.get("GATR_PORTABLE_RUNTIME_EXPERIMENT", "0") == "1"
+)
+_EXPERIMENTAL_HOPPER = (
+    os.environ.get("GATR_COMPENSATED_EXPERIMENTAL_HOPPER", "0") == "1"
+    or os.environ.get("GATR_PORTABLE_RUNTIME_EXPERIMENT", "0") == "1"
+)
 
 
 @lru_cache(None)
@@ -67,7 +73,7 @@ def _ampere_stack(device):
             device.type == "cuda"
             and version("triton") == "3.1.0"
             and torch.__version__.split("+", 1)[0] == "2.5.1"
-            and torch.cuda.get_device_capability(device) in ((8, 0), (8, 6))
+            and torch.cuda.get_device_capability(device) in ((8, 0), (8, 6), (8, 9))
         )
     except PackageNotFoundError:
         return False

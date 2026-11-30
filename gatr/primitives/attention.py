@@ -500,6 +500,12 @@ def geometric_attention(
 
 def _compact_sdpa(q, k, v, mask, scale):
     q, k, v = expand_pairwise(q, k, v, exclude_dims=(-2, -1))
+    if not torch.compiler.is_compiling():
+        from gatr.utils._attention_graph_context import dispatch
+
+        result = dispatch(q, k, v, mask, scale)
+        if result is not None:
+            return result
     if _ATTENTION_BACKEND == "compensated_backward" and (
         FORCE_XFORMERS or isinstance(mask, AttentionBias)
     ):

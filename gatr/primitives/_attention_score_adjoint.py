@@ -137,6 +137,8 @@ def multiply_and_pack(
     default = (64, 64, 64, 4, 1, 0, 1) if k <= 128 else (64, 128, 32, 4, 1, 0, 1)
     config = p.TABLE.get((tokens, k // 10, "DP"), default) if h == 4 else default
     bm, bn, bk, warps, stages, group, split = config
+    if p._EXPERIMENTAL_HOPPER and torch.cuda.get_device_capability(ah.device) == (9, 0):
+        warps = min(warps, 4)
     if split != 1:
         raise ValueError("Fused score packing requires a single dP reduction partition")
     result = (

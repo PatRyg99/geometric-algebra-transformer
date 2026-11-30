@@ -1,0 +1,64 @@
+{
+  "fp32": {
+    "atol": 1e-05,
+    "rtol": 1.3e-06
+  },
+  "bf16": {
+    "atol": 1e-05,
+    "rtol": 0.016,
+    "master_states": "strict FP32"
+  },
+  "seed_protocol": "Seed reset before initial/final validation and every paired update; masks vary across updates.",
+  "final_regression": {
+    "tests": 1461,
+    "passed": 1387,
+    "skipped": 74,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 249.736,
+    "skip_reasons": {
+      "native varlen requires its API and Ampere or newer": 1,
+      "This GPU cannot run this kernel configuration": 60,
+      "Ampere runtime validation pending": 13
+    }
+  },
+  "h100_final_units": 93,
+  "trajectories": {
+    "H100": {
+      "updates": 101,
+      "passed": true,
+      "timing_valid": false,
+      "checks": 450460,
+      "reference": "/gpfs/home2/prygiel/VASCUL-AID/.runtime-benchmarks/hopper-portability-20261130/portable-v9-long/updates"
+    },
+    "RTX 6000": {
+      "updates": 101,
+      "passed": true,
+      "timing_valid": false,
+      "checks": 450460,
+      "reference": "/tmp/gatr-kernels-20261128/abgatr-followup/hopper-portability-20261130/stochastic-rtx-long-final/updates",
+      "initial_final_checks": 5411,
+      "seed": 6119,
+      "data_variants": 3
+    }
+  },
+  "mask_audits": [
+    {
+      "source": "/tmp/gatr-kernels-20261128/abgatr-followup/hopper-portability-20261130/stochastic-mask-audit-rtx-1k16/1000-16/compensated_backward/precision.json",
+      "checks": 11337,
+      "passed": true,
+      "mask_hash_comparisons": 700
+    },
+    {
+      "source": "/tmp/gatr-kernels-20261128/abgatr-followup/hopper-portability-20261130/h100-portable-v8-mask-audit/5000-16/compensated_backward/precision.json",
+      "checks": 11337,
+      "passed": true,
+      "mask_hash_comparisons": 700
+    }
+  ],
+  "limitations": [
+    "A40/L40/L40S runtime jobs queued",
+    "BF16 full-model comparisons rejected, including controls; no BF16 speedup claimed",
+    "The full 2\u20133x configuration/device target is not achieved"
+  ]
+}

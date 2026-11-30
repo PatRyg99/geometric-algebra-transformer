@@ -1,0 +1,10 @@
+{
+  "candidate": {
+    "sha256": "7df95ab6b1b4f7ba07c2456c90c989c2f3b29e2410e37975029dfcb7dc348d63",
+    "archive": "/home/rygielpt/VASCUL-AID/.runtime-benchmarks/gatr-20261128/abgatr-followup/hopper-portability-20261130/final-sources/7df95ab6b1b4f7ba07c2456c90c989c2f3b29e2410e37975029dfcb7dc348d63.zip",
+    "files": 238
+  },
+  "native_commit": "6afc26f26b8fcf51136ae8c1d264a36e14b6e497",
+  "base_commit": "403ede35eef3f8417a22b158da2cae85865c2477",
+  "notes": "Per-run snapshots remain recorded in the original benchmark result.json files; observations span explicitly identified source snapshots."
+}
