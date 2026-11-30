@@ -462,6 +462,14 @@ The cached preset defaults to probability caching on. Repeat with
 
 The sections below retain the earlier measurement contexts; historical headline ratios use median step times.
 
+## AB-GATr reproducibility sweep
+
+[Run the median-speedup and peak-VRAM sweep](benchmarks/ABGATR_REPRODUCIBILITY.md)
+for 1k/5k/10k/15k anchors per pool and 8/32, 16/64, 32/128 MV/scalar channels.
+The script prints the GPU first, validates Native comparisons, and saves PNG/SVG
+plots, CSV/JSON samples and hardware/source metadata. Caching is optional and
+default-on; OOM retries use matching checkpointing on both sides.
+
 ## Native-order backward milestone
 
 The [Native-order PGA report](docs/runtime/native-order-pga-adjoints/report.html)

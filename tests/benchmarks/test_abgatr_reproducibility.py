@@ -1,0 +1,152 @@
+"""Checks that benchmark failures cannot become mismatched or misleading gains."""
+import importlib.util
+import csv
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+path = Path(__file__).resolve().parents[2] / "benchmarks/benchmark_abgatr_reproducibility.py"
+spec = importlib.util.spec_from_file_location("abgatr_repro", path)
+bench = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(bench)
+
+
+@pytest.mark.parametrize(
+    "policy,expected", [("auto", [False, True]), ("always", [True]), ("never", [False])]
+)
+def test_oom_retries_whole_pair_with_matching_checkpointing(policy, expected):
+    calls = []
+
+    def pair(checkpointed):
+        calls.append(checkpointed)
+        return dict(status="oom")
+
+    assert bench.matched_attempts(pair, policy)["status"] == "oom"
+    assert calls == expected
+
+
+@pytest.mark.parametrize("status", ["measured", "precision_failed", "error"])
+def test_never_hides_precision_or_runtime_failures_with_checkpoint_retry(status):
+    calls = []
+
+    def pair(checkpointed):
+        calls.append(checkpointed)
+        return dict(status=status)
+
+    assert bench.matched_attempts(pair, "auto")["status"] == status
+    assert calls == [False]
+
+
+def test_medians_means_and_peak_memory_are_distinct_metrics():
+    def worker(values, allocated, reserved):
+        return dict(
+            samples=[
+                dict(wall_ms=v, forward_ms=v / 3, backward_ms=v / 2, optimizer_ms=v / 6)
+                for v in values
+            ],
+            peak_bytes=allocated * 1024**3,
+            peak_reserved_bytes=reserved * 1024**3,
+            checkpoint_blocks=True,
+            runtime_stack_supported=True,
+        )
+
+    pairs = [
+        (worker([1, 2, 100], 2, 3), worker([1, 1, 1], 4, 5)),
+        (worker([1, 2, 100], 6, 7), worker([1, 1, 1], 8, 9)),
+    ]
+    row = bench.summarize(
+        pairs, 5000, 16, SimpleNamespace(dtype="float32", cache_probabilities=True)
+    )
+    assert row["median_speedup"] == 2
+    assert row["mean_speedup"] == pytest.approx(103 / 3)
+    assert row["native_peak_allocated_gib"] == 6
+    assert row["optimized_peak_reserved_gib"] == 9
+    assert row["scalar_channels"] == 64 and row["measured_steps"] == 6
+    assert row["checkpointed"] is True
+
+
+def test_inherited_experimental_flags_do_not_change_preset(monkeypatch):
+    monkeypatch.setenv("GATR_COMPENSATED_STREAMING_LSE_ADJOINT", "0")
+    monkeypatch.setenv("GATR_RESEARCH_UNVALIDATED", "1")
+    env = bench.environment(
+        SimpleNamespace(
+            cache_probabilities=False,
+            memory_budget_gb=48,
+            cache_graph_fraction=1 / 12,
+            experimental_ampere=False,
+        )
+    )
+    assert "GATR_RESEARCH_UNVALIDATED" not in env
+    assert "GATR_COMPENSATED_STREAMING_LSE_ADJOINT" not in env
+    assert env["GATR_COMPENSATED_CACHE"] == "0"
+
+
+def test_plotting_works_without_cuda_and_keeps_oom_as_missing_data(tmp_path):
+    settings = dict(tokens=[1000, 15000], widths=[8], dtype="float32", cache_probabilities=True)
+    bench.save_json(
+        tmp_path / "experiment.json",
+        dict(settings=settings, gpu=dict(name="CPU-only plot test", total_bytes=24 * 1024**3)),
+    )
+    bench.save_json(
+        tmp_path / "results.json",
+        [
+            dict(
+                tokens=1000,
+                mv_channels=8,
+                scalar_channels=32,
+                status="measured",
+                checkpointed=False,
+                native_median_ms=4.0,
+                optimized_median_ms=2.0,
+                median_speedup=2.0,
+                mean_speedup=1.9,
+                native_peak_allocated_gib=1.0,
+                native_peak_reserved_gib=2.0,
+                optimized_peak_allocated_gib=3.0,
+                optimized_peak_reserved_gib=4.0,
+            ),
+            dict(tokens=15000, mv_channels=8, scalar_channels=32, status="oom", checkpointed=True),
+        ],
+    )
+    bench.render(tmp_path)
+    assert (tmp_path / "median-speedup.png").is_file()
+    assert (tmp_path / "peak-vram.svg").is_file()
+    assert "oom" in (tmp_path / "report.html").read_text()
+    with (tmp_path / "summary.csv").open() as stream:
+        rows = list(csv.DictReader(stream))
+    missing = next(row for row in rows if row["tokens"] == "15000")
+    assert missing["status"] == "oom"
+    assert missing["median_speedup"] == ""
+    assert missing["optimized_peak_allocated_gib"] == ""
+
+
+def test_worker_archive_roots_cannot_overwrite_another_cell(tmp_path, monkeypatch):
+    monkeypatch.syspath_prepend(str(path.parent))
+    commands = []
+
+    def oom(command, **kwargs):
+        commands.append(command)
+        kwargs["stdout"].write("CUDA out of memory")
+        return SimpleNamespace(returncode=1)
+
+    monkeypatch.setattr(bench.subprocess, "run", oom)
+    args = SimpleNamespace(
+        out=tmp_path,
+        native_root=tmp_path / "native",
+        application_root=tmp_path / "app",
+        trials=1,
+        dtype="float32",
+        repeats=1,
+        warmup=0,
+        data_variants=1,
+        cache_probabilities=True,
+        application_runtime_optimizations=True,
+        application_cuda_graphs=True,
+        cache_reserve_mb=8192,
+        checkpoint="never",
+    )
+    for n, w in ((1000, 8), (5000, 8), (5000, 16)):
+        assert bench.run_case(args, {}, n, w)["status"] == "oom"
+    roots = [command[command.index("--tensor-archive-root") + 1] for command in commands]
+    assert len(set(roots)) == 3
