@@ -174,6 +174,11 @@ CUDA_VISIBLE_DEVICES=0 python benchmarks/profile_library_training.py \
 ```
 
 The experimental compensated gate supports SM80/86 on Torch 2.5.1/Triton 3.1.
+H100 is SM90 and is not enabled by the Ampere flag. A separate experimental
+`--experimental-hopper` entry point is provided by
+[`benchmark_abgatr_reproducibility.py`](benchmark_abgatr_reproducibility.py);
+see [the protocol and H100 trace command](ABGATR_REPRODUCIBILITY.md).
+The SM75 fused/PGA/MLP paths remain gated; H100 runtime validation is pending.
 All 54 local code-generation cases compiled and fit their target shared-memory
 limits. Packed-word products use a single-stage pipeline to avoid a Triton 3.1
 Ampere code-generation failure. This is compile-only evidence: Ampere runtime,
@@ -310,3 +315,13 @@ control, or add `--trace` for kernel/operator profiles. The larger 10k/32/128
 local-memory case requires `--checkpoint-blocks` on both sides; the matrix report
 uses that setting only for that case. BF16 and Ampere runtime acceptance remain
 pending user hardware validation; earlier Ampere additions are retained.
+
+## Anchor/channel reproducibility and hardware dispatch
+
+The [1k/5k/10k/15k AB-GATr report](../docs/runtime/abgatr-anchor-sweep-20261130/report.html)
+includes all 12 local cases, peak allocated/reserved VRAM and the supplied H100
+fallback results. The [source-backed diagnosis](../docs/runtime/abgatr-anchor-sweep-20261130/analysis.md)
+explains width-16 specializations, memory/capture thresholds and the SM90 gate.
+Use [the reproducibility script and H100 qualification command](ABGATR_REPRODUCIBILITY.md)
+to identify actual custom forward/backward calls and collect post-timing traces.
+The independent SM90 opt-in is cross-compiled only; it has no accepted H100 gain.

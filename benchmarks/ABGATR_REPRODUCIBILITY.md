@@ -23,9 +23,47 @@ Keep the same application revision and environment when reproducing a result.
 The original local optimized stack is PyTorch 2.5.1+cu124 / Triton 3.1.0 /
 cuBLAS 12.4.5.8 on SM75. Version/hardware-gated kernels select fallbacks on
 other stacks; inspect `optimized_stack_supported` and the worker `result.json`.
+The startup probe now queries the actual dispatch gates and prints whether
+compensated attention and the SM75 fused/MLP paths are eligible. The summary
+also records observed custom forward/backward calls and library graph records;
+these include warmup and validation, so they are not timing fractions.
+Use `--require-custom-attention` to refuse a platform/dtype fallback comparison.
 For the existing experimental SM80/86 attention path, add `--experimental-ampere`;
-the numerical checks still have to pass. BF16 can be tested with
+the numerical checks still have to pass. **H100/SM90 is excluded even with this
+flag. There is currently no validated H100 custom path.** BF16 can be tested with
 `--dtype bfloat16` on supported hardware.
+
+An independent `--experimental-hopper` opt-in is now available for **SM90 on
+Torch 2.5.1/Triton 3.1.0**. It enables experimental compensated attention, keeps
+all pointwise checks, and leaves SM75-only fused/PGA/MLP kernels disabled. It
+does not relax tolerances, promise a gain, or make the Turing tuning table an
+H100 autotuner. Runtime precision and speed acceptance require the actual GPU.
+The FP32 public interface and checkpoint keys are unchanged; no experimental
+Hopper path is enabled by default. Start with a small grid and a fresh output:
+
+```bash
+# Cross-compilation checks code generation/resources, not numerical validity.
+python benchmarks/compile_compensated_targets.py --targets 90 --out hopper-codegen.json
+
+GATR_COMPENSATED_EXPERIMENTAL_HOPPER=1 python -m pytest -q \
+  tests/gatr/primitives/test_compensated_backward_runtime.py \
+  tests/gatr/primitives/test_compensated_word_runtime.py \
+  tests/gatr/primitives/test_guarded_forward_reuse_runtime.py
+
+CUDA_VISIBLE_DEVICES=0 python benchmarks/benchmark_abgatr_reproducibility.py \
+  --native-root /path/to/pristine-gatr --application-root /path/to/VASCUL-AID \
+  --out /path/to/h100-sm90-probe --tokens 5000 10000 --widths 16 \
+  --experimental-hopper --require-custom-attention --trace
+```
+
+`--trace` collects a diagnostic CPU/CUDA trace after timing in **each arm**;
+its overhead is excluded from the reported samples. The worker saves
+`trace/trace.json`, `operators.csv` and `kernels.csv` beneath each cell. Existing
+graph replay is preserved and checked during profiling. Return `experiment.json`,
+`results.json` and each candidate's `result.json`/`precision.json` plus trace
+summaries to distinguish kernel execution from numerical/resource fallbacks.
+Only precision-passing results count; a failure is retained as `precision_failed`
+and is not retried under a different precision criterion.
 
 Defaults are FP32; 1k, 5k, 10k and 15k anchors **per geometry/domain pool**;
 8/32, 16/64 and 32/128 MV/scalar channels; three warmups and 15 measured steps.

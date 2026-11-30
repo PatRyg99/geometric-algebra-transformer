@@ -49,6 +49,8 @@ def test_medians_means_and_peak_memory_are_distinct_metrics():
             peak_reserved_bytes=reserved * 1024**3,
             checkpoint_blocks=True,
             runtime_stack_supported=True,
+            runtime_statistics=dict(compensated=dict(compensated_backward=3, cached_forward=2)),
+            library_graph_statistics=dict(captured_records=5),
         )
 
     pairs = [
@@ -64,11 +66,16 @@ def test_medians_means_and_peak_memory_are_distinct_metrics():
     assert row["optimized_peak_reserved_gib"] == 9
     assert row["scalar_channels"] == 64 and row["measured_steps"] == 6
     assert row["checkpointed"] is True
+    assert row["optimized_attention_forward_calls"] == 4
+    assert row["optimized_attention_backward_calls"] == 6
+    assert row["optimized_library_graph_records"] == 10
+    assert row["optimized_native_platform_calls"] == 0
 
 
 def test_inherited_experimental_flags_do_not_change_preset(monkeypatch):
     monkeypatch.setenv("GATR_COMPENSATED_STREAMING_LSE_ADJOINT", "0")
     monkeypatch.setenv("GATR_RESEARCH_UNVALIDATED", "1")
+    monkeypatch.setenv("GATR_COMPENSATED_EXPERIMENTAL_HOPPER", "1")
     env = bench.environment(
         SimpleNamespace(
             cache_probabilities=False,
@@ -79,6 +86,7 @@ def test_inherited_experimental_flags_do_not_change_preset(monkeypatch):
     )
     assert "GATR_RESEARCH_UNVALIDATED" not in env
     assert "GATR_COMPENSATED_STREAMING_LSE_ADJOINT" not in env
+    assert "GATR_COMPENSATED_EXPERIMENTAL_HOPPER" not in env
     assert env["GATR_COMPENSATED_CACHE"] == "0"
 
 
@@ -96,7 +104,7 @@ def test_plotting_works_without_cuda_and_keeps_oom_as_missing_data(tmp_path):
                 mv_channels=8,
                 scalar_channels=32,
                 status="measured",
-                checkpointed=False,
+                checkpointed=True,
                 native_median_ms=4.0,
                 optimized_median_ms=2.0,
                 median_speedup=2.0,
@@ -105,6 +113,7 @@ def test_plotting_works_without_cuda_and_keeps_oom_as_missing_data(tmp_path):
                 native_peak_reserved_gib=2.0,
                 optimized_peak_allocated_gib=3.0,
                 optimized_peak_reserved_gib=4.0,
+                optimized_stack_supported=False,
             ),
             dict(tokens=15000, mv_channels=8, scalar_channels=32, status="oom", checkpointed=True),
         ],
@@ -113,6 +122,7 @@ def test_plotting_works_without_cuda_and_keeps_oom_as_missing_data(tmp_path):
     assert (tmp_path / "median-speedup.png").is_file()
     assert (tmp_path / "peak-vram.svg").is_file()
     assert "oom" in (tmp_path / "report.html").read_text()
+    assert "Custom attention unavailable in 1/1" in (tmp_path / "report.html").read_text()
     with (tmp_path / "summary.csv").open() as stream:
         rows = list(csv.DictReader(stream))
     missing = next(row for row in rows if row["tokens"] == "15000")
@@ -150,3 +160,46 @@ def test_worker_archive_roots_cannot_overwrite_another_cell(tmp_path, monkeypatc
         assert bench.run_case(args, {}, n, w)["status"] == "oom"
     roots = [command[command.index("--tensor-archive-root") + 1] for command in commands]
     assert len(set(roots)) == 3
+
+
+@pytest.mark.parametrize("ampere", [False, True])
+def test_h100_preflight_explains_native_fallback_even_with_ampere_flag(ampere):
+    gpu = dict(capability=[9, 0], compensated_attention_eligible=False, fused_cuda_eligible=False)
+    messages = " ".join(bench.dispatch_messages(gpu, "float32", ampere))
+    assert "SM90 (Hopper) is excluded" in messages
+    assert "including with --experimental-ampere" in messages
+    assert "MLP CUDA graphs are inactive" in messages
+
+
+def test_eligible_hardware_is_not_a_numerical_validation_claim():
+    gpu = dict(capability=[7, 5], compensated_attention_eligible=True, fused_cuda_eligible=True)
+    messages = " ".join(bench.dispatch_messages(gpu, "float32", False))
+    assert "eligible" in messages and "guards still apply" in messages
+    assert "fallback" not in messages
+    messages = " ".join(bench.dispatch_messages(gpu, "bfloat16", False))
+    assert "BF16 uses native attention" in messages
+
+
+def test_ampere_missing_opt_in_is_distinct_from_wrong_software_stack():
+    gpu = dict(capability=[8, 0], compensated_attention_eligible=False, fused_cuda_eligible=False)
+    assert "requires --experimental-ampere" in " ".join(
+        bench.dispatch_messages(gpu, "float32", False)
+    )
+    assert "software version" in " ".join(bench.dispatch_messages(gpu, "float32", True))
+
+
+def test_hopper_requires_explicit_flag_and_reports_unvalidated_status():
+    args = SimpleNamespace(
+        cache_probabilities=True,
+        memory_budget_gb=48,
+        cache_graph_fraction=1 / 12,
+        experimental_ampere=False,
+        experimental_hopper=True,
+    )
+    env = bench.environment(args)
+    assert env["GATR_COMPENSATED_EXPERIMENTAL_HOPPER"] == "1"
+    assert "GATR_COMPENSATED_EXPERIMENTAL_AMPERE" not in env
+    gpu = dict(capability=[9, 0], compensated_attention_eligible=True, fused_cuda_eligible=False)
+    messages = " ".join(bench.dispatch_messages(gpu, "float32", False, True))
+    assert "H100 runtime precision/speed validation is pending" in messages
+    assert "MLP CUDA graphs are inactive" in messages

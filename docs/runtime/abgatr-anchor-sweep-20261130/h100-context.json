@@ -1,0 +1,60 @@
+{
+  "gpu": {
+    "name": "NVIDIA H100",
+    "capability": [
+      9,
+      0
+    ],
+    "total_bytes": 99963305984,
+    "torch": "2.5.1+cu124",
+    "cuda": "12.4",
+    "driver": "620.70.06",
+    "cudnn": 90100,
+    "bf16_hardware": true,
+    "versions": {
+      "triton": "3.1.0",
+      "xformers": "0.0.29.post1",
+      "nvidia-cublas-cu12": "12.4.5.8",
+      "lab-gatr": "0.6.0",
+      "pytorch-lightning": "2.6.0",
+      "torch-geometric": "2.5.3",
+      "torch-scatter": "2.1.2+pt25cu124",
+      "torch-cluster": "1.6.3+pt25cu124",
+      "dgl": null,
+      "einops": "0.8.1",
+      "opt-einsum": "3.4.0",
+      "numpy": "1.25.2",
+      "matplotlib": "3.9.1"
+    }
+  },
+  "optimized_revision": "95469223518d1b8dce846679d0fa1991bfc53dbe",
+  "native_revision": "6afc26f26b8fcf51136ae8c1d264a36e14b6e497",
+  "settings": {
+    "tokens": [
+      1000,
+      5000,
+      10000,
+      15000
+    ],
+    "widths": [
+      8,
+      16,
+      32
+    ],
+    "repeats": 15,
+    "warmup": 3,
+    "trials": 1,
+    "data_variants": 1,
+    "dtype": "float32",
+    "cache_probabilities": true,
+    "application_runtime_optimizations": true,
+    "application_cuda_graphs": true,
+    "checkpoint": "auto",
+    "experimental_ampere": false,
+    "memory_budget_gb": 48,
+    "cache_reserve_mb": 8192,
+    "cache_graph_fraction": 0.08333333333333333,
+    "cpu_cores": null
+  },
+  "note": "User-supplied aggregate results: precision_passed flags are reported by the remote controller. Per-tensor H100 archives and worker counters were not supplied."
+}

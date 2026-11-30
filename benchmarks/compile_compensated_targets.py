@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Compile compensated FP32 kernels for Ampere without executing them.
+"""Compile compensated FP32 kernels for Ampere/Hopper without executing them.
 
 This checks code generation and shared-memory limits, not precision or speed.
-Use profile_library_training.py --experimental-ampere on the actual GPU next.
+Use profile_library_training.py --experimental-ampere on SM80/86, or
+benchmark_abgatr_reproducibility.py --experimental-hopper on SM90 next.
 """
 import argparse
 import hashlib
+import inspect
 import json
 import sys
 from pathlib import Path
@@ -27,7 +29,7 @@ from gatr.primitives._streaming_word_forward import _forward
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--out", type=Path, required=True)
-    p.add_argument("--targets", nargs="+", type=int, choices=(80, 86), default=[80, 86])
+    p.add_argument("--targets", nargs="+", type=int, choices=(80, 86, 90), default=[80, 86])
     a = p.parse_args()
     a.out.parent.mkdir(parents=True, exist_ok=True)
     rows = []
@@ -35,13 +37,24 @@ def main():
     def build(target, width, role, function, signature, constants, warps=4, stages=1, fusion=True):
         row = dict(target=target, width=width, role=role, executed=False)
         try:
+            # Keep new constexpr/default operands synchronized with the real
+            # launch rather than reporting a stale harness assertion as a
+            # target compiler failure.
+            defaults = {
+                name: parameter.default
+                for name, parameter in inspect.signature(function.fn).parameters.items()
+                if parameter.default is not inspect.Parameter.empty and name not in signature
+            }
+            constants = {**defaults, **constants}
             assert set(function.arg_names) == set(signature) | set(constants)
             obj = triton.compile(
                 ASTSource(function, signature, constants),
                 target=GPUTarget("cuda", target, 32),
                 options=dict(num_warps=warps, num_stages=stages, enable_fp_fusion=fusion),
             )
-            limit = 163840 if target == 80 else 101376
+            # NVIDIA Hopper tuning guide: 227 KiB maximum shared memory/block.
+            # https://docs.nvidia.com/cuda/hopper-tuning-guide/index.html
+            limit = {80: 163840, 86: 101376, 90: 227 * 1024}[target]
             row.update(
                 status="compiled",
                 shared_bytes=obj.metadata.shared,
@@ -210,7 +223,7 @@ def main():
                 dict(N=total, F=dv, BF=bf, NP=np, BP=triton.next_power_of_2(np), BT=16),
                 fusion=False,
             )
-    if any(row["status"] != "compiled" for row in rows):
+    if any(row["status"] != "compiled" or not row.get("shared_fits", False) for row in rows):
         raise SystemExit(1)
 
 

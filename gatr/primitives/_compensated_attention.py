@@ -57,6 +57,7 @@ _COUNTS = Counter()
 
 
 _EXPERIMENTAL_AMPERE = os.environ.get("GATR_COMPENSATED_EXPERIMENTAL_AMPERE", "0") == "1"
+_EXPERIMENTAL_HOPPER = os.environ.get("GATR_COMPENSATED_EXPERIMENTAL_HOPPER", "0") == "1"
 
 
 @lru_cache(None)
@@ -72,10 +73,28 @@ def _ampere_stack(device):
         return False
 
 
+@lru_cache(None)
+def _hopper_stack(device):
+    try:
+        return (
+            device.type == "cuda"
+            and version("triton") == "3.1.0"
+            and torch.__version__.split("+", 1)[0] == "2.5.1"
+            and torch.cuda.get_device_capability(device) == (9, 0)
+        )
+    except PackageNotFoundError:
+        return False
+
+
 def _supported(device):
-    # Ampere is an explicit profiling opt-in, not a hardware validation claim.
+    # Nonlocal architectures require separate profiling opt-ins, not a
+    # hardware validation claim. SM75-only fused/graph gates remain unchanged.
     # BF16 still uses the native path through the public layout/dtype checks.
-    return _supported_turing(device) or (_EXPERIMENTAL_AMPERE and _ampere_stack(device))
+    return (
+        _supported_turing(device)
+        or (_EXPERIMENTAL_AMPERE and _ampere_stack(device))
+        or (_EXPERIMENTAL_HOPPER and _hopper_stack(device))
+    )
 
 
 def runtime_statistics(reset=False):

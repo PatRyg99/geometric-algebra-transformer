@@ -1,0 +1,378 @@
+[
+  {
+    "tokens": 1000,
+    "mv_channels": 8,
+    "scalar_channels": 32,
+    "checkpointed": false,
+    "attention_counts": {
+      "native_size": 300
+    },
+    "library_graph_statistics": {
+      "captured_records": 15,
+      "forward_replays": 300,
+      "algebra": {
+        "native_order_graph_records": 15,
+        "native_order_graph_backward": 300
+      },
+      "engine": {
+        "batched_input_copies": 520,
+        "removed_copy_launches": 820
+      }
+    },
+    "streaming_adjoint": {},
+    "pga_forward_graph_records": 0,
+    "custom_forward_calls": 0,
+    "compensated_backward_calls": 0
+  },
+  {
+    "tokens": 1000,
+    "mv_channels": 16,
+    "scalar_channels": 64,
+    "checkpointed": false,
+    "attention_counts": {
+      "native_size": 300
+    },
+    "library_graph_statistics": {
+      "captured_records": 15,
+      "forward_replays": 300,
+      "algebra": {
+        "native_order_graph_records": 15,
+        "native_order_graph_backward": 300
+      },
+      "engine": {
+        "batched_input_copies": 520,
+        "removed_copy_launches": 820
+      }
+    },
+    "streaming_adjoint": {},
+    "pga_forward_graph_records": 0,
+    "custom_forward_calls": 0,
+    "compensated_backward_calls": 0
+  },
+  {
+    "tokens": 1000,
+    "mv_channels": 32,
+    "scalar_channels": 128,
+    "checkpointed": false,
+    "attention_counts": {
+      "native_size": 300
+    },
+    "library_graph_statistics": {
+      "captured_records": 15,
+      "forward_replays": 300,
+      "algebra": {
+        "native_order_graph_records": 15,
+        "native_order_graph_backward": 300
+      },
+      "engine": {
+        "batched_input_copies": 520,
+        "removed_copy_launches": 820
+      }
+    },
+    "streaming_adjoint": {},
+    "pga_forward_graph_records": 0,
+    "custom_forward_calls": 0,
+    "compensated_backward_calls": 0
+  },
+  {
+    "tokens": 5000,
+    "mv_channels": 8,
+    "scalar_channels": 32,
+    "checkpointed": false,
+    "attention_counts": {
+      "centered_forward": 112,
+      "cached_forward": 112,
+      "native_forward": 188,
+      "signal_budget_checks": 300,
+      "distribution_guard_checks": 188,
+      "key_translation_conserved": 300,
+      "compensated_backward": 300,
+      "cached_compensated_backward": 112
+    },
+    "library_graph_statistics": {
+      "captured_records": 15,
+      "forward_replays": 300,
+      "algebra": {
+        "native_order_forward_records": 15,
+        "native_order_graph_records": 15,
+        "native_order_graph_backward": 300
+      },
+      "engine": {
+        "batched_input_copies": 520,
+        "removed_copy_launches": 820
+      }
+    },
+    "streaming_adjoint": {},
+    "pga_forward_graph_records": 15,
+    "custom_forward_calls": 112,
+    "compensated_backward_calls": 300
+  },
+  {
+    "tokens": 5000,
+    "mv_channels": 16,
+    "scalar_channels": 64,
+    "checkpointed": false,
+    "attention_counts": {
+      "centered_forward": 298,
+      "cached_forward": 261,
+      "native_forward": 2,
+      "signal_budget_checks": 300,
+      "key_translation_conserved": 300,
+      "value_translation_conserved": 300,
+      "compensated_backward": 300,
+      "cached_compensated_backward": 261,
+      "distribution_guard_checks": 39,
+      "centered_streaming_forward": 37
+    },
+    "library_graph_statistics": {
+      "captured_records": 15,
+      "forward_replays": 300,
+      "algebra": {
+        "native_order_forward_records": 15,
+        "native_order_graph_records": 15,
+        "native_order_graph_backward": 300
+      },
+      "engine": {
+        "batched_input_copies": 520,
+        "removed_copy_launches": 820
+      }
+    },
+    "streaming_adjoint": {},
+    "pga_forward_graph_records": 15,
+    "custom_forward_calls": 298,
+    "compensated_backward_calls": 300
+  },
+  {
+    "tokens": 5000,
+    "mv_channels": 32,
+    "scalar_channels": 128,
+    "checkpointed": false,
+    "attention_counts": {
+      "native_forward": 300,
+      "signal_budget_checks": 300,
+      "distribution_guard_checks": 300,
+      "key_translation_conserved": 300,
+      "compensated_backward": 300
+    },
+    "library_graph_statistics": {
+      "captured_records": 15,
+      "forward_replays": 300,
+      "algebra": {
+        "native_order_forward_records": 5,
+        "native_order_graph_records": 15,
+        "native_order_graph_backward": 300
+      },
+      "engine": {
+        "batched_input_copies": 520,
+        "removed_copy_launches": 820
+      }
+    },
+    "streaming_adjoint": {},
+    "pga_forward_graph_records": 5,
+    "custom_forward_calls": 0,
+    "compensated_backward_calls": 300
+  },
+  {
+    "tokens": 10000,
+    "mv_channels": 8,
+    "scalar_channels": 32,
+    "checkpointed": false,
+    "attention_counts": {
+      "centered_forward": 69,
+      "centered_streaming_forward": 69,
+      "native_forward": 231,
+      "signal_budget_checks": 300,
+      "distribution_guard_checks": 300,
+      "key_translation_conserved": 300,
+      "compensated_backward": 300
+    },
+    "library_graph_statistics": {
+      "captured_records": 15,
+      "forward_replays": 300,
+      "algebra": {
+        "native_order_forward_records": 15,
+        "native_order_graph_records": 15,
+        "native_order_graph_backward": 300
+      },
+      "engine": {
+        "batched_input_copies": 520,
+        "removed_copy_launches": 820
+      }
+    },
+    "streaming_adjoint": {},
+    "pga_forward_graph_records": 15,
+    "custom_forward_calls": 69,
+    "compensated_backward_calls": 300
+  },
+  {
+    "tokens": 10000,
+    "mv_channels": 16,
+    "scalar_channels": 64,
+    "checkpointed": false,
+    "attention_counts": {
+      "centered_forward": 294,
+      "centered_streaming_forward": 294,
+      "native_forward": 6,
+      "signal_budget_checks": 300,
+      "distribution_guard_checks": 300,
+      "key_translation_conserved": 300,
+      "value_translation_conserved": 300,
+      "compensated_backward": 300
+    },
+    "library_graph_statistics": {
+      "captured_records": 15,
+      "forward_replays": 300,
+      "algebra": {
+        "native_order_forward_records": 5,
+        "native_order_graph_records": 15,
+        "native_order_graph_backward": 300
+      },
+      "engine": {
+        "batched_input_copies": 520,
+        "removed_copy_launches": 820
+      }
+    },
+    "streaming_adjoint": {
+      "forward_calls": 274,
+      "saved_linear_bytes": 11612160000,
+      "backward_regions": 448,
+      "reused_forward_distribution_guards": 448,
+      "avoided_probability_matrix_bytes": 716800000000,
+      "avoided_probability_matrix_traffic_bytes": 1433600000000
+    },
+    "pga_forward_graph_records": 5,
+    "custom_forward_calls": 294,
+    "compensated_backward_calls": 300
+  },
+  {
+    "tokens": 10000,
+    "mv_channels": 32,
+    "scalar_channels": 128,
+    "checkpointed": true,
+    "attention_counts": {
+      "native_forward": 580,
+      "signal_budget_checks": 300,
+      "distribution_guard_checks": 300,
+      "key_translation_conserved": 300,
+      "compensated_backward": 300
+    },
+    "library_graph_statistics": {
+      "captured_records": 9,
+      "forward_replays": 180,
+      "algebra": {
+        "native_order_graph_records": 9,
+        "native_order_graph_backward": 100
+      },
+      "engine": {
+        "batched_input_copies": 200,
+        "removed_copy_launches": 380,
+        "native_pga_workspace_fallback": 400
+      }
+    },
+    "streaming_adjoint": {},
+    "pga_forward_graph_records": 0,
+    "custom_forward_calls": 0,
+    "compensated_backward_calls": 300
+  },
+  {
+    "tokens": 15000,
+    "mv_channels": 8,
+    "scalar_channels": 32,
+    "checkpointed": false,
+    "attention_counts": {
+      "centered_forward": 46,
+      "centered_streaming_forward": 46,
+      "native_workspace": 20,
+      "native_forward": 234,
+      "signal_budget_checks": 280,
+      "distribution_guard_checks": 280,
+      "key_translation_conserved": 280,
+      "compensated_backward": 280
+    },
+    "library_graph_statistics": {
+      "captured_records": 15,
+      "forward_replays": 300,
+      "algebra": {
+        "native_order_graph_records": 15,
+        "native_order_graph_backward": 300
+      },
+      "engine": {
+        "batched_input_copies": 520,
+        "removed_copy_launches": 820
+      }
+    },
+    "streaming_adjoint": {},
+    "pga_forward_graph_records": 0,
+    "custom_forward_calls": 46,
+    "compensated_backward_calls": 280
+  },
+  {
+    "tokens": 15000,
+    "mv_channels": 16,
+    "scalar_channels": 64,
+    "checkpointed": false,
+    "attention_counts": {
+      "centered_forward": 107,
+      "centered_streaming_forward": 107,
+      "native_workspace": 20,
+      "native_forward": 173,
+      "signal_budget_checks": 280,
+      "distribution_guard_checks": 280,
+      "key_translation_conserved": 274,
+      "value_translation_conserved": 274,
+      "compensated_backward": 274,
+      "native_oom": 6,
+      "native_recompute_forward": 2
+    },
+    "library_graph_statistics": {
+      "captured_records": 5,
+      "forward_replays": 100,
+      "algebra": {
+        "native_order_graph_records": 5,
+        "native_order_graph_backward": 100
+      },
+      "engine": {
+        "batched_input_copies": 120,
+        "removed_copy_launches": 220,
+        "native_pga_workspace_fallback": 200
+      }
+    },
+    "streaming_adjoint": {
+      "forward_calls": 107,
+      "saved_linear_bytes": 5676480000,
+      "backward_regions": 144,
+      "reused_forward_distribution_guards": 144,
+      "avoided_probability_matrix_bytes": 518400000000,
+      "avoided_probability_matrix_traffic_bytes": 1036800000000
+    },
+    "pga_forward_graph_records": 0,
+    "custom_forward_calls": 107,
+    "compensated_backward_calls": 274
+  },
+  {
+    "tokens": 15000,
+    "mv_channels": 32,
+    "scalar_channels": 128,
+    "checkpointed": true,
+    "attention_counts": {
+      "native_forward": 540,
+      "native_workspace": 40,
+      "signal_budget_checks": 280,
+      "distribution_guard_checks": 280,
+      "key_translation_conserved": 280,
+      "compensated_backward": 280
+    },
+    "library_graph_statistics": {
+      "captured_records": 0,
+      "forward_replays": 0,
+      "algebra": {},
+      "engine": {
+        "native_pga_workspace_fallback": 580
+      }
+    },
+    "streaming_adjoint": {},
+    "pga_forward_graph_records": 0,
+    "custom_forward_calls": 0,
+    "compensated_backward_calls": 280
+  }
+]

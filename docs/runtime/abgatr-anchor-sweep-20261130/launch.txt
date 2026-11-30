@@ -1,0 +1,1 @@
+/home/rygielpt/miniconda3/envs/vascul-aid/bin/python benchmarks/benchmark_abgatr_reproducibility.py --native-root /tmp/gatr-kernels-20261128/native --application-root /home/rygielpt/VASCUL-AID --out /tmp/gatr-kernels-20261128/abgatr-followup/reproducibility-20261130/full-grid --cpu-cores 28,29

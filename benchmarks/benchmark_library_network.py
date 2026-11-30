@@ -533,6 +533,8 @@ def worker(a):
             cache_memory_budget_mb=comp._CACHE_MEMORY_MB,
             runtime_stack_supported=comp._supported(torch.device("cuda")),
             experimental_ampere_requested=comp._EXPERIMENTAL_AMPERE,
+            experimental_hopper_requested=comp._EXPERIMENTAL_HOPPER,
+            hopper_runtime_validation="Experimental SM90: no local runtime validation; this run must pass every precision check",
             ampere_runtime_validation="Pending user hardware validation; opt-in results are valid only when this run passes every precision check",
         )
         for module_name, key in (

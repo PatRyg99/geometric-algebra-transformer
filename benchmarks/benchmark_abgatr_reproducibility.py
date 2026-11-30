@@ -90,6 +90,8 @@ def environment(args):
     )
     if args.experimental_ampere:
         env["GATR_COMPENSATED_EXPERIMENTAL_AMPERE"] = "1"
+    if getattr(args, "experimental_hopper", False):
+        env["GATR_COMPENSATED_EXPERIMENTAL_HOPPER"] = "1"
     return env
 
 
@@ -97,6 +99,9 @@ def gpu_info(env):
     code = """
 import importlib.metadata as m, json, torch, sys, subprocess
 if not torch.cuda.is_available(): raise SystemExit('A CUDA GPU is required')
+sys.path.insert(0, sys.argv[1])
+from gatr.primitives import _compensated_attention as comp
+from gatr.utils import fused_cuda
 p=torch.cuda.get_device_properties(0)
 versions={}
 for name in ('triton','xformers','nvidia-cublas-cu12','lab-gatr','pytorch-lightning','torch-geometric',
@@ -108,12 +113,50 @@ except (OSError,subprocess.SubprocessError): driver=None
 print(json.dumps(dict(name=p.name,capability=[p.major,p.minor],total_bytes=p.total_memory,
     uuid=str(getattr(p,'uuid','unknown')),torch=torch.__version__,cuda=torch.version.cuda,
     python=sys.version,driver=driver,cudnn=torch.backends.cudnn.version(),
+    compensated_attention_eligible=comp._supported(torch.device('cuda')),
+    fused_cuda_eligible=fused_cuda._supported(torch.device('cuda')),
     bf16_hardware=torch.cuda.is_bf16_supported(including_emulation=False),versions=versions)))
 """
     result = subprocess.run(
-        [sys.executable, "-c", code], env=env, capture_output=True, text=True, check=True
+        [sys.executable, "-c", code, str(ROOT)],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=True,
     )
     return json.loads(result.stdout.strip().splitlines()[-1])
+
+
+def dispatch_messages(gpu, dtype, experimental_ampere, experimental_hopper=False):
+    """Describe actual gates, without treating eligibility as numerical validation."""
+    messages = []
+    if dtype != "float32":
+        messages.append("BF16 uses native attention; compensated FP32 kernels are inactive.")
+    elif gpu.get("compensated_attention_eligible"):
+        messages.append(
+            "Compensated FP32 attention is eligible; shape/range/memory guards still apply."
+        )
+        if tuple(gpu["capability"]) == (9, 0):
+            messages.append(
+                "Experimental SM90 path: H100 runtime precision/speed validation is pending."
+            )
+    else:
+        capability = tuple(gpu["capability"])
+        if capability == (9, 0):
+            reason = (
+                "SM90 (Hopper) is excluded, including with --experimental-ampere; "
+                "use --experimental-hopper for unvalidated hardware testing"
+                if not experimental_hopper
+                else "experimental SM90 requires the pinned Torch 2.5.1/Triton 3.1.0 stack"
+            )
+        elif capability in ((8, 0), (8, 6)) and not experimental_ampere:
+            reason = "SM80/86 requires --experimental-ampere and the pinned software stack"
+        else:
+            reason = "device or software version is outside the supported kernel gates"
+        messages.append(f"Native attention fallback: {reason}.")
+    if not gpu.get("fused_cuda_eligible"):
+        messages.append("SM75 fused kernels and library MLP CUDA graphs are inactive.")
+    return messages
 
 
 def matched_attempts(run_pair, policy):
@@ -169,6 +212,25 @@ def summarize(pairs, tokens, width, args):
     )
     row["optimized_probability_cache_active"] = any(
         p[1].get("compensated_cache_active", False) for p in pairs
+    )
+    # Observed calls include validation, warmup and checkpoint recomputation.
+    # They are not timed-step counts or time fractions.
+    for label, keys in (
+        (
+            "optimized_attention_forward_calls",
+            ("cached_forward", "streaming_forward", "centered_streaming_forward"),
+        ),
+        ("optimized_attention_backward_calls", ("compensated_backward",)),
+        ("optimized_native_platform_calls", ("native_platform",)),
+        ("optimized_native_workspace_calls", ("native_workspace",)),
+    ):
+        row[label] = sum(
+            p[1].get("runtime_statistics", {}).get("compensated", {}).get(key, 0)
+            for p in pairs
+            for key in keys
+        )
+    row["optimized_library_graph_records"] = sum(
+        p[1].get("library_graph_statistics", {}).get("captured_records", 0) for p in pairs
     )
     return row
 
@@ -238,6 +300,8 @@ def run_case(args, env, tokens, width):
                     command.append("--application-cuda-graphs")
                 if checkpointed:
                     command.append("--checkpoint-blocks")
+                if getattr(args, "trace", False):
+                    command.append("--trace")
                 child_env = dict(
                     env,
                     GATR_COMPENSATED_CACHE_RESERVE_MB=str(
@@ -383,6 +447,9 @@ def render(out):
                     for n in tokens
                 ]
                 axis.plot(tokens, values, style, marker="o", color=color, label=f"{side} {memory}")
+                for n, value in zip(tokens, values):
+                    if rows.get(n, {}).get("status") == "measured" and rows[n]["checkpointed"]:
+                        axis.plot(n, value, marker="*", ms=11, color=color)
         axis.axhline(gpu["total_bytes"] / 1024**3, color="#b24a24", ls=":", label="GPU capacity")
         axis.set(
             xticks=tokens,
@@ -397,7 +464,7 @@ def render(out):
     figure.text(
         0.5,
         0.01,
-        "Allocated/reserved peaks cover timed training after warmup; CUDA context and non-PyTorch allocations are excluded.",
+        "★ checkpointed on BOTH sides. Timed PyTorch peaks after warmup; CUDA context and external allocations excluded.",
         ha="center",
         fontsize=9,
     )
@@ -421,6 +488,10 @@ def render(out):
         "optimized_peak_allocated_gib",
         "native_peak_reserved_gib",
         "optimized_peak_reserved_gib",
+        "optimized_stack_supported",
+        "optimized_attention_forward_calls",
+        "optimized_attention_backward_calls",
+        "optimized_library_graph_records",
     )
 
     def cell(value):
@@ -438,10 +509,21 @@ def render(out):
         )
         + "</table>"
     )
+    measured = [row for row in records if row.get("status") == "measured"]
+    unsupported = sum(row.get("optimized_stack_supported") is False for row in measured)
+    backend_note = (
+        f"<p><strong>Custom attention unavailable in {unsupported}/{len(measured)} measured cases. "
+        "These cases measure the native hardware/software fallback, not the custom attention kernels. "
+        "The existing --experimental-ampere flag admits SM80/86 only; it does not admit H100/SM90.</strong></p>"
+        if unsupported
+        else ""
+    )
     (out / "report.html").write_text(
         '<!doctype html><meta charset="utf-8"><title>AB-GATr reproducibility</title><style>body{font:16px system-ui;margin:30px}img{max-width:100%}table{border-collapse:collapse;font-size:12px;display:block;overflow:auto}th,td{padding:7px;border:1px solid #ddd}</style>'
+        + backend_note
         + f"<h1>AB-GATr reproducibility — {html.escape(gpu['name'])}</h1><p>Regular AB-GATr; prepared synthetic inputs; zero extra queries; scalar channels = 4× MV. Timings include zero_grad, forward, losses, backward and Adam. Data loading, anchor selection, radius-graph construction and compilation/capture warmup are excluded. Both arms use identical runtime/graph settings. Only precision-passing cases are plotted. Pointwise output, gradient and final checkpoint/Adam checks use PyTorch dtype defaults. This sweep checks initial/final states; it does not compare every optimizer update.</p><p>Cache requested: {settings['cache_probabilities']}. Intervals in JSON are within-run unpaired bootstraps, not cross-machine uncertainty. Checkpointing is matched on both sides and marked with a star.</p><img src='median-speedup.svg'><img src='peak-vram.svg'>"
         + table
+        + "<p>Observed custom-kernel calls include warmup, validation and checkpoint recomputation; they are not fractions of measured time. A precision-passing native fallback does not validate the custom kernels on that GPU.</p>"
         + "<p><a href='summary.csv'>CSV</a> · <a href='results.json'>JSON</a> · <a href='experiment.json'>Hardware, versions, source fingerprints and settings</a></p>"
     )
 
@@ -467,6 +549,21 @@ def main():
     p.add_argument("--application-cuda-graphs", action=argparse.BooleanOptionalAction, default=True)
     p.add_argument("--checkpoint", choices=("auto", "always", "never"), default="auto")
     p.add_argument("--experimental-ampere", action="store_true")
+    p.add_argument(
+        "--experimental-hopper",
+        action="store_true",
+        help="Opt in to unvalidated SM90 compensated FP32 attention; independent of the SM80/86 flag",
+    )
+    p.add_argument(
+        "--trace",
+        action="store_true",
+        help="Record diagnostic CPU/CUDA traces after timed samples in both arms",
+    )
+    p.add_argument(
+        "--require-custom-attention",
+        action="store_true",
+        help="Refuse platform/dtype fallback comparisons; per-call shape/range/memory guards still apply",
+    )
     p.add_argument("--memory-budget-gb", type=float, default=48)
     p.add_argument("--cache-reserve-mb", type=int, default=8192)
     p.add_argument("--cache-graph-fraction", type=float, default=1 / 12)
@@ -520,10 +617,15 @@ def main():
     )
     if args.dtype == "bfloat16" and not gpu["bf16_hardware"]:
         p.error("Native BF16 attention needs Ampere-or-newer hardware")
-    if gpu["capability"] in ([8, 0], [8, 6]) and not args.experimental_ampere:
-        print(
-            "Ampere experimental kernels are off; use --experimental-ampere to validate them.",
-            flush=True,
+    for message in dispatch_messages(
+        gpu, args.dtype, args.experimental_ampere, args.experimental_hopper
+    ):
+        print(message, flush=True)
+    if args.require_custom_attention and (
+        args.dtype != "float32" or not gpu["compensated_attention_eligible"]
+    ):
+        p.error(
+            "--require-custom-attention: custom FP32 attention is unavailable on this device/stack"
         )
     settings = {
         key: value for key, value in vars(args).items() if key not in ("out", "resume", "plot_only")

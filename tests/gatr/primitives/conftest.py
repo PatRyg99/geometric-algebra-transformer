@@ -5,11 +5,14 @@ import torch
 
 @pytest.fixture(params=("streaming", "cached"))
 def guarded_precision(request, monkeypatch):
-    if not torch.cuda.is_available() or torch.cuda.get_device_capability() != (7, 5):
-        pytest.skip("Forward strategies validated on SM75")
+    if not torch.cuda.is_available():
+        pytest.skip("CUDA required")
     from gatr.primitives import _compensated_attention as comp
     from gatr.primitives import _compensated_word_attention as word
     from gatr.utils import fused_cuda
+
+    if torch.cuda.get_device_capability() != (7, 5) and not comp._supported(torch.device("cuda")):
+        pytest.skip("Non-SM75 qualification requires its explicit experimental platform opt-in")
 
     precision = torch.get_float32_matmul_precision()
     tf32 = torch.backends.cuda.matmul.allow_tf32

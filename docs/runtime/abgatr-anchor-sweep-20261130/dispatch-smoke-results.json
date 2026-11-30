@@ -1,0 +1,41 @@
+[
+  {
+    "tokens": 5000,
+    "mv_channels": 16,
+    "scalar_channels": 64,
+    "dtype": "float32",
+    "status": "measured",
+    "precision_passed": true,
+    "cache_probabilities": true,
+    "checkpointed": false,
+    "trials": 1,
+    "measured_steps": 3,
+    "native_median_ms": 2022.045974,
+    "optimized_median_ms": 592.861938,
+    "median_speedup": 3.4106523701307334,
+    "mean_speedup": 3.382716976534915,
+    "native_mean_ms": 2020.3694366666666,
+    "optimized_mean_ms": 597.262334,
+    "median_ci95": [
+      3.310506909521969,
+      3.4291229853298497
+    ],
+    "native_peak_allocated_gib": 6.540394306182861,
+    "native_peak_reserved_gib": 7.412109375,
+    "native_forward_ms": 459.3736877441406,
+    "native_backward_ms": 1554.928466796875,
+    "native_optimizer_ms": 0.4944640100002289,
+    "optimized_peak_allocated_gib": 15.412055969238281,
+    "optimized_peak_reserved_gib": 17.3046875,
+    "optimized_forward_ms": 287.705078125,
+    "optimized_backward_ms": 291.5084533691406,
+    "optimized_optimizer_ms": 10.873215675354004,
+    "optimized_stack_supported": true,
+    "optimized_probability_cache_active": true,
+    "optimized_attention_forward_calls": 88,
+    "optimized_attention_backward_calls": 90,
+    "optimized_native_platform_calls": 0,
+    "optimized_native_workspace_calls": 0,
+    "optimized_library_graph_records": 15
+  }
+]

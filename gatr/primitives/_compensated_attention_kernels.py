@@ -1,4 +1,4 @@
-"""Opt-in normalized high/low Tensor Core attention kernels for validated SM75.
+"""High/low attention: validated SM75 and experimental SM80/86/90 opt-ins.
 
 External values and accumulation are FP32; products use three FP16 high/low
 terms in forward; validated adjoints may select fewer products. This is not
@@ -23,6 +23,7 @@ from ._compensated_attention_tuning import TABLE
 PACK_COUNTS = Counter()
 _PERSISTENT_ACCUMULATOR = os.environ.get("GATR_COMPENSATED_PERSISTENT_ACCUMULATOR", "1") == "1"
 _EXPERIMENTAL_AMPERE = os.environ.get("GATR_COMPENSATED_EXPERIMENTAL_AMPERE", "0") == "1"
+_EXPERIMENTAL_HOPPER = os.environ.get("GATR_COMPENSATED_EXPERIMENTAL_HOPPER", "0") == "1"
 
 
 def multiply(a, b, query_tokens=None, *, products=3):
@@ -67,8 +68,12 @@ def multiply(a, b, query_tokens=None, *, products=3):
         config = TABLE.get((tokens, width, role), config)
     bm, bn, bk, warps, stages, group, split = config
     # Triton 3.1's SM80/86 multistage conversion rejects packed-word MMA
-    # operands. Single-stage word loads avoid that compiler path.
-    if wa and _EXPERIMENTAL_AMPERE and torch.cuda.get_device_capability(ah.device)[0] == 8:
+    # operands. Single-stage word loads avoid that compiler path; the SM90
+    # experiment starts with the same conservative packed-word pipeline.
+    if wa and (
+        (_EXPERIMENTAL_AMPERE and torch.cuda.get_device_capability(ah.device)[0] == 8)
+        or (_EXPERIMENTAL_HOPPER and torch.cuda.get_device_capability(ah.device) == (9, 0))
+    ):
         stages = 1
     out = torch.empty((h, split, m, n), device=ah.device, dtype=torch.float32)
     _tuned_mm[(triton.cdiv(m, bm) * triton.cdiv(n, bn), h * split)](

@@ -19,8 +19,8 @@ TOL = dict(atol=1e-5, rtol=1.3e-6, equal_nan=True)
 def strict(monkeypatch):
     if not torch.cuda.is_available():
         pytest.skip("CUDA required")
-    if torch.cuda.get_device_capability() != (7, 5):
-        pytest.skip("Compensated backend is only validated on SM75")
+    if torch.cuda.get_device_capability() != (7, 5) and not comp._supported(torch.device("cuda")):
+        pytest.skip("Non-SM75 qualification requires its explicit experimental platform opt-in")
     old = torch.get_float32_matmul_precision()
     torch.set_float32_matmul_precision("highest")
     monkeypatch.setattr(comp, "_MIN_TOKENS", 1)

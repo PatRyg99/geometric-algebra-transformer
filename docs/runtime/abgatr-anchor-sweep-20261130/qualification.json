@@ -1,0 +1,55 @@
+{
+  "benchmark_orchestration_and_platform_tests_passed": 43,
+  "sm75_attention_tests_passed": 185,
+  "sm75_attention_test_seconds": 90.4,
+  "full_sweep_pointwise_checks_passed": 64620,
+  "full_sweep_cases": 12,
+  "full_sweep_steps_per_case": 15,
+  "new_entry_point_smoke_pointwise_checks_passed": 5385,
+  "new_entry_point_smoke_steps": 3,
+  "new_entry_point_smoke_custom_forward_calls": 88,
+  "new_entry_point_smoke_custom_backward_calls": 90,
+  "hopper_cross_compiled_cases": 52,
+  "hopper_runtime_tested": false,
+  "note": "All performance curves use the 15-step sweep at 9546922. The 3-step smoke checks orchestration, precision and tracing only; it is not a new performance qualification.",
+  "native_trace_replay": {
+    "application_graphs_before": {
+      "records": 9,
+      "forward_replays": 54,
+      "failed_layouts": 0
+    },
+    "application_graphs_after": {
+      "records": 9,
+      "forward_replays": 63,
+      "failed_layouts": 0
+    },
+    "library_graphs_before": {
+      "records": 0,
+      "forward_replays": 0
+    },
+    "library_graphs_after": {
+      "records": 0,
+      "forward_replays": 0
+    }
+  },
+  "candidate_trace_replay": {
+    "application_graphs_before": {
+      "records": 9,
+      "forward_replays": 54,
+      "failed_layouts": 0
+    },
+    "application_graphs_after": {
+      "records": 9,
+      "forward_replays": 63,
+      "failed_layouts": 0
+    },
+    "library_graphs_before": {
+      "records": 15,
+      "forward_replays": 90
+    },
+    "library_graphs_after": {
+      "records": 15,
+      "forward_replays": 105
+    }
+  }
+}
