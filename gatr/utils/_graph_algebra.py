@@ -71,6 +71,7 @@ def _native(kind, x, y):
         ):
             from gatr.primitives._bounded_pga_forward import evaluate
 
+            _OWNER.get()._bounded_pga_forward = True
             output, flags = evaluate(x, y, kind)
             FLAGS.get().append(flags.reshape(-1))
             _COUNTS["bounded_forward_calls"] += 1

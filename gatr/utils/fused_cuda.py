@@ -30,6 +30,9 @@ _HOPPER_PORTABLE = frozenset(
 
 _HOPPER_GRAPH_PGA = frozenset(("mlp_graph_sparse", "pga_native_order", "pga_native_order_eager"))
 _HOPPER_OWNED_PGA = frozenset(("gp_backward", "join_backward", "pga_guarded_forward"))
+_PORTABLE_OWNED_BACKWARD = frozenset(
+    ("mlp_graph_sparse", "pga_native_order", "gp_backward", "join_backward")
+)
 
 
 @lru_cache(None)
@@ -68,7 +71,8 @@ def _portable_hopper_supported(device):
 def _portable_cuda_supported(device):
     """Opt-in portable replay/layout kernels; arithmetic-specific gates stay separate.
 
-    SM86 (A40) and SM89 (L40) have compilation coverage, not runtime validation.
+    SM86/89 have scoped FP32 training qualification; see the portable PGA report.
+    SM80 remains experimental. Arithmetic-specific ownership gates apply below.
     """
     if _portable_hopper_supported(device):
         return True
@@ -85,6 +89,17 @@ def _portable_cuda_supported(device):
 
 
 def enabled(name, device):
+    if (
+        name in _PORTABLE_OWNED_BACKWARD
+        and name in _REQUESTED
+        and _portable_cuda_supported(device)
+        and not _portable_hopper_supported(device)
+    ):
+        if name == "mlp_graph_sparse":
+            return True
+        from ._graph_algebra import _OWNER
+
+        return _OWNER.get() is not None
     if name in _HOPPER_OWNED_PGA and name in _REQUESTED and _portable_hopper_supported(device):
         from ._graph_algebra import _OWNER
 

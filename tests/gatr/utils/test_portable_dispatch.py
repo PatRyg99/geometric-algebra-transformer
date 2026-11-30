@@ -5,7 +5,10 @@ from gatr.utils import fused_cuda
 
 
 @pytest.fixture(autouse=True)
-def reset_gate_cache():
+def reset_gate_cache(monkeypatch):
+    monkeypatch.setattr(fused_cuda, "_PORTABLE_EXPERIMENT", False)
+    monkeypatch.setattr(fused_cuda, "_AMPERE_EXPERIMENT", False)
+    monkeypatch.setattr(fused_cuda, "_HOPPER_EXPERIMENT", False)
     fused_cuda._supported.cache_clear()
     fused_cuda._portable_hopper_supported.cache_clear()
     fused_cuda._portable_cuda_supported.cache_clear()
@@ -86,3 +89,29 @@ def test_portable_opt_in_scope(monkeypatch, capability, opt_in):
     monkeypatch.setattr(fused_cuda, "version", lambda package: "3.1.0")
     assert fused_cuda.enabled("views", torch.device("cuda")) == (opt_in and capability != (10, 0))
     assert not fused_cuda.enabled("gp_backward", torch.device("cuda"))
+
+
+@pytest.mark.parametrize("capability", [(8, 0), (8, 6), (8, 9)])
+def test_portable_pga_backward_has_an_owner_and_retains_native_forward(monkeypatch, capability):
+    from gatr.utils._graph_algebra import _OWNER
+
+    monkeypatch.setattr(fused_cuda, "_PORTABLE_EXPERIMENT", True)
+    monkeypatch.setattr(
+        fused_cuda,
+        "_REQUESTED",
+        fused_cuda._PORTABLE_OWNED_BACKWARD
+        | {"pga_guarded_forward", "pga_sliced_forward", "pga_native_order_eager"},
+    )
+    monkeypatch.setattr(torch.cuda, "get_device_capability", lambda device: capability)
+    monkeypatch.setattr(torch, "__version__", "2.5.1+cu124")
+    monkeypatch.setattr(fused_cuda, "version", lambda package: "3.1.0")
+    assert fused_cuda.enabled("mlp_graph_sparse", torch.device("cuda"))
+    assert not fused_cuda.enabled("gp_backward", torch.device("cuda"))
+    token = _OWNER.set(object())
+    try:
+        for name in fused_cuda._PORTABLE_OWNED_BACKWARD:
+            assert fused_cuda.enabled(name, torch.device("cuda"))
+        for name in ("pga_guarded_forward", "pga_sliced_forward", "pga_native_order_eager"):
+            assert not fused_cuda.enabled(name, torch.device("cuda"))
+    finally:
+        _OWNER.reset(token)

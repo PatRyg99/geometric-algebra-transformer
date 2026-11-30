@@ -392,7 +392,9 @@ class _State:
                     return self.eager(args, kwargs, tensors)
                 self.records[key] = record
                 _COUNTS["captured_records"] += 1
-                self.controller.report(leaves, plan, captured=True, decisions=record.decisions)
+                self.controller.report(
+                    leaves, plan, captured=True, decisions=record.decisions, record=record
+                )
         output = _Replay.apply(record, *tensors, *record.parameters)
         leaves = list(record.output_static)
         for slot, value in zip(record.output_slots, output):
@@ -696,10 +698,24 @@ class replay_modules:
             max(0, capacity - self.reserve_mb * 1024**2 - torch.cuda.memory_allocated(device)) / 2
         )
 
-    def report(self, leaves, plan, captured, decisions=()):
+    def report(self, leaves, plan, captured, decisions=(), record=None):
         if not self.verbose:
             return
         tensors = [t for t in leaves if isinstance(t, torch.Tensor)]
+        pga_backward = (
+            "native_order_sparse"
+            if getattr(record, "_native_order_pga", False)
+            else "guarded_sparse_with_native_fallback"
+            if getattr(record, "_pga_guard_graph", None) is not None
+            else "native"
+        )
+        pga_forward = (
+            "bounded_sparse_with_native_fallback"
+            if getattr(record, "_bounded_pga_forward", False)
+            else "native_order_sparse"
+            if getattr(record, "_native_order_forward", False)
+            else "native"
+        )
         key = (
             tensors[0].device,
             tuple((t.shape, t.dtype) for t in tensors),
@@ -707,6 +723,8 @@ class replay_modules:
             plan["cache"],
             captured,
             self.stochastic_replay,
+            pga_backward,
+            pga_forward,
         )
         if key in _LOGGED:
             return
@@ -724,6 +742,8 @@ class replay_modules:
                     budget_mib=self.memory_budget_mb,
                     attention=plan["attention"],
                     actual_attention=decisions,
+                    pga_forward=pga_forward,
+                    pga_backward=pga_backward,
                     probability_cache=plan["cache"],
                     graph_pool="shared" if self.share_pool else "private",
                     stochastic_replay=self.stochastic_replay,

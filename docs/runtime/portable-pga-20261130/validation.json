@@ -1,0 +1,36 @@
+{
+  "local_tests": [
+    {
+      "file": "portable-pga-production-unit.xml",
+      "tests": 116,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "file": "portable-pga-replay-regression.xml",
+      "tests": 91,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "file": "portable-pga-guard-regression.xml",
+      "tests": 222,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "L40_tests": 105,
+  "L40S_tests": 105,
+  "A40_tests": 105,
+  "A40_status": "105 targeted tests and both full-model cases passed",
+  "tolerances": {
+    "float32": {
+      "atol": 1e-05,
+      "rtol": 1.3e-06
+    }
+  },
+  "bf16": "Not qualified by this change; native fallback"
+}
