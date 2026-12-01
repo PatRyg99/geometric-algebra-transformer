@@ -1,0 +1,7 @@
+{
+  "tools/replay_candidate_reference.py": "3f4ddb2c307f52b40ca63a069c39466d72b567e1d7e3d445448c6c4d9d4a9ef7",
+  "tools/run_projection_planar_probe.py": "ce21b06027599d61a6a24ea5d615d99db093ee8046266cc5e5fadc64bf286089",
+  "tools/test_packed_projection_training.py": "9a49c71b32b2f656f4cd9540a5e864c44380c0be7451fbb32b79c7e3e2157d53",
+  "tools/portable_linear_attention_hooks/__init__.py": "a855fe9826f06cc4d528374bf9c14db74211825de7b4e9a658e79e7e9f3e50f3",
+  "experimental-source.zip": "9a9e8ec5af3c65301eee515d4ca212fae129fbdf9b2b85949b007641886f81c3"
+}

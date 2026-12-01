@@ -1,0 +1,12 @@
+{
+  "passed": false,
+  "checks": 5387,
+  "timing_valid": false,
+  "failed_tensors": 478,
+  "categories": {
+    "parameters": 474,
+    "outputs": 4
+  },
+  "rng_state_passed": true,
+  "max_abs": 0.03125
+}
