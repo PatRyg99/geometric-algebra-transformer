@@ -1,0 +1,8 @@
+{
+  "sha256": "734122d3fdc702a9a411b28e10ed463a7793f36823db1d90d25076ea07a562e5",
+  "archive": "pool-source.zip",
+  "files": 250,
+  "archive_sha256": "ee32d6598ab1b83d210df7b5e0923e3797d9ff576d8e4676c027ee8f415c0b60",
+  "tools_archive": "pool-tools.zip",
+  "tools_archive_sha256": "3cfad5f737435b7c9cc2dfdde1f7b6f0a71de45d9cfeb9347af00e901f62a6cb"
+}

@@ -44,4 +44,36 @@ PYTHONPATH="$PWD/library:$AB_ROOT:$AB_ROOT/src:$PWD/tools" python tools/run_cold
 <p>Use the project environment: PyTorch 2.5.1, Triton 3.1.0, xFormers 0.0.29.post1. The underlying benchmark prints
 GPU metadata, records peak allocated/reserved VRAM and validates against pristine Qualcomm GATr. No user
 experiment is modified. For the RTX controls use replay_candidate_reference.py and the matching prior native
-result/template; the ordinary large-case runner above performs fresh native controls on the available GPU.</p>
+result/template; the ordinary large-case runner above performs fresh native controls on the available GPU.</p><!-- separate-pool-followup --><h2>Separate graph-pool follow-up</h2>
+<p><b>Also rejected: no performance gain.</b> This optional experiment allocates separate shared forward and
+backward CUDA graph pools, retaining the existing order guards, owned gradients, arithmetic and admission estimates.
+No device model name is used. It passes 143 local tests, a separate local 101-update check
+(450,460 every-update and 5,411 initial/final comparisons), 44 L40S tests and all five benchmark arms
+(26,935 model comparisons). The local long run forces the modern planner for numerical qualification;
+its timing is invalid. No tolerance changed.</p>
+<p>L40S, 15k anchors, 16/64, dropout 0.1. Fresh native is 2,973.52 ms; the current-library baseline is
+2,270.95 ms, 1.309× over native, with 15 graph records. The following variants additionally enable the
+experimental Native-VJP128 policy:</p>
+<table><tr><th>Variant</th><th>Reserve MiB</th><th>Training ms</th><th>Vs native</th><th>Graphs</th><th>Allocated GiB</th><th>Reserved GiB</th></tr><tr><td>policy</td><td>21,811</td><td>2474.10</td><td>1.202×</td><td>1</td><td>19.442</td><td>31.381</td></tr><tr><td>split</td><td>21,811</td><td>2475.40</td><td>1.201×</td><td>1</td><td>19.440</td><td>31.643</td></tr><tr><td>policy-repeat</td><td>21,811</td><td>2484.32</td><td>1.197×</td><td>1</td><td>19.442</td><td>31.381</td></tr><tr><td>policy-reserve8</td><td>8,192</td><td>2479.88</td><td>1.199×</td><td>14</td><td>19.920</td><td>31.260</td></tr></table>
+<p>Pool separation fails the repeat-controlled 2% gate and still captures only one module. The final row
+separately changes an existing public memory parameter: the 8 GiB library-default reserve instead of
+the benchmark's adaptive 110%-of-native-peak reserve. It restores 14 of 15 records, yet training remains
+around 2,480 ms. <b>Restored graph coverage alone does not explain or repair the regression.</b>
+The memory-intensive backward implementation therefore still needs device/resource qualification.
+This diagnostic is not described as an arithmetic or kernel speedup, and no default reserve changes.</p>
+<p>Logical FLOPs saved by pool separation or reserve changes: zero. No memory/runtime advantage is accepted.
+The failed performance gate prevents dropout-0 expansion or a new H100 allocation. The one-GPU L40S job
+866236 lasted 507 seconds (0.141 GPU-hours). All performance arms use the same matched-update seeds and
+protocol as above. The next candidate is not activated by this report.</p>
+<p><a href="pool-followup.csv">Pool/reserve CSV</a> · <a href="pool-followup.json">Samples and dispatch JSON</a> ·
+<a href="pool-101-proof.json">101-update proof</a> · <a href="pool-local-unit.xml">143 local tests</a> ·
+<a href="pool-l40s-unit.xml">44 L40S tests</a> · <a href="pool-source.zip">Frozen source/tests/license</a> ·
+<a href="pool-tools.zip">Frozen runner</a> · <a href="pool-package.json">Archive hashes</a>.</p>
+<pre>unzip pool-source.zip -d pool-library
+unzip pool-tools.zip -d pool-tools
+PYTHONPATH="$PWD/pool-library:$AB_ROOT:$AB_ROOT/src:$PWD/pool-tools" python pool-tools/run_separate_pool_probe.py \
+  --library "$PWD/pool-library" --native "$NATIVE_ROOT" --application "$AB_ROOT" \
+  --tools "$PWD/pool-tools" --out "$PWD/pool-results"</pre>
+<p>The existing general benchmark can also honor a fixed reserve through
+<code>--no-adaptive-cache-reserve --cache-reserve-mb 8192</code>. These controls demonstrate why the
+actual reserve, graph coverage and timing must be reported together.</p>

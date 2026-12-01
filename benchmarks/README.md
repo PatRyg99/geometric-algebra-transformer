@@ -362,3 +362,10 @@ on L40S or the RTX 6000 at 8/32, 16/64 and 32/128 channels. L40S graph coverage
 recovers only from one to two modules, with higher reserved peak VRAM. This
 experimental option is also withheld. The report includes all timing/memory
 controls, dispatch counters and frozen source/tests for reproduction.
+
+A separate forward/backward graph-pool control also passes every numerical
+check without improving L40S training. Lowering the reserve to the existing
+8 GiB library default restores 14 of 15 records, yet runtime remains unchanged.
+Thus graph admission alone does not explain the regression. The same report
+preserves these controls and their separate source/tests; neither option is
+activated in the installed production library.
