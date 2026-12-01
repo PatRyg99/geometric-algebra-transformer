@@ -1,0 +1,10 @@
+{
+  "updates": 101,
+  "passed": true,
+  "timing_valid": false,
+  "checks": 450460,
+  "reference": "/tmp/gatr-kernels-20261128/abgatr-followup/hopper-portability-20261130/adaptive-query-trajectory-101-15k16-p01-local/updates",
+  "initial_final_checks": 5411,
+  "seed": 6119,
+  "data_variants": 3
+}

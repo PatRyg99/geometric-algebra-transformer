@@ -1,0 +1,13 @@
+[
+  {
+    "experiment": "Memory partition",
+    "anchors": 15000,
+    "mv_channels": 16,
+    "scalar_channels": 64,
+    "dropout": 0.1,
+    "status": "OOM",
+    "qualification": "rejected",
+    "reason": "Child graph private pools exhausted later native geometric-product workspace",
+    "directory": "/home/rygielpt/VASCUL-AID/.runtime-benchmarks/gatr-20261128/abgatr-followup/hopper-portability-20261130/memory-partition-v1-15000-16-on-local"
+  }
+]

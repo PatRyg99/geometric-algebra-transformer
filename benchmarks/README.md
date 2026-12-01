@@ -324,4 +324,22 @@ fallback results. The [source-backed diagnosis](../docs/runtime/abgatr-anchor-sw
 explains width-16 specializations, memory/capture thresholds and the SM90 gate.
 Use [the reproducibility script and H100 qualification command](ABGATR_REPRODUCIBILITY.md)
 to identify actual custom forward/backward calls and collect post-timing traces.
-The independent SM90 opt-in is cross-compiled only; it has no accepted H100 gain.
+That original sweep predates device execution of the SM90 path. Subsequent
+hardware checks are recorded in the portable reports below; the cross-device
+2–3× target remains unmet.
+
+The [portable memory and attention report](../docs/runtime/portable-memory-20261201/report.html)
+contains 13 matched RTX 6000/H100 controls, forward/backward phases, measured
+peak VRAM, arithmetic tradeoffs and rejected allocation strategies. Bounded query
+chunks improve the local 15k, 16/64 training step from 6.44 to 5.49 seconds while
+passing strict tolerance checks and a separate 101-update trajectory. The H100
+increment is only about 1.3% with dropout 0.1 and a tie with dropout 0.0, so the
+prototype is supplied as a frozen experimental bundle rather than enabled in
+the installed library. Its launcher prints GPU metadata before profiling.
+
+Protected H100 traces preserve all 15 module replays. At 15k, 16/64 and dropout
+0.1, native attention accounts for 88.87% of the current optimized GPU work,
+including 63.70% in attention backward. The report includes raw kernel tables
+and explains why changes to the other modules alone cannot deliver the target
+in that configuration. These diagnostic kernel sums are separate from normal
+wall-clock benchmark samples.

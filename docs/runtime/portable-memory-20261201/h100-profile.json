@@ -1,0 +1,128 @@
+[
+  {
+    "arm": "Native",
+    "total_kernel_ms": 2333.634067,
+    "native_attention_forward_ms": 438.026324,
+    "native_attention_backward_ms": 1416.365564,
+    "other_kernel_ms": 479.2421790000001,
+    "native_attention_fraction": 0.7946369631053213,
+    "trace_preservation": {
+      "application_graphs_before": {
+        "records": 0,
+        "forward_replays": 0,
+        "failed_layouts": 0
+      },
+      "application_graphs_after": {
+        "records": 0,
+        "forward_replays": 0,
+        "failed_layouts": 0
+      },
+      "protected_modules": 0,
+      "protected_library_graph_modules": 0,
+      "library_graphs_before": {
+        "records": 0,
+        "forward_replays": 0
+      },
+      "library_graphs_after": {
+        "records": 0,
+        "forward_replays": 0
+      },
+      "module_graphs_before": {
+        "records": 0,
+        "forward_replays": 0
+      },
+      "module_graphs_after": {
+        "records": 0,
+        "forward_replays": 0
+      },
+      "trace": "/gpfs/home2/prygiel/VASCUL-AID/.runtime-benchmarks/hopper-portability-20261130/large-attention-trace-v1-probe/current/cells/15000-16/direct/trial-0/native/trace/trace.json",
+      "operators": "/gpfs/home2/prygiel/VASCUL-AID/.runtime-benchmarks/hopper-portability-20261130/large-attention-trace-v1-probe/current/cells/15000-16/direct/trial-0/native/trace/operators.csv",
+      "self_cuda_total_ms": 2333.634067,
+      "note": "Diagnostic trace only. CUDA kernel rows and their CPU launch operators are separate to avoid double counting. Inclusive module times overlap; profiling samples are excluded from performance samples. Kernel sums are device work, not wall time."
+    }
+  },
+  {
+    "arm": "Current",
+    "total_kernel_ms": 1652.9353990000004,
+    "native_attention_forward_ms": 415.92037,
+    "native_attention_backward_ms": 1052.987326,
+    "other_kernel_ms": 184.02770300000043,
+    "native_attention_fraction": 0.8886661250576796,
+    "trace_preservation": {
+      "application_graphs_before": {
+        "records": 0,
+        "forward_replays": 0,
+        "failed_layouts": 0
+      },
+      "application_graphs_after": {
+        "records": 0,
+        "forward_replays": 0,
+        "failed_layouts": 0
+      },
+      "protected_modules": 661,
+      "protected_library_graph_modules": 0,
+      "library_graphs_before": {
+        "records": 0,
+        "forward_replays": 0
+      },
+      "library_graphs_after": {
+        "records": 0,
+        "forward_replays": 0
+      },
+      "module_graphs_before": {
+        "records": 15,
+        "forward_replays": 120
+      },
+      "module_graphs_after": {
+        "records": 15,
+        "forward_replays": 135
+      },
+      "trace": "/gpfs/home2/prygiel/VASCUL-AID/.runtime-benchmarks/hopper-portability-20261130/large-attention-trace-v1-probe/current/cells/15000-16/direct/trial-0/candidate/trace/trace.json",
+      "operators": "/gpfs/home2/prygiel/VASCUL-AID/.runtime-benchmarks/hopper-portability-20261130/large-attention-trace-v1-probe/current/cells/15000-16/direct/trial-0/candidate/trace/operators.csv",
+      "self_cuda_total_ms": 1652.9353990000004,
+      "note": "Diagnostic trace only. CUDA kernel rows and their CPU launch operators are separate to avoid double counting. Inclusive module times overlap; profiling samples are excluded from performance samples. Kernel sums are device work, not wall time."
+    }
+  },
+  {
+    "arm": "Chunked",
+    "total_kernel_ms": 1616.4073319999993,
+    "native_attention_forward_ms": 416.49172500000003,
+    "native_attention_backward_ms": 966.705222,
+    "other_kernel_ms": 233.21038499999918,
+    "native_attention_fraction": 0.8557230096751385,
+    "trace_preservation": {
+      "application_graphs_before": {
+        "records": 0,
+        "forward_replays": 0,
+        "failed_layouts": 0
+      },
+      "application_graphs_after": {
+        "records": 0,
+        "forward_replays": 0,
+        "failed_layouts": 0
+      },
+      "protected_modules": 661,
+      "protected_library_graph_modules": 0,
+      "library_graphs_before": {
+        "records": 0,
+        "forward_replays": 0
+      },
+      "library_graphs_after": {
+        "records": 0,
+        "forward_replays": 0
+      },
+      "module_graphs_before": {
+        "records": 15,
+        "forward_replays": 120
+      },
+      "module_graphs_after": {
+        "records": 15,
+        "forward_replays": 135
+      },
+      "trace": "/gpfs/home2/prygiel/VASCUL-AID/.runtime-benchmarks/hopper-portability-20261130/large-attention-trace-v1-probe/chunked/trace/trace.json",
+      "operators": "/gpfs/home2/prygiel/VASCUL-AID/.runtime-benchmarks/hopper-portability-20261130/large-attention-trace-v1-probe/chunked/trace/operators.csv",
+      "self_cuda_total_ms": 1616.4073319999993,
+      "note": "Diagnostic trace only. CUDA kernel rows and their CPU launch operators are separate to avoid double counting. Inclusive module times overlap; profiling samples are excluded from performance samples. Kernel sums are device work, not wall time."
+    }
+  }
+]

@@ -1,0 +1,9 @@
+{
+  "sha256": "0c862f3b8d75f2b48d7ce7469619c4de64451240c043f873e22c7d8a201a91f8",
+  "archive": "experimental-query-source.zip",
+  "files": 247,
+  "archive_sha256": "afe3a226ec590143b114495aa2eb0f8aecba377937035cf153489a7f21c9b7de",
+  "tools_archive": "experimental-query-tools.zip",
+  "tools_archive_sha256": "ea481e2969ce4204569b994460ccdc1ae36ab51a01c5200d99c7c29f8109a47a",
+  "launcher_sha256": "0c917ab9e9926495a70fa36cc51641b785271eaa6ffb324596348373c5a6976b"
+}

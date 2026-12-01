@@ -1,0 +1,119 @@
+<!doctype html><meta charset="utf-8"><title>Portable GATr memory experiments</title>
+<style>body{font:16px/1.5 system-ui;max-width:1250px;margin:36px auto;padding:0 22px;color:#17212b}img{max-width:100%}table{border-collapse:collapse;font-size:14px;width:100%}td,th{border-bottom:1px solid #ddd;padding:8px;text-align:left}code{background:#eee}a{color:#145faa}</style>
+<h1>Portable GATr memory experiments — 1 December 2026</h1>
+<p><b>Experimental RTX 6000 and H100 results. No runtime strategy in this report is enabled in the production branch.</b>
+The consistent 2–3× cross-device/configuration goal remains unmet. This report separates fresh candidate
+on/off controls from ratios against older native archives. It does not establish a portable speedup.</p>
+<p><b>H100 validation:</b> one 527-second allocation, 13 GPU unit tests and six full-network arms,
+all 32,322 tensor comparisons passing. At 15k, 16/64, dropout 0.1, off/on/off-repeat measured
+1,694.41 / 1,673.13 / 1,694.08 ms: about 1.013× incremental, 1.464× against fresh native.
+Dropout 0.0 measured 1,327.16 / 1,326.14 / 1,326.82 ms: a tie, 1.860× against fresh native.
+The increment failed the 2% gate, so no additional H100 channel sweeps were allocated.</p>
+<p>First-use plans explain part of the dropout difference: with dropout 0.1 and this memory budget,
+the existing conservative stochastic policy keeps most attention native. Query chunking changes one
+large region to the guarded VJP. With dropout 0.0 the guarded VJP is already widely selected.
+Both arms retained all 15 whole-block graphs. Runtime counters inside captures are not counts of
+every timed kernel launch. The protected CUDA profile below quantifies the remaining native attention cost.</p>
+<p>Another architecture distinction is visible in the upstream implementation: the native PyTorch
+memory-efficient attention GEMM selects Tensor Core <code>OpMultiplyAddFastF32</code> for SM80 and newer,
+whereas the generic float specialization uses SIMT. This is a plausible contributor to the smaller
+relative gains on modern GPUs, not a measured attribution of this experiment.
+<a href="https://github.com/pytorch/pytorch/blob/v2.5.1/aten/src/ATen/native/transformers/cuda/mem_eff_attention/gemm_kernel_utils.h">PyTorch 2.5.1 source</a>.</p>
+<p>Regular AB-GATr, application runtime optimization and CUDA graphs on; 4 heads, scalar channels 4× MV;
+highest FP32, TF32 off, fixed per-update phase seeds, dropout 0.1, Adam, 3 warmups and 15 timed steps.
+Each arm passes the strict FP32 tolerance (atol=1e-5, rtol=1.3e-6) for initial/final outputs,
+gradients, parameters, optimizer tensors and RNG state. Preprocessing, compilation, capture and precision
+validation are excluded from reported training times. Local GPU 1 only. Each row is one fresh process per arm;
+bootstrap intervals describe within-run samples, not independent trials or cross-machine significance.
+The actual mask audit is a separate, timing-invalid validation mode.</p>
+<p>The original query-chunk controls use split deterministic block roots (stochastic block graphs off);
+the 10k 32/128 row checkpoints <em>both</em> sides. The projection-tape and memory-partition controls enable
+stochastic block graphs. Query-chunk long-trajectory validation also enables stochastic block graphs.
+Do not treat performance numbers from different replay modes as a direct on/off comparison.</p>
+<p><b>Matched stochastic-root result at 15k 16/64:</b> query chunks reduced median step time
+from 6,435.99 to 5,486.03 ms (1.173× incremental speedup; 14.76% less time), taking the ratio against the archived native reference
+from 2.113× to 2.479×. Median forward time increased from 2,185.91 to 2,524.74 ms; backward fell
+from 4,229.22 to 2,944.42 ms. The candidate selected native forward plus bounded score tiles,
+whereas the off arm also used centered streaming forward. Off counters recorded 78 caught allocation
+failures and 20 workspace fallbacks; on recorded neither. These counters include capture/warmup/validation,
+not just the timed steps. Both arms retained one whole-root graph, so extra graph capture did not cause
+this gain. Peak allocated VRAM increased from 17.755 to 18.415 GiB.</p>
+<h2>Adaptive query chunks</h2><img src="query-chunks.svg" alt="Adaptive query chunks speed and VRAM"><table><tr><th>Anchors</th><th>MV/S</th><th>Dropout</th><th>Off / on (ms)</th><th>Increment, 95% CI</th><th>Vs native</th><th>Allocated GiB, off → on</th><th>Graphs, off → on</th><th>Checks per arm</th></tr><tr><td>10,000</td><td>16/64</td><td>0.1</td><td>1891.29 / 1900.97</td><td>0.995× [0.913, 1.015]</td><td>3.399×</td><td>15.839 → 16.141</td><td>17 → 19</td><td>5,387, pass</td></tr><tr><td>15,000</td><td>16/64</td><td>0.1</td><td>6383.60 / 5507.96</td><td>1.159× [1.154, 1.172]</td><td>2.469×</td><td>19.573 → 20.547</td><td>10 → 10</td><td>5,387, pass</td></tr><tr><td>10,000</td><td>32/128</td><td>0.1</td><td>7103.12 / 7089.26</td><td>1.002× [0.997, 1.005]</td><td>2.012×</td><td>6.821 → 6.490</td><td>3 → 3</td><td>5,387, pass</td></tr></table><h2>Query chunks, stochastic roots</h2><img src="query-chunks-stochastic.svg" alt="Query chunks, stochastic roots speed and VRAM"><table><tr><th>Anchors</th><th>MV/S</th><th>Dropout</th><th>Off / on (ms)</th><th>Increment, 95% CI</th><th>Vs native</th><th>Allocated GiB, off → on</th><th>Graphs, off → on</th><th>Checks per arm</th></tr><tr><td>15,000</td><td>16/64</td><td>0.1</td><td>6435.99 / 5486.03</td><td>1.173× [1.155, 1.191]</td><td>2.479×</td><td>17.755 → 18.415</td><td>1 → 1</td><td>5,387, pass</td></tr></table><h2>Query chunks, larger grid</h2><img src="query-chunks-larger-grid.svg" alt="Query chunks, larger grid speed and VRAM"><table><tr><th>Anchors</th><th>MV/S</th><th>Dropout</th><th>Off / on (ms)</th><th>Increment, 95% CI</th><th>Vs native</th><th>Allocated GiB, off → on</th><th>Graphs, off → on</th><th>Checks per arm</th></tr><tr><td>10,000</td><td>8/32</td><td>0.1</td><td>1498.94 / 1525.48</td><td>0.983× [0.977, 0.989]</td><td>2.316×</td><td>6.629 → 6.627</td><td>15 → 15</td><td>5,387, pass</td></tr><tr><td>15,000</td><td>8/32</td><td>0.1</td><td>4135.64 / 3653.86</td><td>1.132× [1.122, 1.138]</td><td>2.063×</td><td>11.822 → 10.295</td><td>1 → 1</td><td>5,387, pass</td></tr><tr><td>15,000</td><td>32/128</td><td>0.1</td><td>15595.70 / 14960.00</td><td>1.042× [1.042, 1.043]</td><td>1.946×</td><td>9.881 → 8.335</td><td>1 → 1</td><td>5,387, pass</td></tr></table><h2>H100 query chunks</h2><img src="query-chunks-h100.svg" alt="H100 query chunks speed and VRAM"><table><tr><th>Anchors</th><th>MV/S</th><th>Dropout</th><th>Off / on (ms)</th><th>Increment, 95% CI</th><th>Vs native</th><th>Allocated GiB, off → on</th><th>Graphs, off → on</th><th>Checks per arm</th></tr><tr><td>15,000</td><td>16/64</td><td>0.1</td><td>1694.41 / 1673.13</td><td>1.013× [1.012, 1.013]</td><td>1.464×</td><td>19.234 → 19.204</td><td>15 → 15</td><td>5,387, pass</td></tr><tr><td>15,000</td><td>16/64</td><td>0.0</td><td>1327.16 / 1326.14</td><td>1.001× [1.000, 1.002]</td><td>1.860×</td><td>18.542 → 18.546</td><td>15 → 15</td><td>5,387, pass</td></tr></table><h2>Native projection tape</h2><img src="native-projection-tape.svg" alt="Native projection tape speed and VRAM"><table><tr><th>Anchors</th><th>MV/S</th><th>Dropout</th><th>Off / on (ms)</th><th>Increment, 95% CI</th><th>Vs native</th><th>Allocated GiB, off → on</th><th>Graphs, off → on</th><th>Checks per arm</th></tr><tr><td>5,000</td><td>8/32</td><td>0.1</td><td>465.63 / 469.91</td><td>0.991× [0.988, 0.995]</td><td>2.313×</td><td>3.439 → 3.431</td><td>15 → 15</td><td>5,387, pass</td></tr><tr><td>5,000</td><td>16/64</td><td>0.1</td><td>732.34 / 739.42</td><td>0.990× [0.983, 0.993]</td><td>2.701×</td><td>6.998 → 6.950</td><td>15 → 15</td><td>5,387, pass</td></tr><tr><td>5,000</td><td>32/128</td><td>0.1</td><td>1628.86 / 1552.75</td><td>1.049× [1.045, 1.054]</td><td>2.510×</td><td>13.015 → 12.882</td><td>13 → 15</td><td>5,387, pass</td></tr></table><h2>Memory partition</h2><img src="memory-partition.svg" alt="Memory partition speed and VRAM"><table><tr><th>Anchors</th><th>MV/S</th><th>Dropout</th><th>Off / on (ms)</th><th>Increment, 95% CI</th><th>Vs native</th><th>Allocated GiB, off → on</th><th>Graphs, off → on</th><th>Checks per arm</th></tr><tr><td>5,000</td><td>16/64</td><td>0.1</td><td>722.90 / 730.39</td><td>0.990× [0.987, 0.993]</td><td>2.735×</td><td>7.000 → 6.999</td><td>15 → 15</td><td>5,387, pass</td></tr></table>
+<h2>Forward and backward phases</h2><img src="phase-durations.svg" alt="Separate forward, backward and optimizer phase times">
+<p>Phase values are medians of CUDA event measurements, including launch gaps between their event boundaries.
+Their medians need not sum to the wall-clock training-step median. These plots do not isolate kernel-only time.</p>
+<h2>Arithmetic and memory tradeoffs</h2>
+<p><b>Query chunks:</b> the same compensated attention arithmetic is divided along queries. Matrix multiply
+FLOPs are essentially unchanged; chunk accumulation adds (chunks−1)×H×Nkv×(Dqk+Dv) scalar additions
+per attention region. At H=4, Q=30,000, K=15,000, Dqk=128, Dv=160, 8,192-query chunks add 51.84 million
+such additions. One custom FP32 score matrix drops from 6.706 GiB to 1.831 GiB (72.69% reduction).
+This is a custom scratch bound, not a reduction against native memory-efficient attention. Measured whole-model
+peak memory can increase because chunking changes tensor lifetimes and graph admission.</p>
+<p><b>Native projection tape:</b> forward and both matrix adjoints use the original FP32 operations.
+The backward rebuilds the dense equivariant matrix from a saved 9-coefficient snapshot instead of saving
+256 expanded entries per channel pair: 96.484% less for that one persistent weight tensor.
+The three principal forward/backward matrix multiplies retain 1,536×R×Ci×Co FLOPs in total;
+rebuilding the weight adds 4,608×Ci×Co FLOPs per backward. It trades a smaller saved tape for extra
+computation. A wide-case speedup associated with two additional graph captures is not evidence that the
+rebuild itself is faster. Small-channel regressions prevent default activation.</p>
+<p><b>Memory partition:</b> when conservative whole-root memory admission fails, try strict deterministic
+descendants with the same shared graph arena and budget. Dropout remains native/eager; no larger graph
+is admitted by weakening the memory reserve. This primarily changes replay granularity, not arithmetic
+FLOPs. First-use logs explain the selected partition. Its numerical, memory and process-exit safety must
+all pass before promotion.</p>
+<h2>Validation and limitations</h2><ul><li>Query chunks: 15k, 16/64, 101 updates: 450,460 every-update checks plus 5,411 initial/final checks. <a href="adaptive-query-trajectory-101-15k16-p01-local-proof.json">Proof</a>. Validation-only timings.</li><li>Earlier sparse projection: 5k, 32/128, 101 updates: 450,460 every-update checks plus 5,411 initial/final checks. <a href="sparse-dw-trajectory-101-5k32-p01-local-proof.json">Proof</a>. Validation-only timings.</li>
+<li>Native projection tape: 76 CPU/GPU tests passed, including coefficient mutation, repeated and higher
+derivatives, non-contiguous inputs and the public wrapper. Full-network 101-update qualification is pending.</li>
+<li>Memory partition: 106 regression tests passed, covering dropout, shared pools, buffer reloads,
+checkpointing, higher derivatives and outstanding tapes. Two earlier combined invocations aborted after
+test execution; later normal runs exited cleanly. The cause is unresolved, so this is not production-qualified.
+CUDA 13.5 compute-sanitizer also emitted 36 kernel lookup API errors with the CUDA 12.4 PyTorch build;
+that run is not claimed as a clean sanitizer pass.</li>
+<li><b>Memory partition rejected at 15k, 16/64, dropout 0.1:</b> the matched off arm completed
+at 5,486.03 ms and passed all 5,387 comparisons; the on arm exhausted memory during a later native
+geometric product. The error reported 4.14 GiB in private graph pools, 20.75 GiB allocated, and
+2.36 GiB reserved but unallocated. Extra child captures cannot be admitted safely using the current
+per-root estimate alone. No numerical pass or speedup is claimed for the failed arm.
+<a href="failures.json">Machine-readable failure</a>.</li>
+<li>The optimistic memory-admission prototype was rejected: the 15k 16/64 local case ran out of memory.
+Conservative admission is retained. No HPC allocation was made for the rejected admission/partition
+strategies. The query-chunk H100 check used one 527-second allocation.</li>
+</ul><p><a href="results.csv">CSV</a> · <a href="results.json">JSON with source and raw-directory references</a>.
+Source snapshots and exact worker commands are recorded in each raw result. Historical local controls
+retain pinned native archives. The experimental query bundle below can regenerate fresh native controls;
+it requires the application/native checkouts and tested dependencies.</p><h2>Protected H100 kernel profile</h2><img src="h100-profile.svg" alt="Native attention dominates the H100 profile">
+<p>One additional 156-second allocation produced protected traces of native, current and chunked 15k
+16/64 training at dropout 0.1. Both candidate comparisons pass all 5,387 checks. Current and chunked
+traces retained all 15 module graphs and advanced their replay counters; profiling did not disable replay.</p>
+<p>Current optimized GPU work totals 1,652.94 ms in this diagnostic trace. Native attention backward
+accounts for 1,052.99 ms (63.70%), native attention forward for 415.92 ms (25.16%): together 88.87%.
+All remaining kernels take 184.03 ms. Under fixed attention cost, eliminating every remaining GPU
+kernel would provide at most about 1.125× additional device-work speedup. This directs the next work
+toward attention backward and its strategy selection.</p>
+<p>The chunked trace has 14 native backward calls versus 15 in current, confirming that only one
+attention region changes strategy. Its total kernel sum is 1,616.41 ms. Native cutlass backward falls
+from 1,052.99 to 966.70 ms; new custom kernels offset part of that saving. GPU kernel sums and protected
+traces are diagnostic, not replacement wall-clock performance measurements. No gain is inferred from
+the three-sample timings used to prepare these traces.</p>
+<p><a href="h100-profile.json">Profile summary and replay preservation</a> ·
+<a href="h100-15k-native-kernels.csv">Native kernels</a> ·
+<a href="h100-15k-current-kernels.csv">Current kernels</a> ·
+<a href="h100-15k-chunked-kernels.csv">Chunked kernels</a>.</p><h2>Frozen experimental reproduction</h2>
+<p>These archives contain the conservative query-chunk prototype and its on/off runner, not the rejected
+memory-partition or projection-tape prototypes. They do not activate any change in the installed package.
+Use the existing AB-GATr application checkout and pristine Qualcomm GATr checkout. The tested environment
+is PyTorch 2.5.1, Triton 3.1.0, xFormers 0.0.29.post1. Keep all dependency and device records from the output.</p>
+<p><a href="experimental-query-source.zip">Source, tests and license</a> ·
+<a href="experimental-query-tools.zip">Frozen control runner</a> ·
+<a href="run-query-study.sh">Ready-to-run launcher (prints GPU first)</a> ·
+<a href="experimental-package.json">Content manifest and archive hashes</a>.</p>
+<pre>unzip experimental-query-source.zip -d library
+unzip experimental-query-tools.zip -d tools
+export AB_ROOT=/absolute/path/to/your/ABGATr/repository
+export NATIVE_ROOT=/absolute/path/to/pristine/geometric-algebra-transformer
+bash run-query-study.sh</pre>
+<p>The runner starts with fresh native/off/on/off controls at 15k, 16/64, both dropout settings;
+it expands to 8/32 and 32/128 only after a repeat-controlled increment above 2%.
+Both sides checkpoint the wide case. The launcher prints GPU metadata before profiling and the runner records
+peak allocated/reserved VRAM, commands, source snapshots and all precision comparisons. A CUDA GPU is required.
+These are synthetic prepared-fixture results; no user experiment configuration is modified.</p>
