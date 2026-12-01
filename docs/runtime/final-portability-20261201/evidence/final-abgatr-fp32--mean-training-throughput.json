@@ -1,0 +1,14 @@
+{
+  "5000": {
+    "native_mean_ms": 2082.5592825,
+    "optimized_mean_ms": 620.5804279183674,
+    "speedup": 3.3558249484045035,
+    "measured_updates": 98
+  },
+  "10000": {
+    "native_mean_ms": 6530.9920856326535,
+    "optimized_mean_ms": 1700.525313867347,
+    "speedup": 3.840573281899476,
+    "measured_updates": 98
+  }
+}

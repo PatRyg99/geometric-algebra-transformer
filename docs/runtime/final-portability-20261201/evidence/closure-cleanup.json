@@ -1,0 +1,15 @@
+{
+  "reference_files_removed": 101,
+  "reference_bytes_removed": 2705140570,
+  "unused_unimplemented_prototype_removed": "/tmp/gatr-native-wmma-20261201",
+  "unused_prototype_bytes_removed": 1877483,
+  "preserved": [
+    "all completed result/proof JSON and XML",
+    "frozen source and tool archives",
+    "initial/final validation artifacts",
+    "user data, experiments and application code",
+    "Ampere additions"
+  ],
+  "pending_h100_jobs": 0,
+  "pending_eemcs_jobs": 0
+}

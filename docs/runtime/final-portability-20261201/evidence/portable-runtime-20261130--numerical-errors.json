@@ -1,0 +1,24 @@
+{
+  "RTX 6000": {
+    "updates": 101,
+    "all_passed": true,
+    "checks": 450460,
+    "maximum_absolute_by_category": {
+      "outputs": 2.8014183044433594e-06,
+      "parameter_gradients": 2.9103830456733704e-10,
+      "parameters": 4.06801700592041e-06,
+      "optimizer": 2.9103830456733704e-11
+    }
+  },
+  "H100": {
+    "updates": 101,
+    "all_passed": true,
+    "checks": 450460,
+    "maximum_absolute_by_category": {
+      "outputs": 2.86102294921875e-06,
+      "parameter_gradients": 4.0745362639427185e-10,
+      "parameters": 4.537403583526611e-06,
+      "optimizer": 4.3655745685100555e-11
+    }
+  }
+}

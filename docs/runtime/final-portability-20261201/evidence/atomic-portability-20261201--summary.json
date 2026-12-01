@@ -1,0 +1,10 @@
+{
+  "current_to_atomic_increment": 1.0470526504741977,
+  "within_run_ci95": [
+    1.04549466486632,
+    1.0484753176134114
+  ],
+  "independent_trials": 1,
+  "goal_met": false,
+  "production_activated": false
+}

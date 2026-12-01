@@ -1,0 +1,87 @@
+[
+  {
+    "source": "optional-guards-20261201/summary.csv",
+    "file": "optional-guards-20261201--summary.csv",
+    "sha256": "897ada9aac84c9fb62303bbc75fb5d1483e5deea48cb925d5ed70a97c9081cac"
+  },
+  {
+    "source": "optional-guards-20261201/measurements.json",
+    "file": "optional-guards-20261201--measurements.json",
+    "sha256": "6e85efe2a3fde9026644519c1bfe2429cecd5e93c9d7daa8f9035483b62d2959"
+  },
+  {
+    "source": "buffer-reload-reuse-20261201/summary.csv",
+    "file": "buffer-reload-reuse-20261201--summary.csv",
+    "sha256": "a85e5bff55146b885d558a854ac226aad455bc23f022da4efb5c93f4afc256ac"
+  },
+  {
+    "source": "portable-pga-20261130/summary.csv",
+    "file": "portable-pga-20261130--summary.csv",
+    "sha256": "1be8bd201be5129921da16389068b2e78e8ac4bf4e818031af44db8b1dae7ac6"
+  },
+  {
+    "source": "stochastic-wide-vjp-20261130/summary.csv",
+    "file": "stochastic-wide-vjp-20261130--summary.csv",
+    "sha256": "2d39a586f8dd4c42aac0e411324049373c07e0b787f8ab9a6c6c256723fb6a10"
+  },
+  {
+    "source": "checkpoint-native-vjp-20261130/summary.csv",
+    "file": "checkpoint-native-vjp-20261130--summary.csv",
+    "sha256": "9ab2a0823d9b7e5a40ff2d8fae49a74e6d9b0b7c3a6c4661bf39cc56d82befd5"
+  },
+  {
+    "source": "portable-runtime-20261130/summary.csv",
+    "file": "portable-runtime-20261130--summary.csv",
+    "sha256": "3c8425c6382552ff55ff0fd3f70dc137cfe788260daeb773b47ff7f3955231bc"
+  },
+  {
+    "source": "portable-runtime-20261130/validation.json",
+    "file": "portable-runtime-20261130--validation.json",
+    "sha256": "c3d78f5b912dd47233f70c3deb5c6cf921dfccd7673c9fd9f729cf2cbd98f4c5"
+  },
+  {
+    "source": "portable-runtime-20261130/numerical-errors.json",
+    "file": "portable-runtime-20261130--numerical-errors.json",
+    "sha256": "4ea2a325630fdbadc68a5dfab3e4ce829bbb078dddb2eda1460f419a3d93f16b"
+  },
+  {
+    "source": "atomic-portability-20261201/abgatr-l40s.csv",
+    "file": "atomic-portability-20261201--abgatr-l40s.csv",
+    "sha256": "0008bb63ab11a1cc076bb69f5d2030d8635d96804d3d21a9efd24e24229bbfda"
+  },
+  {
+    "source": "atomic-portability-20261201/summary.json",
+    "file": "atomic-portability-20261201--summary.json",
+    "sha256": "274852db2fe292aaaac9e0588c638a1f7abb796b04c4b87b7028566feeabbae9"
+  },
+  {
+    "source": "atomic-portability-20261201/rtx-101-proof.json",
+    "file": "atomic-portability-20261201--rtx-101-proof.json",
+    "sha256": "ecddfa5af9367b72d636e159b618fde7bef96212be276ea7d80659cf09da3599"
+  },
+  {
+    "source": "final-abgatr-fp32/mean-training-throughput.json",
+    "file": "final-abgatr-fp32--mean-training-throughput.json",
+    "sha256": "e6a32d44c249990416c8d1251d2aea7d0ad22e5b6b1a4943cb2b52694d719c9e"
+  },
+  {
+    "source": "final-abgatr-fp32/applied-steps.json",
+    "file": "final-abgatr-fp32--applied-steps.json",
+    "sha256": "de85508d83830761853725bdf8a3dd5e32ea8adc34977f624119592bdacf3ea3"
+  },
+  {
+    "source": "abgatr-anchor-sweep-20261130/summary.csv",
+    "file": "abgatr-anchor-sweep-20261130--summary.csv",
+    "sha256": "e337388060fa1c7c643bef776a86822b5ad171e74f6964f0b9d61779f0cde3f1"
+  },
+  {
+    "source": "abgatr-anchor-sweep-20261130/h100-summary.csv",
+    "file": "abgatr-anchor-sweep-20261130--h100-summary.csv",
+    "sha256": "5a76ca95b999dd1575a72f4e7ba7267e236485a5912271d367e9c1818a63b29e"
+  },
+  {
+    "source": "abgatr-anchor-sweep-20261130/h100-ampere-summary.csv",
+    "file": "abgatr-anchor-sweep-20261130--h100-ampere-summary.csv",
+    "sha256": "0c9b051dce1928769a627daa7215de439a5433d19b378627e18074ede71f01a7"
+  }
+]

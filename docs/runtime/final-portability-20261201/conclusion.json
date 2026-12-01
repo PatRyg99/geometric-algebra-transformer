@@ -1,0 +1,26 @@
+{
+  "closed_at_user_request": true,
+  "goal_met": false,
+  "library_head_before_report": "b00eed5",
+  "last_retained_runtime_change": "0ea74e5",
+  "native_commit": "6afc26f26b8fcf51136ae8c1d264a36e14b6e497",
+  "new_runtime_activation_at_close": false,
+  "new_gpu_runs_at_close": 0,
+  "full_final_version_device_shape_grid_completed": false,
+  "fp32_tolerance": {
+    "atol": 1e-05,
+    "rtol": 1.3e-06
+  },
+  "bf16_tolerance": {
+    "atol": 1e-05,
+    "rtol": 0.016
+  },
+  "new_bf16_performance_qualified": false,
+  "pending_h100_jobs": [],
+  "pending_eemcs_jobs": [],
+  "recorded_h100_gpu_hours": 2.9186111111111113,
+  "recorded_eemcs_gpu_hours": 2.4883333333333333,
+  "removed_tmp_top_level_entries": 186,
+  "tmp_evidence_archive_bytes": 429761061,
+  "atomic_l40s_increment": 1.0470526504741977
+}

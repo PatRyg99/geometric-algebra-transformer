@@ -1,0 +1,89 @@
+[
+  {
+    "commit": "3ee99e6",
+    "change": "Reserve attention backward workspace alongside immutable probability caches",
+    "scope": "Memory/capacity correction",
+    "flops": "Matrix FLOPs unchanged",
+    "memory": "Avoid cache admission that leaves insufficient backward workspace"
+  },
+  {
+    "commit": "5abac31",
+    "change": "Persistent MMA partial sums and batched graph copies",
+    "scope": "Validated 16-MV FP32 attention; compatible contiguous graph copies",
+    "speedup": 1.05588,
+    "flops": "Nominal matrix FLOPs unchanged; fewer explicit partial-sum additions",
+    "memory": "Same quadratic workspace; fewer copy launches"
+  },
+  {
+    "commit": "7b62917",
+    "change": "Bound per-call probability caching on local 24-GiB graph devices",
+    "scope": "Memory-pressure behavior; 5k arithmetic unchanged",
+    "flops": "Arithmetic path unchanged when admission is unchanged",
+    "memory": "1500-MiB per-call cap on <=26-GiB devices; proportional 40\u201348-GiB planning retained"
+  },
+  {
+    "commit": "15a7e58",
+    "change": "Compact score/probability-high tapes",
+    "scope": "Validated cached 16/64 one-product VJPs",
+    "speedup": 1.0335176355245868,
+    "flops": "Same retained products and nominal matrix FLOPs",
+    "memory": "Two contiguous FP16 tapes replace the 32-bit score workspace; same total scratch bytes, smaller consumer loads",
+    "ci95": [
+      1.0078480229926887,
+      1.0598410460423966
+    ],
+    "pvalue": 0.030028172613453967
+  },
+  {
+    "commit": "8145d0e",
+    "change": "Coalesce generated sparse GP/join backward",
+    "scope": "Guarded SM75 FP32 paths",
+    "speedup": 1.030000399965673,
+    "flops": "Join source arithmetic 1504 -> 292 FLOPs/row; GP arithmetic unchanged",
+    "memory": "Remove 10-KiB join index/sign tables; activation/cache storage unchanged",
+    "ci95": [
+      1.0249497697980925,
+      1.0350759180505364
+    ],
+    "pvalue": 2.05721916756814e-05
+  },
+  {
+    "commit": "d668eba",
+    "change": "Fuse large-region streaming score adjoint",
+    "scope": "8192..16384 tokens per region, 16/64 family",
+    "speedup": 1.091263596477382,
+    "flops": "Same nominal matrix products; 768 GFLOPs per 10k square region in backward",
+    "memory": "Same combined quadratic scratch; additional linear Q/K/LSE tape",
+    "ci95": [
+      1.0883854234347572,
+      1.0941493806841083
+    ],
+    "pvalue": 4.269060240832685e-09
+  },
+  {
+    "commit": "c34d193",
+    "change": "Native-order GP/join backward in MLP graphs",
+    "scope": "FP32 SM75 canonical paths",
+    "speedup": 1.013337968981516,
+    "ci95": [
+      1.0015703315522597,
+      1.0252438665871217
+    ],
+    "pvalue": 0.033171579091869276,
+    "flops": "GP scalar arithmetic 736 -> 928; join 292 -> 706 FLOPs/row; no matrix-FLOP reduction",
+    "memory": "Small linear guard storage removed; activation/probability-cache shapes unchanged"
+  },
+  {
+    "commit": "this release",
+    "change": "Sparse Native-order GP/join forward plus eager Native-order VJPs",
+    "scope": "Supported FP32 SM75/cuBLAS MLP-graph shapes; Native fallback elsewhere",
+    "speedup": 1.0241336847890745,
+    "ci95": [
+      1.015481042829999,
+      1.0328600535925854
+    ],
+    "pvalue": 0.0007922940075644007,
+    "flops": "Native forward 8448 -> 432 GP / 210 join nominal FLOPs/row; eager VJP reuses prior arithmetic",
+    "memory": "Remove 1024-byte dense outer-product temporary per supported row; measured allocated/reserved peaks reported; fresh 5k allocated 15.370 -> 15.413 GiB, reserved 19.248 -> 17.307 GiB"
+  }
+]
