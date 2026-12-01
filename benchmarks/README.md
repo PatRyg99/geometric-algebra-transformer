@@ -350,5 +350,8 @@ qualifies an experimental native-forward/guarded-backward option for the
 with dropout 0.1 falls from 1.708 to 1.313 seconds (1.30× incremental; 1.88× over
 fresh native), with all benchmark checks and a separate 101-update H100
 trajectory passing. The 5k and dropout-0 controls are inactive ties. The report
-includes a frozen reproduction bundle; this option is not activated in the
-installed production library while cross-device qualification continues.
+includes a frozen reproduction bundle. A subsequent 48 GB L40S control loses
+14 of 15 block graphs to memory admission and regresses. The report records
+this result and the inactive or tied layout/pipeline controls. This option is
+not activated in the installed production library; cold allocation cleanup is
+being qualified before further device comparisons.

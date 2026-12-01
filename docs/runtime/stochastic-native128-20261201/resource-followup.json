@@ -1,0 +1,481 @@
+[
+  {
+    "host": "snellius",
+    "mode": "policy",
+    "native_ms": 2524.25693,
+    "baseline_ms": 1838.414912,
+    "candidate_ms": 1399.756084,
+    "native_speedup": 1.80335485507345,
+    "allocated_gib": 19.114817142486572,
+    "reserved_gib": 31.490234375,
+    "baseline_reserved_gib": 20.619140625,
+    "baseline_graphs": 15,
+    "candidate_graphs": 15,
+    "baseline_comp": {},
+    "statistics": {
+      "mode": "policy",
+      "replay": {
+        "captured_records": 15,
+        "forward_replays": 300,
+        "backward_replays": 300,
+        "unchanged_buffer_capture_reuses": 15
+      },
+      "attention": {
+        "captured_native_vjp_forward": 60,
+        "native_forward": 60,
+        "signal_budget_checks": 60,
+        "distribution_guard_checks": 60,
+        "key_translation_conserved": 60,
+        "value_translation_conserved": 60,
+        "compensated_backward": 60
+      },
+      "words": {
+        "avoided_probability_write_bytes": 360000000000,
+        "fused_score_adjoint": 96
+      },
+      "matrices": {
+        "shared_head_packs": 192,
+        "input_copy_bytes_saved": 6635520000,
+        "packed_bytes_saved": 4976640000,
+        "matrix_three_product_flops_QK": 69120000000000,
+        "matrix_reduced_product_flops_DV": 57600000000000,
+        "matrix_three_product_flops_DP": 86400000000000,
+        "avoided_dp_matrix_traffic_bytes": 720000000000,
+        "matrix_reduced_product_flops_DQ": 46080000000000,
+        "matrix_reduced_product_flops_DK": 46080000000000
+      },
+      "pipeline": {}
+    },
+    "source": {
+      "sha256": "92842377237309fb4871c8e7ae516e03024bd14e991cc2dab5d608a2d56e1854",
+      "archive": "/gpfs/home2/prygiel/VASCUL-AID/.runtime-benchmarks/hopper-portability-20261130/native128-resource-v1-probe/p0.1-16-policy/source-snapshots/92842377237309fb4871c8e7ae516e03024bd14e991cc2dab5d608a2d56e1854.zip",
+      "files": 250
+    },
+    "checks": 5387,
+    "precision_passed": true
+  },
+  {
+    "host": "snellius",
+    "mode": "row",
+    "native_ms": 2524.25693,
+    "baseline_ms": 1838.414912,
+    "candidate_ms": 1412.341074,
+    "native_speedup": 1.7872856468380245,
+    "allocated_gib": 19.114817142486572,
+    "reserved_gib": 31.490234375,
+    "baseline_reserved_gib": 20.619140625,
+    "baseline_graphs": 15,
+    "candidate_graphs": 15,
+    "baseline_comp": {},
+    "statistics": {
+      "mode": "row",
+      "replay": {
+        "captured_records": 15,
+        "forward_replays": 300,
+        "backward_replays": 300,
+        "unchanged_buffer_capture_reuses": 15
+      },
+      "attention": {
+        "captured_native_vjp_forward": 60,
+        "native_forward": 60,
+        "signal_budget_checks": 60,
+        "distribution_guard_checks": 60,
+        "key_translation_conserved": 60,
+        "value_translation_conserved": 60,
+        "compensated_backward": 60
+      },
+      "words": {
+        "avoided_probability_write_bytes": 360000000000,
+        "row_planar_probability": 96,
+        "fused_score_adjoint": 96
+      },
+      "matrices": {
+        "shared_head_packs": 192,
+        "input_copy_bytes_saved": 6635520000,
+        "packed_bytes_saved": 4976640000,
+        "matrix_three_product_flops_QK": 69120000000000,
+        "matrix_reduced_product_flops_DV": 57600000000000,
+        "row_planar_multiply_DV": 96,
+        "matrix_three_product_flops_DP": 86400000000000,
+        "avoided_dp_matrix_traffic_bytes": 720000000000,
+        "matrix_reduced_product_flops_DQ": 46080000000000,
+        "row_planar_multiply_DQ": 96,
+        "matrix_reduced_product_flops_DK": 46080000000000,
+        "row_planar_multiply_DK": 96
+      },
+      "pipeline": {}
+    },
+    "source": {
+      "sha256": "92842377237309fb4871c8e7ae516e03024bd14e991cc2dab5d608a2d56e1854",
+      "archive": "/gpfs/home2/prygiel/VASCUL-AID/.runtime-benchmarks/hopper-portability-20261130/native128-resource-v1-probe/p0.1-16-row/source-snapshots/92842377237309fb4871c8e7ae516e03024bd14e991cc2dab5d608a2d56e1854.zip",
+      "files": 250
+    },
+    "checks": 5387,
+    "precision_passed": true
+  },
+  {
+    "host": "snellius",
+    "mode": "pipeline",
+    "native_ms": 2524.25693,
+    "baseline_ms": 1838.414912,
+    "candidate_ms": 1394.474374,
+    "native_speedup": 1.8101852404496035,
+    "allocated_gib": 19.114817142486572,
+    "reserved_gib": 31.490234375,
+    "baseline_reserved_gib": 20.619140625,
+    "baseline_graphs": 15,
+    "candidate_graphs": 15,
+    "baseline_comp": {},
+    "statistics": {
+      "mode": "pipeline",
+      "replay": {
+        "captured_records": 15,
+        "forward_replays": 300,
+        "backward_replays": 300,
+        "unchanged_buffer_capture_reuses": 15
+      },
+      "attention": {
+        "captured_native_vjp_forward": 60,
+        "native_forward": 60,
+        "signal_budget_checks": 60,
+        "distribution_guard_checks": 60,
+        "key_translation_conserved": 60,
+        "value_translation_conserved": 60,
+        "compensated_backward": 60
+      },
+      "words": {
+        "avoided_probability_write_bytes": 360000000000,
+        "row_planar_probability": 96,
+        "fused_score_adjoint": 96
+      },
+      "matrices": {
+        "shared_head_packs": 192,
+        "input_copy_bytes_saved": 6635520000,
+        "packed_bytes_saved": 4976640000,
+        "matrix_three_product_flops_QK": 69120000000000,
+        "matrix_reduced_product_flops_DV": 57600000000000,
+        "row_planar_multiply_DV": 96,
+        "matrix_three_product_flops_DP": 86400000000000,
+        "avoided_dp_matrix_traffic_bytes": 720000000000,
+        "matrix_reduced_product_flops_DQ": 46080000000000,
+        "row_planar_multiply_DQ": 96,
+        "matrix_reduced_product_flops_DK": 46080000000000,
+        "row_planar_multiply_DK": 96
+      },
+      "pipeline": {
+        "selected_stages_2": 6,
+        "cache_hit": 282
+      }
+    },
+    "source": {
+      "sha256": "92842377237309fb4871c8e7ae516e03024bd14e991cc2dab5d608a2d56e1854",
+      "archive": "/gpfs/home2/prygiel/VASCUL-AID/.runtime-benchmarks/hopper-portability-20261130/native128-resource-v1-probe/p0.1-16-pipeline/source-snapshots/92842377237309fb4871c8e7ae516e03024bd14e991cc2dab5d608a2d56e1854.zip",
+      "files": 250
+    },
+    "checks": 5387,
+    "precision_passed": true
+  },
+  {
+    "host": "snellius",
+    "mode": "policy-repeat",
+    "native_ms": 2524.25693,
+    "baseline_ms": 1838.414912,
+    "candidate_ms": 1387.05068,
+    "native_speedup": 1.8198736112511764,
+    "allocated_gib": 19.114817142486572,
+    "reserved_gib": 31.490234375,
+    "baseline_reserved_gib": 20.619140625,
+    "baseline_graphs": 15,
+    "candidate_graphs": 15,
+    "baseline_comp": {},
+    "statistics": {
+      "mode": "policy",
+      "replay": {
+        "captured_records": 15,
+        "forward_replays": 300,
+        "backward_replays": 300,
+        "unchanged_buffer_capture_reuses": 15
+      },
+      "attention": {
+        "captured_native_vjp_forward": 60,
+        "native_forward": 60,
+        "signal_budget_checks": 60,
+        "distribution_guard_checks": 60,
+        "key_translation_conserved": 60,
+        "value_translation_conserved": 60,
+        "compensated_backward": 60
+      },
+      "words": {
+        "avoided_probability_write_bytes": 360000000000,
+        "fused_score_adjoint": 96
+      },
+      "matrices": {
+        "shared_head_packs": 192,
+        "input_copy_bytes_saved": 6635520000,
+        "packed_bytes_saved": 4976640000,
+        "matrix_three_product_flops_QK": 69120000000000,
+        "matrix_reduced_product_flops_DV": 57600000000000,
+        "matrix_three_product_flops_DP": 86400000000000,
+        "avoided_dp_matrix_traffic_bytes": 720000000000,
+        "matrix_reduced_product_flops_DQ": 46080000000000,
+        "matrix_reduced_product_flops_DK": 46080000000000
+      },
+      "pipeline": {}
+    },
+    "source": {
+      "sha256": "92842377237309fb4871c8e7ae516e03024bd14e991cc2dab5d608a2d56e1854",
+      "archive": "/gpfs/home2/prygiel/VASCUL-AID/.runtime-benchmarks/hopper-portability-20261130/native128-resource-v1-probe/p0.1-16-policy-repeat/source-snapshots/92842377237309fb4871c8e7ae516e03024bd14e991cc2dab5d608a2d56e1854.zip",
+      "files": 250
+    },
+    "checks": 5387,
+    "precision_passed": true
+  },
+  {
+    "host": "eemcs",
+    "mode": "policy",
+    "native_ms": 3003.837318,
+    "baseline_ms": 2258.096704,
+    "candidate_ms": 2484.341463,
+    "native_speedup": 1.2091080725967016,
+    "allocated_gib": 19.441898345947266,
+    "reserved_gib": 31.380859375,
+    "baseline_reserved_gib": 21.609375,
+    "baseline_graphs": 15,
+    "candidate_graphs": 1,
+    "baseline_comp": {},
+    "statistics": {
+      "mode": "policy",
+      "replay": {
+        "captured_records": 1,
+        "forward_replays": 20,
+        "memory_fallback": 280,
+        "backward_replays": 20,
+        "unchanged_buffer_capture_reuses": 1
+      },
+      "attention": {
+        "captured_native_vjp_forward": 4,
+        "native_forward": 4,
+        "signal_budget_checks": 4,
+        "distribution_guard_checks": 4,
+        "key_translation_conserved": 4,
+        "value_translation_conserved": 4,
+        "compensated_backward": 4,
+        "full_attention_graph_forward": 120,
+        "full_attention_native_budget": 160,
+        "full_attention_graph_backward": 120
+      },
+      "words": {
+        "avoided_probability_write_bytes": 14400000000,
+        "fused_score_adjoint": 4
+      },
+      "matrices": {
+        "shared_head_packs": 8,
+        "input_copy_bytes_saved": 276480000,
+        "packed_bytes_saved": 207360000,
+        "matrix_three_product_flops_QK": 2764800000000,
+        "matrix_reduced_product_flops_DV": 2304000000000,
+        "matrix_three_product_flops_DP": 3456000000000,
+        "avoided_dp_matrix_traffic_bytes": 28800000000,
+        "matrix_reduced_product_flops_DQ": 1843200000000,
+        "matrix_reduced_product_flops_DK": 1843200000000
+      },
+      "pipeline": {}
+    },
+    "source": {
+      "sha256": "92842377237309fb4871c8e7ae516e03024bd14e991cc2dab5d608a2d56e1854",
+      "archive": "/home/rygielpt/VASCUL-AID/.runtime-benchmarks/gatr-portability-20261130/native128-resource-v1-probe/p0.1-16-policy/source-snapshots/92842377237309fb4871c8e7ae516e03024bd14e991cc2dab5d608a2d56e1854.zip",
+      "files": 250
+    },
+    "checks": 5387,
+    "precision_passed": true
+  },
+  {
+    "host": "eemcs",
+    "mode": "row",
+    "native_ms": 3003.837318,
+    "baseline_ms": 2258.096704,
+    "candidate_ms": 2474.346493,
+    "native_speedup": 1.2139921900582418,
+    "allocated_gib": 19.441898345947266,
+    "reserved_gib": 31.380859375,
+    "baseline_reserved_gib": 21.609375,
+    "baseline_graphs": 15,
+    "candidate_graphs": 1,
+    "baseline_comp": {},
+    "statistics": {
+      "mode": "row",
+      "replay": {
+        "captured_records": 1,
+        "forward_replays": 20,
+        "memory_fallback": 280,
+        "backward_replays": 20,
+        "unchanged_buffer_capture_reuses": 1
+      },
+      "attention": {
+        "captured_native_vjp_forward": 4,
+        "native_forward": 4,
+        "signal_budget_checks": 4,
+        "distribution_guard_checks": 4,
+        "key_translation_conserved": 4,
+        "value_translation_conserved": 4,
+        "compensated_backward": 4,
+        "full_attention_graph_forward": 120,
+        "full_attention_native_budget": 160,
+        "full_attention_graph_backward": 120
+      },
+      "words": {
+        "avoided_probability_write_bytes": 14400000000,
+        "row_planar_probability": 4,
+        "fused_score_adjoint": 4
+      },
+      "matrices": {
+        "shared_head_packs": 8,
+        "input_copy_bytes_saved": 276480000,
+        "packed_bytes_saved": 207360000,
+        "matrix_three_product_flops_QK": 2764800000000,
+        "matrix_reduced_product_flops_DV": 2304000000000,
+        "row_planar_multiply_DV": 4,
+        "matrix_three_product_flops_DP": 3456000000000,
+        "avoided_dp_matrix_traffic_bytes": 28800000000,
+        "matrix_reduced_product_flops_DQ": 1843200000000,
+        "row_planar_multiply_DQ": 4,
+        "matrix_reduced_product_flops_DK": 1843200000000,
+        "row_planar_multiply_DK": 4
+      },
+      "pipeline": {}
+    },
+    "source": {
+      "sha256": "92842377237309fb4871c8e7ae516e03024bd14e991cc2dab5d608a2d56e1854",
+      "archive": "/home/rygielpt/VASCUL-AID/.runtime-benchmarks/gatr-portability-20261130/native128-resource-v1-probe/p0.1-16-row/source-snapshots/92842377237309fb4871c8e7ae516e03024bd14e991cc2dab5d608a2d56e1854.zip",
+      "files": 250
+    },
+    "checks": 5387,
+    "precision_passed": true
+  },
+  {
+    "host": "eemcs",
+    "mode": "pipeline",
+    "native_ms": 3003.837318,
+    "baseline_ms": 2258.096704,
+    "candidate_ms": 2489.028223,
+    "native_speedup": 1.206831361027922,
+    "allocated_gib": 19.441898345947266,
+    "reserved_gib": 31.380859375,
+    "baseline_reserved_gib": 21.609375,
+    "baseline_graphs": 15,
+    "candidate_graphs": 1,
+    "baseline_comp": {},
+    "statistics": {
+      "mode": "pipeline",
+      "replay": {
+        "captured_records": 1,
+        "forward_replays": 20,
+        "memory_fallback": 280,
+        "backward_replays": 20,
+        "unchanged_buffer_capture_reuses": 1
+      },
+      "attention": {
+        "captured_native_vjp_forward": 4,
+        "native_forward": 4,
+        "signal_budget_checks": 4,
+        "distribution_guard_checks": 4,
+        "key_translation_conserved": 4,
+        "value_translation_conserved": 4,
+        "compensated_backward": 4,
+        "full_attention_graph_forward": 120,
+        "full_attention_native_budget": 160,
+        "full_attention_graph_backward": 120
+      },
+      "words": {
+        "avoided_probability_write_bytes": 14400000000,
+        "row_planar_probability": 4,
+        "fused_score_adjoint": 4
+      },
+      "matrices": {
+        "shared_head_packs": 8,
+        "input_copy_bytes_saved": 276480000,
+        "packed_bytes_saved": 207360000,
+        "matrix_three_product_flops_QK": 2764800000000,
+        "matrix_reduced_product_flops_DV": 2304000000000,
+        "row_planar_multiply_DV": 4,
+        "matrix_three_product_flops_DP": 3456000000000,
+        "avoided_dp_matrix_traffic_bytes": 28800000000,
+        "matrix_reduced_product_flops_DQ": 1843200000000,
+        "row_planar_multiply_DQ": 4,
+        "matrix_reduced_product_flops_DK": 1843200000000,
+        "row_planar_multiply_DK": 4
+      },
+      "pipeline": {
+        "selected_stages_2": 2,
+        "selected_stages_1": 1,
+        "cache_hit": 9
+      }
+    },
+    "source": {
+      "sha256": "92842377237309fb4871c8e7ae516e03024bd14e991cc2dab5d608a2d56e1854",
+      "archive": "/home/rygielpt/VASCUL-AID/.runtime-benchmarks/gatr-portability-20261130/native128-resource-v1-probe/p0.1-16-pipeline/source-snapshots/92842377237309fb4871c8e7ae516e03024bd14e991cc2dab5d608a2d56e1854.zip",
+      "files": 250
+    },
+    "checks": 5387,
+    "precision_passed": true
+  },
+  {
+    "host": "eemcs",
+    "mode": "policy-repeat",
+    "native_ms": 3003.837318,
+    "baseline_ms": 2258.096704,
+    "candidate_ms": 2474.016997,
+    "native_speedup": 1.2141538726865908,
+    "allocated_gib": 19.441898345947266,
+    "reserved_gib": 31.380859375,
+    "baseline_reserved_gib": 21.609375,
+    "baseline_graphs": 15,
+    "candidate_graphs": 1,
+    "baseline_comp": {},
+    "statistics": {
+      "mode": "policy",
+      "replay": {
+        "captured_records": 1,
+        "forward_replays": 20,
+        "memory_fallback": 280,
+        "backward_replays": 20,
+        "unchanged_buffer_capture_reuses": 1
+      },
+      "attention": {
+        "captured_native_vjp_forward": 4,
+        "native_forward": 4,
+        "signal_budget_checks": 4,
+        "distribution_guard_checks": 4,
+        "key_translation_conserved": 4,
+        "value_translation_conserved": 4,
+        "compensated_backward": 4,
+        "full_attention_graph_forward": 120,
+        "full_attention_native_budget": 160,
+        "full_attention_graph_backward": 120
+      },
+      "words": {
+        "avoided_probability_write_bytes": 14400000000,
+        "fused_score_adjoint": 4
+      },
+      "matrices": {
+        "shared_head_packs": 8,
+        "input_copy_bytes_saved": 276480000,
+        "packed_bytes_saved": 207360000,
+        "matrix_three_product_flops_QK": 2764800000000,
+        "matrix_reduced_product_flops_DV": 2304000000000,
+        "matrix_three_product_flops_DP": 3456000000000,
+        "avoided_dp_matrix_traffic_bytes": 28800000000,
+        "matrix_reduced_product_flops_DQ": 1843200000000,
+        "matrix_reduced_product_flops_DK": 1843200000000
+      },
+      "pipeline": {}
+    },
+    "source": {
+      "sha256": "92842377237309fb4871c8e7ae516e03024bd14e991cc2dab5d608a2d56e1854",
+      "archive": "/home/rygielpt/VASCUL-AID/.runtime-benchmarks/gatr-portability-20261130/native128-resource-v1-probe/p0.1-16-policy-repeat/source-snapshots/92842377237309fb4871c8e7ae516e03024bd14e991cc2dab5d608a2d56e1854.zip",
+      "files": 250
+    },
+    "checks": 5387,
+    "precision_passed": true
+  }
+]

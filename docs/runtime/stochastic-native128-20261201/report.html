@@ -1,7 +1,7 @@
 <!doctype html><meta charset="utf-8"><title>Stochastic native VJP128 controls</title>
 <style>body{font:16px/1.5 system-ui;max-width:1180px;margin:36px auto;padding:0 20px;color:#17212b}img{max-width:100%}table{border-collapse:collapse;font-size:14px;width:100%}td,th{padding:9px;border-bottom:1px solid #ddd;text-align:left}pre{background:#eee;padding:15px}</style>
 <h1>Stochastic attention fallback — 1 December 2026</h1>
-<p><b>Validated experimental option; cross-GPU performance qualification remains pending.</b>
+<p><b>Validated experimental option; the follow-up below exposes a regression on a 48 GB L40S.</b>
 The installed production library has not activated this candidate. The consistent 2–3× target is unmet.</p>
 <p>When a whole stochastic block cannot admit a centered probability cache, the existing policy keeps
 128-feature attention entirely native. The candidate optionally keeps native forward and uses the
@@ -54,4 +54,21 @@ bash run-study.sh</pre>
 The runner starts with fresh native/off/on/off controls at 15k
 and dropout 0.1, then expands only after a repeat-controlled increment above 2%. It records peak allocated
 and reserved VRAM. Tested stack: PyTorch 2.5.1, Triton 3.1.0, xFormers 0.0.29.post1.
-No user experiment file is modified.</p>
+No user experiment file is modified.</p><h2>Cross-device resource/layout follow-up</h2>
+<p><b>No default activation:</b> the same policy that helps H100 loses almost all block graphs on L40S.
+All 76 unit tests and all five benchmark arms pass on each device (53,870 model tensor comparisons
+across both allocations). No layout or pipeline variant beats both policy controls by the 2% gate,
+so neither allocation expanded to another dropout case or a new long trajectory.</p>
+<table><tr><th>GPU</th><th>Variant</th><th>Baseline / candidate ms</th><th>Vs fresh native</th><th>Graphs, baseline → candidate</th><th>Peak reserved GiB</th></tr><tr><td>H100</td><td>policy</td><td>1838.41 / 1399.76</td><td>1.803×</td><td>15 → 15</td><td>31.490</td></tr><tr><td>H100</td><td>row</td><td>1838.41 / 1412.34</td><td>1.787×</td><td>15 → 15</td><td>31.490</td></tr><tr><td>H100</td><td>pipeline</td><td>1838.41 / 1394.47</td><td>1.810×</td><td>15 → 15</td><td>31.490</td></tr><tr><td>H100</td><td>policy-repeat</td><td>1838.41 / 1387.05</td><td>1.820×</td><td>15 → 15</td><td>31.490</td></tr><tr><td>L40S</td><td>policy</td><td>2258.10 / 2484.34</td><td>1.209×</td><td>15 → 1</td><td>31.381</td></tr><tr><td>L40S</td><td>row</td><td>2258.10 / 2474.35</td><td>1.214×</td><td>15 → 1</td><td>31.381</td></tr><tr><td>L40S</td><td>pipeline</td><td>2258.10 / 2489.03</td><td>1.207×</td><td>15 → 1</td><td>31.381</td></tr><tr><td>L40S</td><td>policy-repeat</td><td>2258.10 / 2474.02</td><td>1.214×</td><td>15 → 1</td><td>31.381</td></tr></table>
+<p>The H100 policy/row/pipeline/repeated-policy timings are 1,399.76 / 1,412.34 / 1,394.47 /
+1,387.05 ms. Row conversion is active (96 recorded probability conversions); the pipeline selects six
+stage-2 specializations, but gains are a tie against the bracketing policy controls.</p>
+<p>L40S baseline is 2,258.10 ms; policy is 2,484.34 ms and repeated policy is 2,474.02 ms.
+The graph count falls from 15 to 1, with 280 memory-admission fallbacks; reserved peak rises from
+21.609 to 31.381 GiB. Layout and pipeline affect only that one captured attention block and do not
+recover the loss. This is measured dispatch evidence, not a claim that the arithmetic itself is slower
+on L40S. The admission policy and unused warmup allocator cache are being investigated locally.</p>
+<p>H100 and L40S allocation durations were 387 and 575 seconds respectively. The 48 GB L40S result
+prevents treating the H100 gain as transferable. Subsequent memory fixes must retain the reserve,
+pass every numerical check and demonstrate restored useful dispatch before promotion.
+<a href="resource-followup.csv">Follow-up CSV</a> · <a href="resource-followup.json">Dispatch/resource evidence</a>.</p>
