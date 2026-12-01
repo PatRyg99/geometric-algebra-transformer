@@ -127,3 +127,13 @@ python gatr-optimized/benchmarks/benchmark_abgatr_reproducibility.py \
 Use `--cpu-cores 0,1` only if those CPUs are available on your machine. All workers
 use one PyTorch/BLAS/OpenMP thread and execute serially; avoid competing GPU jobs.
 No application or experiment files are modified.
+
+Optional guard scheduling can be enabled with `--early-guards` when using
+`--library-block-graphs`. This requests mapped-host publication of completed
+numerical guard decisions; first-use runtime logs report the selected path or
+fallback reason. The option defaults off. Configure the library utility directly
+with `replay_modules(..., early_guards=True)` for another training harness.
+Outputs and gradient consumers retain CUDA stream ordering, and every numerical
+guard remains required. Treat the option as a separate benchmark arm: its benefit
+depends on host scheduling, GPU work after the guard, and replay memory admission.
+The report under `docs/runtime/optional-guards-20261201` records both on and off.

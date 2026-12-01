@@ -166,7 +166,8 @@ def test_training_dropout_is_included_in_figure_title(tmp_path):
     assert "dropout=0.1" in (tmp_path / "median-speedup.svg").read_text()
 
 
-def test_worker_archive_roots_cannot_overwrite_another_cell(tmp_path, monkeypatch):
+@pytest.mark.parametrize("early_guards", [False, True])
+def test_worker_archive_roots_cannot_overwrite_another_cell(tmp_path, monkeypatch, early_guards):
     monkeypatch.syspath_prepend(str(path.parent))
     commands = []
 
@@ -190,11 +191,13 @@ def test_worker_archive_roots_cannot_overwrite_another_cell(tmp_path, monkeypatc
         application_cuda_graphs=True,
         cache_reserve_mb=8192,
         checkpoint="never",
+        early_guards=early_guards,
     )
     for n, w in ((1000, 8), (5000, 8), (5000, 16)):
         assert bench.run_case(args, {}, n, w)["status"] == "oom"
     roots = [command[command.index("--tensor-archive-root") + 1] for command in commands]
     assert len(set(roots)) == 3
+    assert all(("--early-guards" in command) == early_guards for command in commands)
 
 
 @pytest.mark.parametrize("ampere", [False, True])

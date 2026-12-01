@@ -40,8 +40,13 @@ def _rng_scope(state, device):
 
 def runtime_statistics(reset=False):
     result = dict(_COUNTS)
+    early = sys.modules.get("gatr.utils._early_guard")
+    if early is not None:
+        result.update({"early_guard_" + key: value for key, value in early.COUNTS.items()})
     if reset:
         _COUNTS.clear()
+        if early is not None:
+            early.COUNTS.clear()
     return result
 
 
@@ -101,7 +106,14 @@ class _Record:
         self.all_targets = (*self.inputs, *capture_parameters)
         self.targets = tuple(t for t in self.all_targets if t.requires_grad)
         self._pga_guard_flags, self._pga_guard_graph = [], None
-        self.forward_flags, self.backward_flags = [], []
+        self.early_guards = state.controller.early_guards
+        if self.early_guards:
+            from ._early_guard import GuardFlags
+
+            self.forward_flags = GuardFlags("forward")
+            self.backward_flags = GuardFlags("backward")
+        else:
+            self.forward_flags, self.backward_flags = [], []
         self.decisions = []
 
         def operation():
@@ -178,6 +190,9 @@ class _Record:
             (id(b), b._version) for b in self.local.buffers()
         ) or input_versions != tuple(t._version for t in self.inputs):
             raise execution.CaptureDeclined("Replay requires read-only inputs and buffers")
+        if self.early_guards:
+            self.forward_flags.prepare(device, True)
+            self.backward_flags.prepare(device, True)
         self.forward_graph, self.backward_graph = torch.cuda.CUDAGraph(), torch.cuda.CUDAGraph()
         with torch.cuda.graph(
             self.forward_graph, stream=stream, pool=self.pool
@@ -189,6 +204,9 @@ class _Record:
         ), torch.enable_grad():
             self.packed, self.backward_flag = derivative()
         algebra.capture_guard(self, stream)
+        if self.early_guards:
+            self.forward_flags.finalize()
+            self.backward_flags.finalize(separate_guard=self._pga_guard_graph is not None)
 
     def unchanged_buffers(self):
         """An identical checkpoint reload need not rebuild the CUDA graphs."""
@@ -234,10 +252,16 @@ class _Record:
                     self.generation,
                 )
             _copy_inputs(self.inputs, values)
+            if self.early_guards:
+                self.forward_flags.arm()
             self.forward_graph.replay()
             self.generation += 1
             self.current = self.generation
-            valid = self.forward_flag is None or bool(self.forward_flag)
+            valid = self.forward_flag is None or (
+                self.forward_flags.valid(self.forward_flag)
+                if self.early_guards
+                else bool(self.forward_flag)
+            )
             if valid:
                 if self.pool_stack is not None:
                     self.pool_stack.append((self, self.generation))
@@ -279,13 +303,25 @@ class _Record:
             if self.current != generation:
                 _copy_inputs(self.inputs, values)
                 with _rng_scope(rng_state, values[0].device):
+                    if self.early_guards:
+                        self.forward_flags.arm()
                     self.forward_graph.replay()
                 self.current = generation
-                if self.forward_flag is not None and not bool(self.forward_flag):
+                if self.forward_flag is not None and not (
+                    self.forward_flags.valid(self.forward_flag)
+                    if self.early_guards
+                    else bool(self.forward_flag)
+                ):
                     return None
             _copy_inputs(self.upstream, tuple(upstream[i] for i in self.active_outputs))
+            if self.early_guards:
+                self.backward_flags.arm()
             self.backward_graph.replay()
-            if self.backward_flag is not None and not bool(self.backward_flag):
+            if self.backward_flag is not None and not (
+                self.backward_flags.valid(self.backward_flag)
+                if self.early_guards
+                else bool(self.backward_flag)
+            ):
                 return None
             if self._pga_guard_graph is not None:
                 self._pga_guard_graph.replay()
@@ -495,7 +531,9 @@ class replay_modules:
     Dropout is partitioned by default. ``stochastic_replay=True`` captures
     native CUDA dropout and owns the RNG state needed for tape recomputation.
     CPU randomness and explicit generators are unsupported. Autocast, hooks,
-    checkpointed blocks and unqualified stacks use eager.
+    checkpointed blocks and unqualified stacks use eager. ``early_guards=True``
+    opts into completed guard decisions through mapped host memory when supported;
+    output and gradient consumers remain ordered after the entire CUDA graph.
     """
 
     def __init__(
@@ -509,7 +547,8 @@ class replay_modules:
         verbose=True,
         partition_dropout=True,
         stochastic_replay=False,
-        capture_context=nullcontext
+        capture_context=nullcontext,
+        early_guards=False,
     ):
         if attention not in ("auto", "native"):
             raise ValueError("attention must be auto or native")
@@ -517,6 +556,7 @@ class replay_modules:
         execution.register_checkpoint_roots(roots)
         self.has_dropout = any(_has_dropout(root) for root in roots)
         self.stochastic_replay = stochastic_replay
+        self.early_guards = early_guards
         self.modules = tuple(
             part
             for root in roots
@@ -775,6 +815,12 @@ class replay_modules:
             if getattr(record, "_native_order_forward", False)
             else "native"
         )
+        early_guards = tuple(
+            getattr(getattr(record, name + "_flags"), "reason", "disabled")
+            if record is not None
+            else "not captured"
+            for name in ("forward", "backward")
+        )
         key = (
             tensors[0].device,
             tuple((t.shape, t.dtype) for t in tensors),
@@ -784,6 +830,7 @@ class replay_modules:
             self.stochastic_replay,
             pga_backward,
             pga_forward,
+            early_guards,
         )
         if key in _LOGGED:
             return
@@ -799,6 +846,7 @@ class replay_modules:
                     total_vram_gib=round(properties.total_memory / 1024**3, 2),
                     free_vram_gib=round(free / 1024**3, 2),
                     budget_mib=self.memory_budget_mb,
+                    early_guards=dict(zip(("forward", "backward"), early_guards)),
                     attention=plan["attention"],
                     actual_attention=decisions,
                     pga_forward=pga_forward,

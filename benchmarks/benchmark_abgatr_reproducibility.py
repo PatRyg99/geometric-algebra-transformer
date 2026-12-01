@@ -327,6 +327,8 @@ def run_case(args, env, tokens, width):
                     command.append("--library-block-graphs")
                 if getattr(args, "stochastic_block_graphs", False):
                     command.append("--stochastic-block-graphs")
+                if getattr(args, "early_guards", False):
+                    command.append("--early-guards")
                 if checkpointed:
                     command.append("--checkpoint-blocks")
                 if getattr(args, "trace", False):
@@ -600,6 +602,9 @@ def main():
         action=argparse.BooleanOptionalAction,
         default=False,
         help="Optional library replay with bounded shared storage and dropout-aware partitioning",
+    )
+    p.add_argument(
+        "--early-guards", action="store_true", help="Opt into mapped-host module replay guards"
     )
     p.add_argument(
         "--stochastic-block-graphs",

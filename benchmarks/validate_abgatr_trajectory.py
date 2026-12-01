@@ -15,6 +15,7 @@ p.add_argument("--width", type=int, default=16)
 p.add_argument("--dropout", type=float, default=0.0)
 p.add_argument("--active-grade", action="store_true")
 p.add_argument("--stochastic-block-graphs", action="store_true")
+p.add_argument("--early-guards", action="store_true")
 p.add_argument("--experimental-portable", action="store_true")
 p.add_argument("--updates", type=int, default=101)
 a = p.parse_args()
@@ -60,6 +61,8 @@ base = [
 ]
 if a.stochastic_block_graphs:
     base += ["--stochastic-block-graphs"]
+if a.early_guards:
+    base += ["--early-guards"]
 env = dict(
     os.environ,
     CUBLAS_WORKSPACE_CONFIG=":4096:8",

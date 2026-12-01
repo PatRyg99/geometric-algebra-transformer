@@ -75,6 +75,9 @@ def parser():
         help="Use the library's optional owned replay for regular transformer blocks",
     )
     p.add_argument(
+        "--early-guards", action="store_true", help="Opt into mapped-host module replay guards"
+    )
+    p.add_argument(
         "--stochastic-block-graphs",
         action="store_true",
         help="Optional whole-block capture with owned native dropout RNG states",
@@ -313,6 +316,7 @@ def worker(a):
             memory_budget_mb=int(os.environ.get("GATR_COMPENSATED_MEMORY_BUDGET_MB", "49152")),
             reserve_mb=int(os.environ.get("GATR_COMPENSATED_CACHE_RESERVE_MB", "8192")),
             stochastic_replay=a.stochastic_block_graphs,
+            early_guards=a.early_guards,
         )
         replay_controller.__enter__()
     if a.architecture == "gatr":
@@ -532,6 +536,7 @@ def worker(a):
         dtype=a.dtype,
         dropout=a.dropout,
         stochastic_block_graphs=a.stochastic_block_graphs,
+        early_guards_requested=a.early_guards,
         seed=a.seed,
         rng_protocol="seed reset before initial/final validation and every matched update; RNG states compared",
         dropout_mask_audit=a.audit_dropout_masks,
@@ -814,6 +819,8 @@ def main(a):
                     command.append("--library-block-graphs")
                 if a.stochastic_block_graphs:
                     command.append("--stochastic-block-graphs")
+                if a.early_guards:
+                    command.append("--early-guards")
                 if a.audit_dropout_masks:
                     command.append("--audit-dropout-masks")
                 command.append(
