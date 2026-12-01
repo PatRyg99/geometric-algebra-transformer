@@ -1,0 +1,47 @@
+<!doctype html><meta charset="utf-8"><title>Cold cache reclaim qualification</title>
+<style>body{font:16px/1.5 system-ui;max-width:1180px;margin:36px auto;padding:0 20px;color:#17212b}img{max-width:100%}table{border-collapse:collapse;font-size:14px;width:100%}td,th{padding:9px;border-bottom:1px solid #ddd;text-align:left}pre{background:#eee;padding:15px}</style>
+<h1>Cold cache reclaim — 1 December 2026</h1><p><b>Rejected as a performance improvement; no production activation.</b>
+The consistent 2–3× target remains unmet. The experiment keeps the existing memory reserve and admission estimate.
+It releases unused ordinary allocator blocks before cold captures and once on a declined shape, and releases
+the preceding eager warmup tape before the next warmup. Live model tensors and graph allocations are preserved.
+Replay of an existing graph performs no cache eviction. Multi-device processes skip process-wide eviction.</p>
+<img src="controls.svg"><table><tr><th>GPU</th><th>Anchors, MV/scalar</th><th>Off / on / off repeat ms</th><th>Two incremental ratios</th><th>Graphs, off → on</th><th>Allocated GiB</th><th>Reserved GiB</th></tr><tr><td>L40S</td><td>15,000, 16/64</td><td>2407.64 / 2413.36 / 2413.37</td><td>0.998× / 1.000×</td><td>1 → 2</td><td>19.442 → 18.893</td><td>31.381 → 32.668</td></tr><tr><td>RTX 6000</td><td>5,000, 8/32</td><td>500.32 / 501.99 / 501.58</td><td>0.997× / 0.999×</td><td>15 → 15</td><td>3.437 → 3.438</td><td>4.758 → 4.404</td></tr><tr><td>RTX 6000</td><td>5,000, 16/64</td><td>745.04 / 755.68 / 759.80</td><td>0.986× / 1.005×</td><td>15 → 15</td><td>6.997 → 6.994</td><td>8.438 → 7.912</td></tr><tr><td>RTX 6000</td><td>5,000, 32/128</td><td>1577.10 / 1585.76 / 1583.24</td><td>0.995× / 0.998×</td><td>5 → 5</td><td>12.231 → 12.247</td><td>13.824 → 14.379</td></tr></table>
+<p>L40S recovers only two graphs rather than one out of 15, with no training improvement. The on arm is
+2,413.36 ms versus 2,407.64 and 2,413.37 ms controls. The current library without the experimental Native-VJP128
+policy is faster at 2,200.64 ms (1.344× versus fresh native at 2,957.33 ms). Thus cold ordinary-cache reclaim does
+not explain or repair most of this graph-admission regression. Cumulative reclaimed bytes include repeated cold
+captures and admission retries; they are not a peak-VRAM saving. Private graph workspace remains an issue.
+The failed 2% gate prevents further HPC dropout/width expansion; no H100 allocation was used for this candidate.</p>
+<p>RTX 6000 controls above use the physical SM75 planner, without forcing a modern-device policy. They compare
+identical stochastic block-graph settings, early guards off, and the same source with reclaim off/on/off.
+Native timings are pinned prior reference runs; the same-session off/on ratios are the incremental evidence.
+The JSON preserves every sample and within-run bootstrap intervals; one trial is not independent-run uncertainty.</p>
+<h2>Validation and arithmetic</h2><p>All 133 local replay/attention regression tests, all 45 L40S unit tests and
+12 × 5,387 = 64,644 benchmark tensor comparisons pass. The separate current-library L40S baseline also passes
+5,387 comparisons. A local 101-update check passes 450,460 every-update and 5,411 initial/final comparisons on
+three changing fixtures. That long check forces the modern stochastic planner on physical SM75 only for numerical
+qualification, so its timings are invalid. No such override is used for the RTX performance controls above.</p>
+<p>FP32 atol=1e-5, rtol=1.3e-6; RNG/integer states exact. Dropout is 0.1, matched seeds reset before each update
+outside timing, with a different seed each update. Initial/final outputs, gradients, parameters, optimizer tensors
+and RNG are compared. Actual mask audits are separate timing-invalid checks. Regular AB-GATr, four heads,
+zero extra queries, runtime optimization/CUDA graphs on in both application arms, FP32 highest, TF32 off,
+3 warmups/15 timed zero-grad + forward + backward + Adam steps. Preprocessing/JIT/capture are excluded.</p>
+<p>Arithmetic, parameter layout and checkpoint keys are unchanged by reclaim. Logical model FLOPs saved: zero.
+No general peak-memory or runtime advantage is claimed. The optional experimental context parameter is
+<code>reclaim_capture_cache</code>, default false through an environment setting; the source snapshot additionally
+contains the separately qualified but nonportable Native-VJP128 policy and bounded-query prototype.
+Neither experimental option is activated in the installed production library.</p>
+<p>L40S allocation: job 866220, one GPU, 457 seconds (0.127 GPU-hours). <a href="rtx-101-proof.json">101-update proof</a> ·
+<a href="local-unit.xml">133 local tests</a> · <a href="l40s-unit.xml">45 L40S tests</a> ·
+<a href="results.csv">All controls CSV</a> · <a href="results.json">Samples, dispatch and resources JSON</a>.</p>
+<h2>Reproduction</h2><p><a href="experimental-source.zip">Frozen source/tests/license</a> ·
+<a href="experimental-tools.zip">Frozen runner</a> · <a href="experimental-package.json">Hashes</a>.</p>
+<pre>unzip experimental-source.zip -d library
+unzip experimental-tools.zip -d tools
+PYTHONPATH="$PWD/library:$AB_ROOT:$AB_ROOT/src:$PWD/tools" python tools/run_cold_reclaim_probe.py \
+  --library "$PWD/library" --native "$NATIVE_ROOT" --application "$AB_ROOT" \
+  --tools "$PWD/tools" --out "$PWD/reclaim-results"</pre>
+<p>Use the project environment: PyTorch 2.5.1, Triton 3.1.0, xFormers 0.0.29.post1. The underlying benchmark prints
+GPU metadata, records peak allocated/reserved VRAM and validates against pristine Qualcomm GATr. No user
+experiment is modified. For the RTX controls use replay_candidate_reference.py and the matching prior native
+result/template; the ordinary large-case runner above performs fresh native controls on the available GPU.</p>

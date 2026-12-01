@@ -1,0 +1,572 @@
+[
+  {
+    "gpu": "L40S",
+    "tokens": 15000,
+    "mv_channels": 16,
+    "scalar_channels": 64,
+    "dropout": 0.1,
+    "arms": [
+      {
+        "mode": "off",
+        "median_ms": 2407.644321,
+        "native_ms": 2957.33375,
+        "native_speedup": 1.2283100639930442,
+        "allocated_gib": 19.441898345947266,
+        "reserved_gib": 31.380859375,
+        "forward_ms": 749.219482421875,
+        "backward_ms": 1635.4027099609375,
+        "optimizer_ms": 17.84320068359375,
+        "replay": {
+          "captured_records": 1,
+          "forward_replays": 20,
+          "memory_fallback": 280,
+          "backward_replays": 20,
+          "unchanged_buffer_capture_reuses": 1
+        },
+        "source": {
+          "sha256": "ed19dd94848d547f44b16e6ae8877fca4852e814d2b0e0ae039a75d3130109e1",
+          "archive": "/home/rygielpt/VASCUL-AID/.runtime-benchmarks/gatr-portability-20261130/cold-reclaim-v1-probe/p0.1-16-policy/source-snapshots/ed19dd94848d547f44b16e6ae8877fca4852e814d2b0e0ae039a75d3130109e1.zip",
+          "files": 249
+        },
+        "checks": 5387,
+        "precision_passed": true,
+        "samples_ms": [
+          2395.380608,
+          2399.194982,
+          2399.839317,
+          2405.314095,
+          2407.644321,
+          2407.200318,
+          2407.751698,
+          2406.234171,
+          2405.428947,
+          2411.392471,
+          2410.415278,
+          2412.327715,
+          2411.378869,
+          2412.412973,
+          2412.761955
+        ]
+      },
+      {
+        "mode": "on",
+        "median_ms": 2413.363949,
+        "native_ms": 2957.33375,
+        "native_speedup": 1.225398991820276,
+        "allocated_gib": 18.892651557922363,
+        "reserved_gib": 32.66796875,
+        "forward_ms": 748.5907592773438,
+        "backward_ms": 1641.772216796875,
+        "optimizer_ms": 17.784832000732422,
+        "replay": {
+          "cache_reclaim_calls": 28,
+          "cache_reclaimed_reserved_bytes": 33709621248,
+          "captured_records": 2,
+          "forward_replays": 40,
+          "memory_fallback": 260,
+          "backward_replays": 40,
+          "unchanged_buffer_capture_reuses": 2
+        },
+        "source": {
+          "sha256": "ed19dd94848d547f44b16e6ae8877fca4852e814d2b0e0ae039a75d3130109e1",
+          "archive": "/home/rygielpt/VASCUL-AID/.runtime-benchmarks/gatr-portability-20261130/cold-reclaim-v1-probe/p0.1-16-reclaim/source-snapshots/ed19dd94848d547f44b16e6ae8877fca4852e814d2b0e0ae039a75d3130109e1.zip",
+          "files": 249
+        },
+        "checks": 5387,
+        "precision_passed": true,
+        "samples_ms": [
+          2403.680071,
+          2405.021061,
+          2407.153771,
+          2410.354278,
+          2410.473411,
+          2413.76626,
+          2412.311814,
+          2413.363949,
+          2415.119454,
+          2411.582045,
+          2414.326111,
+          2414.02312,
+          2418.748084,
+          2417.571006,
+          2419.115116
+        ]
+      },
+      {
+        "mode": "off-repeat",
+        "median_ms": 2413.368521,
+        "native_ms": 2957.33375,
+        "native_speedup": 1.2253966703661998,
+        "allocated_gib": 19.441898345947266,
+        "reserved_gib": 31.380859375,
+        "forward_ms": 751.4930419921875,
+        "backward_ms": 1638.547607421875,
+        "optimizer_ms": 18.16876792907715,
+        "replay": {
+          "captured_records": 1,
+          "forward_replays": 20,
+          "memory_fallback": 280,
+          "backward_replays": 20,
+          "unchanged_buffer_capture_reuses": 1
+        },
+        "source": {
+          "sha256": "ed19dd94848d547f44b16e6ae8877fca4852e814d2b0e0ae039a75d3130109e1",
+          "archive": "/home/rygielpt/VASCUL-AID/.runtime-benchmarks/gatr-portability-20261130/cold-reclaim-v1-probe/p0.1-16-policy-repeat/source-snapshots/ed19dd94848d547f44b16e6ae8877fca4852e814d2b0e0ae039a75d3130109e1.zip",
+          "files": 249
+        },
+        "checks": 5387,
+        "precision_passed": true,
+        "samples_ms": [
+          2404.941672,
+          2407.554515,
+          2409.873342,
+          2409.487391,
+          2409.952499,
+          2410.541973,
+          2413.727411,
+          2414.348997,
+          2413.368521,
+          2412.884803,
+          2416.86184,
+          2414.654058,
+          2413.570243,
+          2415.053354,
+          2418.184075
+        ]
+      }
+    ],
+    "off_on_increment": 0.9976300184634938,
+    "repeat_on_increment": 1.0000018944511049,
+    "within_run_ci95": [
+      0.9964398961514503,
+      0.9999213901926359
+    ],
+    "precision_passed": true
+  },
+  {
+    "gpu": "RTX 6000",
+    "tokens": 5000,
+    "mv_channels": 8,
+    "scalar_channels": 32,
+    "dropout": 0.1,
+    "arms": [
+      {
+        "mode": "off",
+        "median_ms": 500.318273,
+        "native_ms": 1086.935341,
+        "native_speedup": 2.172487793584945,
+        "allocated_gib": 3.436612129211426,
+        "reserved_gib": 4.7578125,
+        "forward_ms": 177.24295043945312,
+        "backward_ms": 311.6476135253906,
+        "optimizer_ms": 8.974207878112793,
+        "replay": {
+          "captured_records": 15,
+          "forward_replays": 300,
+          "backward_replays": 300,
+          "unchanged_buffer_capture_reuses": 15
+        },
+        "source": {
+          "sha256": "ed19dd94848d547f44b16e6ae8877fca4852e814d2b0e0ae039a75d3130109e1",
+          "archive": "/home/rygielpt/VASCUL-AID/.runtime-benchmarks/gatr-20261128/abgatr-followup/hopper-portability-20261130/cold-reclaim-rtx-controls-v1/8-policy/source-snapshots/ed19dd94848d547f44b16e6ae8877fca4852e814d2b0e0ae039a75d3130109e1.zip",
+          "files": 249
+        },
+        "checks": 5387,
+        "precision_passed": true,
+        "samples_ms": [
+          498.968466,
+          498.591979,
+          502.304845,
+          500.929617,
+          499.780671,
+          499.451817,
+          500.894685,
+          499.570042,
+          499.303772,
+          499.380816,
+          500.318273,
+          500.468664,
+          500.655951,
+          501.311103,
+          500.603316
+        ]
+      },
+      {
+        "mode": "on",
+        "median_ms": 501.986904,
+        "native_ms": 1086.935341,
+        "native_speedup": 2.165266329338345,
+        "allocated_gib": 3.4383420944213867,
+        "reserved_gib": 4.404296875,
+        "forward_ms": 178.0411834716797,
+        "backward_ms": 311.9861755371094,
+        "optimizer_ms": 9.400320053100586,
+        "replay": {
+          "cache_reclaim_calls": 15,
+          "cache_reclaimed_reserved_bytes": 8703180800,
+          "captured_records": 15,
+          "forward_replays": 300,
+          "backward_replays": 300,
+          "unchanged_buffer_capture_reuses": 15
+        },
+        "source": {
+          "sha256": "ed19dd94848d547f44b16e6ae8877fca4852e814d2b0e0ae039a75d3130109e1",
+          "archive": "/home/rygielpt/VASCUL-AID/.runtime-benchmarks/gatr-20261128/abgatr-followup/hopper-portability-20261130/cold-reclaim-rtx-controls-v1/8-reclaim/source-snapshots/ed19dd94848d547f44b16e6ae8877fca4852e814d2b0e0ae039a75d3130109e1.zip",
+          "files": 249
+        },
+        "checks": 5387,
+        "precision_passed": true,
+        "samples_ms": [
+          498.949598,
+          501.849728,
+          503.563521,
+          499.739676,
+          498.298658,
+          499.214314,
+          504.125931,
+          501.527231,
+          502.433515,
+          501.986904,
+          501.134508,
+          504.655861,
+          506.766609,
+          502.443807,
+          501.991028
+        ]
+      },
+      {
+        "mode": "off-repeat",
+        "median_ms": 501.576981,
+        "native_ms": 1086.935341,
+        "native_speedup": 2.1670359330146374,
+        "allocated_gib": 3.437469005584717,
+        "reserved_gib": 4.791015625,
+        "forward_ms": 177.89581298828125,
+        "backward_ms": 311.3939514160156,
+        "optimizer_ms": 9.176287651062012,
+        "replay": {
+          "captured_records": 15,
+          "forward_replays": 300,
+          "backward_replays": 300,
+          "unchanged_buffer_capture_reuses": 15
+        },
+        "source": {
+          "sha256": "ed19dd94848d547f44b16e6ae8877fca4852e814d2b0e0ae039a75d3130109e1",
+          "archive": "/home/rygielpt/VASCUL-AID/.runtime-benchmarks/gatr-20261128/abgatr-followup/hopper-portability-20261130/cold-reclaim-rtx-controls-v1/8-policy-repeat/source-snapshots/ed19dd94848d547f44b16e6ae8877fca4852e814d2b0e0ae039a75d3130109e1.zip",
+          "files": 249
+        },
+        "checks": 5387,
+        "precision_passed": true,
+        "samples_ms": [
+          501.785006,
+          499.400069,
+          498.786154,
+          498.071712,
+          504.01121,
+          500.013822,
+          498.473276,
+          504.11408,
+          501.576981,
+          501.48588,
+          498.594823,
+          502.726056,
+          505.879174,
+          502.499402,
+          502.480479
+        ]
+      }
+    ],
+    "off_on_increment": 0.9966759471478164,
+    "repeat_on_increment": 0.9991833990155249,
+    "within_run_ci95": [
+      0.9939241732311587,
+      0.9994239820974311
+    ],
+    "precision_passed": true
+  },
+  {
+    "gpu": "RTX 6000",
+    "tokens": 5000,
+    "mv_channels": 16,
+    "scalar_channels": 64,
+    "dropout": 0.1,
+    "arms": [
+      {
+        "mode": "off",
+        "median_ms": 745.044036,
+        "native_ms": 1997.496916,
+        "native_speedup": 2.68104544091673,
+        "allocated_gib": 6.9968180656433105,
+        "reserved_gib": 8.4375,
+        "forward_ms": 324.7900390625,
+        "backward_ms": 408.8095397949219,
+        "optimizer_ms": 8.92518424987793,
+        "replay": {
+          "captured_records": 15,
+          "forward_replays": 300,
+          "backward_replays": 300,
+          "unchanged_buffer_capture_reuses": 15
+        },
+        "source": {
+          "sha256": "ed19dd94848d547f44b16e6ae8877fca4852e814d2b0e0ae039a75d3130109e1",
+          "archive": "/home/rygielpt/VASCUL-AID/.runtime-benchmarks/gatr-20261128/abgatr-followup/hopper-portability-20261130/cold-reclaim-rtx-controls-v1/16-policy/source-snapshots/ed19dd94848d547f44b16e6ae8877fca4852e814d2b0e0ae039a75d3130109e1.zip",
+          "files": 249
+        },
+        "checks": 5387,
+        "precision_passed": true,
+        "samples_ms": [
+          742.041059,
+          741.752719,
+          744.306427,
+          742.719787,
+          741.436374,
+          745.384453,
+          745.044036,
+          743.284283,
+          747.948651,
+          748.124343,
+          744.802513,
+          747.515053,
+          748.707094,
+          748.473756,
+          749.17478
+        ]
+      },
+      {
+        "mode": "on",
+        "median_ms": 755.67667,
+        "native_ms": 1997.496916,
+        "native_speedup": 2.643322197574262,
+        "allocated_gib": 6.993620872497559,
+        "reserved_gib": 7.912109375,
+        "forward_ms": 330.0213928222656,
+        "backward_ms": 413.47723388671875,
+        "optimizer_ms": 9.38588809967041,
+        "replay": {
+          "cache_reclaim_calls": 15,
+          "cache_reclaimed_reserved_bytes": 12463374336,
+          "captured_records": 15,
+          "forward_replays": 300,
+          "backward_replays": 300,
+          "unchanged_buffer_capture_reuses": 15
+        },
+        "source": {
+          "sha256": "ed19dd94848d547f44b16e6ae8877fca4852e814d2b0e0ae039a75d3130109e1",
+          "archive": "/home/rygielpt/VASCUL-AID/.runtime-benchmarks/gatr-20261128/abgatr-followup/hopper-portability-20261130/cold-reclaim-rtx-controls-v1/16-reclaim/source-snapshots/ed19dd94848d547f44b16e6ae8877fca4852e814d2b0e0ae039a75d3130109e1.zip",
+          "files": 249
+        },
+        "checks": 5387,
+        "precision_passed": true,
+        "samples_ms": [
+          754.882244,
+          753.412582,
+          752.040272,
+          758.914594,
+          759.427284,
+          757.411063,
+          755.67667,
+          758.952042,
+          755.51048,
+          756.155625,
+          754.702768,
+          753.7783,
+          754.069122,
+          755.704247,
+          759.091995
+        ]
+      },
+      {
+        "mode": "off-repeat",
+        "median_ms": 759.802202,
+        "native_ms": 1997.496916,
+        "native_speedup": 2.628969632809777,
+        "allocated_gib": 6.995388031005859,
+        "reserved_gib": 8.16796875,
+        "forward_ms": 332.53509521484375,
+        "backward_ms": 415.5166931152344,
+        "optimizer_ms": 9.04377555847168,
+        "replay": {
+          "captured_records": 15,
+          "forward_replays": 300,
+          "backward_replays": 300,
+          "unchanged_buffer_capture_reuses": 15
+        },
+        "source": {
+          "sha256": "ed19dd94848d547f44b16e6ae8877fca4852e814d2b0e0ae039a75d3130109e1",
+          "archive": "/home/rygielpt/VASCUL-AID/.runtime-benchmarks/gatr-20261128/abgatr-followup/hopper-portability-20261130/cold-reclaim-rtx-controls-v1/16-policy-repeat/source-snapshots/ed19dd94848d547f44b16e6ae8877fca4852e814d2b0e0ae039a75d3130109e1.zip",
+          "files": 249
+        },
+        "checks": 5387,
+        "precision_passed": true,
+        "samples_ms": [
+          756.71336,
+          759.358408,
+          757.907701,
+          758.003338,
+          759.065748,
+          758.64308,
+          758.191672,
+          762.116137,
+          759.802202,
+          765.875266,
+          760.997459,
+          760.958735,
+          762.570519,
+          760.794827,
+          762.353133
+        ]
+      }
+    ],
+    "off_on_increment": 0.9859296516326223,
+    "repeat_on_increment": 1.0054593878093392,
+    "within_run_ci95": [
+      0.9821717211568078,
+      0.990476098267073
+    ],
+    "precision_passed": true
+  },
+  {
+    "gpu": "RTX 6000",
+    "tokens": 5000,
+    "mv_channels": 32,
+    "scalar_channels": 128,
+    "dropout": 0.1,
+    "arms": [
+      {
+        "mode": "off",
+        "median_ms": 1577.103044,
+        "native_ms": 3897.29852,
+        "native_speedup": 2.4711755739912196,
+        "allocated_gib": 12.231397151947021,
+        "reserved_gib": 13.82421875,
+        "forward_ms": 658.1279907226562,
+        "backward_ms": 903.8826293945312,
+        "optimizer_ms": 10.352383613586426,
+        "replay": {
+          "captured_records": 5,
+          "forward_replays": 100,
+          "memory_fallback": 200,
+          "backward_replays": 100,
+          "unchanged_buffer_capture_reuses": 5
+        },
+        "source": {
+          "sha256": "ed19dd94848d547f44b16e6ae8877fca4852e814d2b0e0ae039a75d3130109e1",
+          "archive": "/home/rygielpt/VASCUL-AID/.runtime-benchmarks/gatr-20261128/abgatr-followup/hopper-portability-20261130/cold-reclaim-rtx-controls-v1/32-policy/source-snapshots/ed19dd94848d547f44b16e6ae8877fca4852e814d2b0e0ae039a75d3130109e1.zip",
+          "files": 249
+        },
+        "checks": 5387,
+        "precision_passed": true,
+        "samples_ms": [
+          1569.661628,
+          1577.103044,
+          1568.480264,
+          1567.458555,
+          1570.915812,
+          1568.432901,
+          1570.566421,
+          1647.75048,
+          1568.298569,
+          1583.730095,
+          1673.464276,
+          1587.802551,
+          1580.808349,
+          1581.37775,
+          1582.421258
+        ]
+      },
+      {
+        "mode": "on",
+        "median_ms": 1585.760396,
+        "native_ms": 3897.29852,
+        "native_speedup": 2.4576843575049154,
+        "allocated_gib": 12.24744701385498,
+        "reserved_gib": 14.37890625,
+        "forward_ms": 660.8242797851562,
+        "backward_ms": 909.24853515625,
+        "optimizer_ms": 11.011072158813477,
+        "replay": {
+          "cache_reclaim_calls": 25,
+          "cache_reclaimed_reserved_bytes": 17714642944,
+          "captured_records": 5,
+          "forward_replays": 100,
+          "memory_fallback": 200,
+          "backward_replays": 100,
+          "unchanged_buffer_capture_reuses": 5
+        },
+        "source": {
+          "sha256": "ed19dd94848d547f44b16e6ae8877fca4852e814d2b0e0ae039a75d3130109e1",
+          "archive": "/home/rygielpt/VASCUL-AID/.runtime-benchmarks/gatr-20261128/abgatr-followup/hopper-portability-20261130/cold-reclaim-rtx-controls-v1/32-reclaim/source-snapshots/ed19dd94848d547f44b16e6ae8877fca4852e814d2b0e0ae039a75d3130109e1.zip",
+          "files": 249
+        },
+        "checks": 5387,
+        "precision_passed": true,
+        "samples_ms": [
+          1578.297805,
+          1705.279836,
+          1574.651524,
+          1575.526238,
+          1688.036358,
+          1575.688185,
+          1568.999896,
+          1584.577856,
+          1583.801904,
+          1587.229525,
+          1586.118628,
+          1710.199622,
+          1585.760396,
+          1599.566922,
+          1669.466563
+        ]
+      },
+      {
+        "mode": "off-repeat",
+        "median_ms": 1583.238916,
+        "native_ms": 3897.29852,
+        "native_speedup": 2.461598486883075,
+        "allocated_gib": 12.239294528961182,
+        "reserved_gib": 13.7734375,
+        "forward_ms": 659.8660888671875,
+        "backward_ms": 908.4300537109375,
+        "optimizer_ms": 10.08028793334961,
+        "replay": {
+          "captured_records": 5,
+          "forward_replays": 100,
+          "memory_fallback": 200,
+          "backward_replays": 100,
+          "unchanged_buffer_capture_reuses": 5
+        },
+        "source": {
+          "sha256": "ed19dd94848d547f44b16e6ae8877fca4852e814d2b0e0ae039a75d3130109e1",
+          "archive": "/home/rygielpt/VASCUL-AID/.runtime-benchmarks/gatr-20261128/abgatr-followup/hopper-portability-20261130/cold-reclaim-rtx-controls-v1/32-policy-repeat/source-snapshots/ed19dd94848d547f44b16e6ae8877fca4852e814d2b0e0ae039a75d3130109e1.zip",
+          "files": 249
+        },
+        "checks": 5387,
+        "precision_passed": true,
+        "samples_ms": [
+          1599.916815,
+          1573.688926,
+          1572.047094,
+          1576.69246,
+          1580.881356,
+          1581.354642,
+          1583.238916,
+          1671.25285,
+          1580.307545,
+          1581.376513,
+          1612.426727,
+          1598.119397,
+          1583.984119,
+          1584.615363,
+          1585.952557
+        ]
+      }
+    ],
+    "off_on_increment": 0.9945405674010792,
+    "repeat_on_increment": 0.9984099237146039,
+    "within_run_ci95": [
+      0.9472353535241186,
+      1.001951434634353
+    ],
+    "precision_passed": true
+  }
+]

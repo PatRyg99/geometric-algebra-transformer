@@ -353,5 +353,12 @@ trajectory passing. The 5k and dropout-0 controls are inactive ties. The report
 includes a frozen reproduction bundle. A subsequent 48 GB L40S control loses
 14 of 15 block graphs to memory admission and regresses. The report records
 this result and the inactive or tied layout/pipeline controls. This option is
-not activated in the installed production library; cold allocation cleanup is
-being qualified before further device comparisons.
+not activated in the installed production library.
+
+The [cold allocator follow-up](../docs/runtime/cold-reclaim-20261201/report.html)
+passes 133 local tests, 45 L40S tests, all 13 full-model benchmark arms and a
+separate 101-update check. It brings no repeat-controlled training improvement
+on L40S or the RTX 6000 at 8/32, 16/64 and 32/128 channels. L40S graph coverage
+recovers only from one to two modules, with higher reserved peak VRAM. This
+experimental option is also withheld. The report includes all timing/memory
+controls, dispatch counters and frozen source/tests for reproduction.
