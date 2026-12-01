@@ -1,0 +1,20 @@
+{
+  "updates": 101,
+  "passed": true,
+  "timing_valid": false,
+  "checks": 450460,
+  "reference": "/tmp/gatr-kernels-20261128/abgatr-followup/hopper-portability-20261130/linear-workspace-trajectory-101-5k16-p01-local/updates",
+  "initial_final_checks": 5411,
+  "seed": 6119,
+  "data_variants": 3,
+  "native_source": {
+    "sha256": "b4e30c84d180d2e7ba8b80297c1394534a3b93834c362520491652f051523a25",
+    "archive": "/home/rygielpt/VASCUL-AID/.runtime-benchmarks/gatr-20261128/abgatr-followup/hopper-portability-20261130/linear-workspace-trajectory-101-5k16-p01-local/native/source-snapshots/b4e30c84d180d2e7ba8b80297c1394534a3b93834c362520491652f051523a25.zip",
+    "files": 115
+  },
+  "candidate_source": {
+    "sha256": "4b481f8dcc2196e27092e032a4f9e44748a46093918f52a4473e9ebb7e3233ed",
+    "archive": "/home/rygielpt/VASCUL-AID/.runtime-benchmarks/gatr-20261128/abgatr-followup/hopper-portability-20261130/atomic-portable-logging-trajectory-101-local/source-snapshots/4b481f8dcc2196e27092e032a4f9e44748a46093918f52a4473e9ebb7e3233ed.zip",
+    "files": 252
+  }
+}

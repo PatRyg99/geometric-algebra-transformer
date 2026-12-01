@@ -369,3 +369,12 @@ check without improving L40S training. Lowering the reserve to the existing
 Thus graph admission alone does not explain the regression. The same report
 preserves these controls and their separate source/tests; neither option is
 activated in the installed production library.
+
+The [linear-workspace backward study](../docs/runtime/atomic-portability-20261201/report.html)
+includes native/buffered/atomic kernel comparisons on RTX 6000, H100 and L40S,
+109 tests on each device, a local 101-update qualification, and full L40S
+training controls. The new path modestly improves one L40S case (about 4.7%
+over the current optimized baseline), but H100 prefers the buffered kernel and
+the largest channel width regresses. The 2–3× portable training target remains
+unmet. The report preserves FLOP formulas, memory, samples and frozen source;
+this candidate is also disabled in production.

@@ -1,0 +1,75 @@
+<!doctype html><meta charset="utf-8"><title>Portable atomic attention backward study</title>
+<style>body{font:16px/1.5 system-ui;max-width:1180px;margin:36px auto;padding:0 20px;color:#17212b}img{max-width:100%}table{border-collapse:collapse;font-size:14px;width:100%}td,th{padding:9px;border-bottom:1px solid #ddd;text-align:left}pre{background:#eee;padding:15px}</style>
+<h1>Linear-workspace attention backward — 1 December 2026</h1>
+<p><b>Experimental only. The consistent 2–3× training target remains unmet; no production activation.</b>
+The candidate reduces the extra storage of compensated backward and modestly improves one L40S case,
+but H100 prefers its existing buffered strategy, and the large-width candidate is slower on all tested devices.</p>
+<p>The native FP32 forward is preserved for the new path. A single kernel computes score and probability
+adjoints once, accumulates key/value gradients in registers and query gradients with FP32 atomics. Inputs,
+outputs, accumulation, master weights and optimizer tensors stay FP32. Matrix products use normalized FP16
+high/residual components with two or three products, under the existing numerical guards. Unsafe ranges,
+unsupported layouts and higher derivatives retain native fallbacks. Deterministic PyTorch mode selects the
+separate non-atomic kernels. A first-use log records architecture, SM count, memory, shapes and selected strategy.
+No GPU model name selects arithmetic; no interface or checkpoint parameter changes.</p>
+<h2>Backward kernels</h2><img src="micro-speed.svg">
+<p>These figures are <b>backward-kernel timings, not AB-GATr training speedups</b>. Four query heads,
+shared KV heads, query length 2N/KV length N, 8/32, 16/64 and 32/128 channels, FP32 highest, TF32 off,
+3 warmups/7 CUDA-event samples. All 18 measured arms pass on each device. Inputs are synthetic random
+packed attention features with 1e-8 adjoints; complete-model optimizer qualification is separate below.</p>
+<p>At 15k KV tokens and 16/64, L40S native/buffered/atomic backward takes 103.86 / 119.67 / 95.47 ms.
+H100 takes 87.24 / 50.56 / 105.85 ms: forcing the new path would regress. At 32/128 the new kernel is
+especially slow. These results rule out global activation and motivate further resource/code-generation work.</p>
+<h2>Full training</h2><img src="abgatr-l40s.svg">
+<table><tr><th>L40S variant</th><th>Median ms</th><th>Vs fresh native</th><th>Block graphs</th><th>Allocated GiB</th><th>Reserved GiB</th></tr><tr><td>Current optimized baseline</td><td>2267.80</td><td>1.311×</td><td>15</td><td>19.156</td><td>21.609</td></tr><tr><td>Buffered native-VJP128 policy</td><td>2453.19</td><td>1.212×</td><td>1</td><td>19.442</td><td>31.381</td></tr><tr><td>Atomic native-VJP128 policy</td><td>2165.89</td><td>1.372×</td><td>15</td><td>19.152</td><td>22.176</td></tr><tr><td>Repeated buffered policy</td><td>2451.37</td><td>1.212×</td><td>1</td><td>19.442</td><td>31.381</td></tr></table>
+<p>The atomic arm is about 4.7% faster than the current optimized baseline, 1.37× versus fresh native.
+This is one trial; the JSON includes a within-run bootstrap interval, which is not independent-run
+reproducibility. The repeated buffered-policy arm brackets an already slower policy and does not replace
+an independent repeat of the current production baseline. No statistically robust cross-device claim is made.</p>
+<p>Regular AB-GATr, prepared synthetic fixture, no extra queries, four heads, application runtime optimization
+and CUDA graphs enabled on both native and candidate, 15k anchors per pool, 16/64, dropout 0.1,
+3 warmups/15 timed zero-grad + forward + backward + Adam steps. Preprocessing, compilation and graph
+capture are excluded. All four candidate arms pass 5,387 comparisons each. H100 stops after its kernel
+comparison because the expansion gate requires beating native by 5% and buffered by 2%.</p>
+<p>The production-planner RTX control at 15k is also numerically valid but does not improve the prior
+library: the final atomic prototype is 6,699.04 ms (2.030× versus a pinned 13,600.21 ms native reference),
+versus 6,411.98 ms for a valid preceding buffered control. That buffered control’s repeat runs out of
+memory at the explicitly fixed 8 GiB reserve on the 24 GiB GPU. It is not counted as a passing repeat.
+Consequently no universal safety or runtime advantage is claimed for a fixed 8 GiB reserve.</p>
+<h2>Precision and compatibility</h2><p>109 tests pass locally and independently on H100 and L40S. Tests include
+noncontiguous packed inputs, scaled-adjoint checks, ragged layouts, unsafe-gradient/native fallbacks,
+repeated/out-of-order and higher derivatives, stochastic replay, checkpoint behavior and the deterministic
+fallback. A local 101-update check passes 450,460 every-update and 5,411 initial/final comparisons on
+three changing fixtures; RNG states are exact. Seeds reset before matched native/candidate updates and
+vary between updates. The long proof forces the modern stochastic planner on physical SM75 only for
+numerical qualification; its timings are invalid. No hardware properties are falsified.</p>
+<p>FP32 atol=1e-5, rtol=1.3e-6; integer/RNG comparisons exact. BF16 has no new performance qualification.
+The candidate remains disabled by default; existing interfaces, state-dict keys and user experiments are
+unchanged. An early isolated prototype failed Adam checks despite passing small absolute-gradient tests:
+it allocated a query adjoint with inherited strides while writing it as contiguous. The corrected version
+allocates contiguous storage and adds scaled-gradient/noncontiguous regression tests before qualification.</p>
+<h2>FLOPs and memory</h2><p>For one region the logical five backward matrix products cost
+2H·Nq·Nk·(3D+2V). With P high/residual products per output adjoint, the compensated implementation
+executes 2H·Nq·Nk·[(3+2P)D+(3+P)V] matrix-product FLOPs, excluding normalization, guards and atomics.
+The separate fused-query/key-value predecessor duplicated QK and dP, costing
+2H·Nq·Nk·[(6+2P)D+(6+P)V]. For D=128,V=160,P=2, sharing those products removes 33.75% of that
+predecessor’s tensor-product FLOPs. This is not a measured FLOP reduction against fused native CUDA.</p>
+<p>The new backward avoids a quadratic score tape. At Nq=30k,Nk=15k,H=4 a single four-byte-per-score
+tape is 6.706 GiB. Packed inputs, gradients and row guards scale linearly. Native fused attention also
+has linear storage; memory savings are relative to the buffered compensated implementation. Complete-model
+peak allocated/reserved memory is reported separately above, and is not inferred from tape size.</p>
+<h2>Evidence and reproduction</h2><p>H100 allocation: 119 seconds; L40S: 478 seconds. No A40 or L40
+qualification is claimed. <a href="micro.csv">Kernel CSV</a> · <a href="micro.json">Kernel samples/errors/memory</a> ·
+<a href="abgatr-l40s.csv">Training CSV</a> · <a href="abgatr-l40s.json">Training samples/dispatch</a> ·
+<a href="summary.json">Increment/uncertainty</a> · <a href="rtx-101-proof.json">101-update proof</a> ·
+<a href="rtx-unit.xml">RTX tests</a> · <a href="h100-unit.xml">H100 tests</a> · <a href="l40s-unit.xml">L40S tests</a>.</p>
+<p><a href="experimental-source.zip">Frozen source/tests/license</a> · <a href="experimental-tools.zip">Frozen tools</a> ·
+<a href="experimental-package.json">Archive hashes</a>. Tested stack: PyTorch 2.5.1, Triton 3.1.0, xFormers 0.0.29.post1.</p>
+<pre>unzip experimental-source.zip -d library
+unzip experimental-tools.zip -d tools
+export PYTHONPATH="$PWD/library:$AB_ROOT:$AB_ROOT/src:$PWD/tools"
+export GATR_PORTABLE_RUNTIME_EXPERIMENT=1 GATR_COMPENSATED_WORD_ONLY=1
+export GATR_COMPENSATED_FUSE_SCORE_ADJOINT=1 CUBLAS_WORKSPACE_CONFIG=:4096:8
+python tools/run_atomic_portable_probe.py --library "$PWD/library" --native "$NATIVE_ROOT" \
+  --application "$AB_ROOT" --tools "$PWD/tools" --out "$PWD/atomic-results"</pre>
+<p>The microbenchmark prints GPU metadata first and records peak allocation. Full training expands only
+after the kernel gate. Reproduce in the project environment with its application dependencies.</p>

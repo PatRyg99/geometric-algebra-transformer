@@ -1,0 +1,1460 @@
+[
+  {
+    "gpu": "RTX 6000",
+    "tokens": 5000,
+    "query_tokens": 10000,
+    "mv_channels": 8,
+    "scalar_channels": 32,
+    "mode": "native",
+    "products": 3,
+    "status": "measured",
+    "precision_passed": true,
+    "max_abs_errors": [
+      1.0408340855860843e-16,
+      0.0,
+      0.0
+    ],
+    "median_ms": 36.434078216552734,
+    "samples_ms": [
+      37.754913330078125,
+      36.816158294677734,
+      36.30694580078125,
+      36.33910369873047,
+      36.58281707763672,
+      36.434078216552734,
+      36.36012649536133
+    ],
+    "incremental_peak_bytes": 48172032
+  },
+  {
+    "gpu": "RTX 6000",
+    "tokens": 5000,
+    "query_tokens": 10000,
+    "mv_channels": 8,
+    "scalar_channels": 32,
+    "mode": "buffered",
+    "products": 3,
+    "status": "measured",
+    "precision_passed": true,
+    "max_abs_errors": [
+      2.255140518769849e-16,
+      1.0408340855860843e-16,
+      7.216449660063518e-16
+    ],
+    "median_ms": 17.495840072631836,
+    "samples_ms": [
+      17.494495391845703,
+      17.487903594970703,
+      17.495840072631836,
+      17.496063232421875,
+      17.515104293823242,
+      17.514400482177734,
+      16.604480743408203
+    ],
+    "incremental_peak_bytes": 848334848
+  },
+  {
+    "gpu": "RTX 6000",
+    "tokens": 5000,
+    "query_tokens": 10000,
+    "mv_channels": 8,
+    "scalar_channels": 32,
+    "mode": "atomic",
+    "products": 3,
+    "status": "measured",
+    "precision_passed": true,
+    "max_abs_errors": [
+      2.8449465006019636e-16,
+      1.457167719820518e-16,
+      8.326672684688674e-16
+    ],
+    "median_ms": 17.746047973632812,
+    "samples_ms": [
+      17.691904067993164,
+      17.59177589416504,
+      17.746047973632812,
+      17.79350471496582,
+      17.73151969909668,
+      17.789888381958008,
+      17.74630355834961
+    ],
+    "incremental_peak_bytes": 49015296
+  },
+  {
+    "gpu": "RTX 6000",
+    "tokens": 5000,
+    "query_tokens": 10000,
+    "mv_channels": 16,
+    "scalar_channels": 64,
+    "mode": "native",
+    "products": 2,
+    "status": "measured",
+    "precision_passed": true,
+    "max_abs_errors": [
+      1.1796119636642288e-16,
+      0.0,
+      0.0
+    ],
+    "median_ms": 60.805694580078125,
+    "samples_ms": [
+      60.94233703613281,
+      60.68019104003906,
+      60.805694580078125,
+      61.18195343017578,
+      60.667903900146484,
+      60.653568267822266,
+      61.038848876953125
+    ],
+    "incremental_peak_bytes": 95532032
+  },
+  {
+    "gpu": "RTX 6000",
+    "tokens": 5000,
+    "query_tokens": 10000,
+    "mv_channels": 16,
+    "scalar_channels": 64,
+    "mode": "buffered",
+    "products": 2,
+    "status": "measured",
+    "precision_passed": true,
+    "max_abs_errors": [
+      1.5486526991348448e-14,
+      2.4206331383780366e-14,
+      1.4510441459503198e-13
+    ],
+    "median_ms": 18.737152099609375,
+    "samples_ms": [
+      18.67318344116211,
+      18.73263931274414,
+      18.716352462768555,
+      18.778303146362305,
+      18.75212860107422,
+      18.768896102905273,
+      18.737152099609375
+    ],
+    "incremental_peak_bytes": 896631808
+  },
+  {
+    "gpu": "RTX 6000",
+    "tokens": 5000,
+    "query_tokens": 10000,
+    "mv_channels": 16,
+    "scalar_channels": 64,
+    "mode": "atomic",
+    "products": 2,
+    "status": "measured",
+    "precision_passed": true,
+    "max_abs_errors": [
+      1.542884743577222e-14,
+      2.4744095661333176e-14,
+      1.4624239319527277e-13
+    ],
+    "median_ms": 29.716352462768555,
+    "samples_ms": [
+      29.670591354370117,
+      30.302751541137695,
+      29.716352462768555,
+      30.377920150756836,
+      29.551103591918945,
+      29.751615524291992,
+      29.601696014404297
+    ],
+    "incremental_peak_bytes": 97249280
+  },
+  {
+    "gpu": "RTX 6000",
+    "tokens": 5000,
+    "query_tokens": 10000,
+    "mv_channels": 32,
+    "scalar_channels": 128,
+    "mode": "native",
+    "products": 3,
+    "status": "measured",
+    "precision_passed": true,
+    "max_abs_errors": [
+      1.214306433183765e-16,
+      0.0,
+      0.0
+    ],
+    "median_ms": 116.47795104980469,
+    "samples_ms": [
+      116.47795104980469,
+      116.22825622558594,
+      116.51538848876953,
+      116.79203033447266,
+      116.4616928100586,
+      116.24620819091797,
+      117.01052856445312
+    ],
+    "incremental_peak_bytes": 191235072
+  },
+  {
+    "gpu": "RTX 6000",
+    "tokens": 5000,
+    "query_tokens": 10000,
+    "mv_channels": 32,
+    "scalar_channels": 128,
+    "mode": "buffered",
+    "products": 3,
+    "status": "measured",
+    "precision_passed": true,
+    "max_abs_errors": [
+      2.5326962749261384e-16,
+      1.1102230246251565e-16,
+      9.43689570931383e-16
+    ],
+    "median_ms": 40.53007888793945,
+    "samples_ms": [
+      40.45478439331055,
+      40.52070236206055,
+      40.44527816772461,
+      40.53007888793945,
+      40.584415435791016,
+      40.582366943359375,
+      40.81254577636719
+    ],
+    "incremental_peak_bytes": 991374336
+  },
+  {
+    "gpu": "RTX 6000",
+    "tokens": 5000,
+    "query_tokens": 10000,
+    "mv_channels": 32,
+    "scalar_channels": 128,
+    "mode": "atomic",
+    "products": 3,
+    "status": "measured",
+    "precision_passed": true,
+    "max_abs_errors": [
+      2.7755575615628914e-16,
+      1.734723475976807e-16,
+      1.3322676295501878e-15
+    ],
+    "median_ms": 157.72035217285156,
+    "samples_ms": [
+      157.1801300048828,
+      158.16966247558594,
+      158.26438903808594,
+      157.72035217285156,
+      158.24925231933594,
+      157.71484375,
+      157.19850158691406
+    ],
+    "incremental_peak_bytes": 192054784
+  },
+  {
+    "gpu": "RTX 6000",
+    "tokens": 15000,
+    "query_tokens": 30000,
+    "mv_channels": 8,
+    "scalar_channels": 32,
+    "mode": "native",
+    "products": 3,
+    "status": "measured",
+    "precision_passed": true,
+    "max_abs_errors": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "median_ms": 348.3703918457031,
+    "samples_ms": [
+      348.74554443359375,
+      347.47998046875,
+      348.89923095703125,
+      348.3703918457031,
+      347.6600036621094,
+      348.4197082519531,
+      348.0890197753906
+    ],
+    "incremental_peak_bytes": 143040512
+  },
+  {
+    "gpu": "RTX 6000",
+    "tokens": 15000,
+    "query_tokens": 30000,
+    "mv_channels": 8,
+    "scalar_channels": 32,
+    "mode": "buffered",
+    "products": 3,
+    "status": "measured",
+    "precision_passed": true,
+    "max_abs_errors": [
+      2.706168622523819e-16,
+      1.0408340855860843e-16,
+      1.1657341758564144e-15
+    ],
+    "median_ms": 192.65586853027344,
+    "samples_ms": [
+      192.35862731933594,
+      192.57177734375,
+      192.54681396484375,
+      192.84991455078125,
+      192.7045135498047,
+      192.9523162841797,
+      192.65586853027344
+    ],
+    "incremental_peak_bytes": 7344334336
+  },
+  {
+    "gpu": "RTX 6000",
+    "tokens": 15000,
+    "query_tokens": 30000,
+    "mv_channels": 8,
+    "scalar_channels": 32,
+    "mode": "atomic",
+    "products": 3,
+    "status": "measured",
+    "precision_passed": true,
+    "max_abs_errors": [
+      2.5673907444456745e-16,
+      1.0408340855860843e-16,
+      1.1379786002407855e-15
+    ],
+    "median_ms": 156.31263732910156,
+    "samples_ms": [
+      156.38919067382812,
+      156.31263732910156,
+      156.21632385253906,
+      156.36038208007812,
+      156.10890197753906,
+      156.3066864013672,
+      156.347900390625
+    ],
+    "incremental_peak_bytes": 146374656
+  },
+  {
+    "gpu": "RTX 6000",
+    "tokens": 15000,
+    "query_tokens": 30000,
+    "mv_channels": 16,
+    "scalar_channels": 64,
+    "mode": "native",
+    "products": 2,
+    "status": "measured",
+    "precision_passed": true,
+    "max_abs_errors": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "median_ms": 581.5540771484375,
+    "samples_ms": [
+      580.6878662109375,
+      582.8546752929688,
+      580.6886596679688,
+      581.5540771484375,
+      582.8362426757812,
+      581.1029663085938,
+      582.351318359375
+    ],
+    "incremental_peak_bytes": 287447040
+  },
+  {
+    "gpu": "RTX 6000",
+    "tokens": 15000,
+    "query_tokens": 30000,
+    "mv_channels": 16,
+    "scalar_channels": 64,
+    "mode": "buffered",
+    "products": 2,
+    "status": "measured",
+    "precision_passed": true,
+    "max_abs_errors": [
+      1.0474260347947961e-14,
+      1.3958452449447378e-14,
+      1.0142581219341196e-13
+    ],
+    "median_ms": 206.72300720214844,
+    "samples_ms": [
+      206.7554168701172,
+      206.72300720214844,
+      206.9751434326172,
+      206.57125854492188,
+      206.57334899902344,
+      206.49574279785156,
+      206.84390258789062
+    ],
+    "incremental_peak_bytes": 7487300096
+  },
+  {
+    "gpu": "RTX 6000",
+    "tokens": 15000,
+    "query_tokens": 30000,
+    "mv_channels": 16,
+    "scalar_channels": 64,
+    "mode": "atomic",
+    "products": 2,
+    "status": "measured",
+    "precision_passed": true,
+    "max_abs_errors": [
+      1.0289512297756431e-14,
+      1.3606303583824086e-14,
+      9.500733533229777e-14
+    ],
+    "median_ms": 291.64227294921875,
+    "samples_ms": [
+      295.8020935058594,
+      295.0489501953125,
+      292.9986267089844,
+      290.0944519042969,
+      291.64227294921875,
+      290.3642883300781,
+      290.0069885253906
+    ],
+    "incremental_peak_bytes": 289340416
+  },
+  {
+    "gpu": "RTX 6000",
+    "tokens": 15000,
+    "query_tokens": 30000,
+    "mv_channels": 32,
+    "scalar_channels": 128,
+    "mode": "native",
+    "products": 3,
+    "status": "measured",
+    "precision_passed": true,
+    "max_abs_errors": [
+      1.2836953722228372e-16,
+      0.0,
+      0.0
+    ],
+    "median_ms": 1014.8966674804688,
+    "samples_ms": [
+      1009.1630249023438,
+      1013.7908325195312,
+      1014.338134765625,
+      1015.775146484375,
+      1014.8966674804688,
+      1016.3727416992188,
+      1017.0755004882812
+    ],
+    "incremental_peak_bytes": 570132480
+  },
+  {
+    "gpu": "RTX 6000",
+    "tokens": 15000,
+    "query_tokens": 30000,
+    "mv_channels": 32,
+    "scalar_channels": 128,
+    "mode": "buffered",
+    "products": 3,
+    "status": "measured",
+    "precision_passed": true,
+    "max_abs_errors": [
+      2.740863092043355e-16,
+      1.214306433183765e-16,
+      1.0130785099704553e-15
+    ],
+    "median_ms": 399.00567626953125,
+    "samples_ms": [
+      398.4745178222656,
+      399.00567626953125,
+      399.4112243652344,
+      398.43603515625,
+      399.2850341796875,
+      399.0220947265625,
+      398.8439025878906
+    ],
+    "incremental_peak_bytes": 7772642816
+  },
+  {
+    "gpu": "RTX 6000",
+    "tokens": 15000,
+    "query_tokens": 30000,
+    "mv_channels": 32,
+    "scalar_channels": 128,
+    "mode": "atomic",
+    "products": 3,
+    "status": "measured",
+    "precision_passed": true,
+    "max_abs_errors": [
+      2.7755575615628914e-16,
+      1.5265566588595902e-16,
+      1.1934897514720433e-15
+    ],
+    "median_ms": 1466.965087890625,
+    "samples_ms": [
+      1480.76220703125,
+      1470.3758544921875,
+      1466.965087890625,
+      1449.4879150390625,
+      1483.601318359375,
+      1465.0625,
+      1461.1976318359375
+    ],
+    "incremental_peak_bytes": 575477760
+  },
+  {
+    "gpu": "H100",
+    "tokens": 5000,
+    "query_tokens": 10000,
+    "mv_channels": 8,
+    "scalar_channels": 32,
+    "mode": "native",
+    "products": 3,
+    "status": "measured",
+    "precision_passed": true,
+    "max_abs_errors": [
+      3.469446951953614e-18,
+      0.0,
+      0.0
+    ],
+    "median_ms": 6.67190408706665,
+    "samples_ms": [
+      6.740543842315674,
+      6.68614387512207,
+      6.725152015686035,
+      6.670783996582031,
+      6.657792091369629,
+      6.67190408706665,
+      6.666975975036621
+    ],
+    "incremental_peak_bytes": 48172032
+  },
+  {
+    "gpu": "H100",
+    "tokens": 5000,
+    "query_tokens": 10000,
+    "mv_channels": 8,
+    "scalar_channels": 32,
+    "mode": "buffered",
+    "products": 3,
+    "status": "measured",
+    "precision_passed": true,
+    "max_abs_errors": [
+      9.71445146547012e-17,
+      9.71445146547012e-17,
+      8.326672684688674e-16
+    ],
+    "median_ms": 4.873600006103516,
+    "samples_ms": [
+      4.916895866394043,
+      4.8778557777404785,
+      4.871967792510986,
+      4.885312080383301,
+      4.873600006103516,
+      4.861536026000977,
+      4.861311912536621
+    ],
+    "incremental_peak_bytes": 848334848
+  },
+  {
+    "gpu": "H100",
+    "tokens": 5000,
+    "query_tokens": 10000,
+    "mv_channels": 8,
+    "scalar_channels": 32,
+    "mode": "atomic",
+    "products": 3,
+    "status": "measured",
+    "precision_passed": true,
+    "max_abs_errors": [
+      1.0061396160665481e-16,
+      1.1102230246251565e-16,
+      9.992007221626409e-16
+    ],
+    "median_ms": 7.298719882965088,
+    "samples_ms": [
+      7.347296237945557,
+      7.316959857940674,
+      7.298719882965088,
+      7.329184055328369,
+      7.280608177185059,
+      7.272384166717529,
+      7.184160232543945
+    ],
+    "incremental_peak_bytes": 49015296
+  },
+  {
+    "gpu": "H100",
+    "tokens": 5000,
+    "query_tokens": 10000,
+    "mv_channels": 16,
+    "scalar_channels": 64,
+    "mode": "native",
+    "products": 2,
+    "status": "measured",
+    "precision_passed": true,
+    "max_abs_errors": [
+      1.3877787807814457e-17,
+      0.0,
+      0.0
+    ],
+    "median_ms": 11.08569622039795,
+    "samples_ms": [
+      11.287424087524414,
+      11.172160148620605,
+      11.182623863220215,
+      10.946080207824707,
+      11.022687911987305,
+      10.992768287658691,
+      11.08569622039795
+    ],
+    "incremental_peak_bytes": 95532032
+  },
+  {
+    "gpu": "H100",
+    "tokens": 5000,
+    "query_tokens": 10000,
+    "mv_channels": 16,
+    "scalar_channels": 64,
+    "mode": "buffered",
+    "products": 2,
+    "status": "measured",
+    "precision_passed": true,
+    "max_abs_errors": [
+      1.522393322517246e-14,
+      2.301978052621223e-14,
+      1.7064127888488656e-13
+    ],
+    "median_ms": 5.982304096221924,
+    "samples_ms": [
+      6.0293121337890625,
+      6.041312217712402,
+      5.972959995269775,
+      6.000768184661865,
+      5.982304096221924,
+      5.967199802398682,
+      5.9574079513549805
+    ],
+    "incremental_peak_bytes": 896631808
+  },
+  {
+    "gpu": "H100",
+    "tokens": 5000,
+    "query_tokens": 10000,
+    "mv_channels": 16,
+    "scalar_channels": 64,
+    "mode": "atomic",
+    "products": 2,
+    "status": "measured",
+    "precision_passed": true,
+    "max_abs_errors": [
+      1.5221331139958494e-14,
+      2.303105622880608e-14,
+      1.706759733544061e-13
+    ],
+    "median_ms": 12.90236759185791,
+    "samples_ms": [
+      12.962047576904297,
+      12.709440231323242,
+      12.6014404296875,
+      12.968064308166504,
+      12.955007553100586,
+      12.90236759185791,
+      12.734208106994629
+    ],
+    "incremental_peak_bytes": 97249280
+  },
+  {
+    "gpu": "H100",
+    "tokens": 5000,
+    "query_tokens": 10000,
+    "mv_channels": 32,
+    "scalar_channels": 128,
+    "mode": "native",
+    "products": 3,
+    "status": "measured",
+    "precision_passed": true,
+    "max_abs_errors": [
+      1.3877787807814457e-17,
+      0.0,
+      0.0
+    ],
+    "median_ms": 21.148832321166992,
+    "samples_ms": [
+      21.247264862060547,
+      21.15827178955078,
+      21.145343780517578,
+      21.148832321166992,
+      21.157024383544922,
+      21.0993595123291,
+      21.13145637512207
+    ],
+    "incremental_peak_bytes": 191235072
+  },
+  {
+    "gpu": "H100",
+    "tokens": 5000,
+    "query_tokens": 10000,
+    "mv_channels": 32,
+    "scalar_channels": 128,
+    "mode": "buffered",
+    "products": 3,
+    "status": "measured",
+    "precision_passed": true,
+    "max_abs_errors": [
+      1.249000902703301e-16,
+      1.3183898417423734e-16,
+      8.881784197001252e-16
+    ],
+    "median_ms": 9.511232376098633,
+    "samples_ms": [
+      9.651167869567871,
+      9.602879524230957,
+      9.573920249938965,
+      9.511232376098633,
+      9.49401569366455,
+      9.475647926330566,
+      9.472736358642578
+    ],
+    "incremental_peak_bytes": 991374336
+  },
+  {
+    "gpu": "H100",
+    "tokens": 5000,
+    "query_tokens": 10000,
+    "mv_channels": 32,
+    "scalar_channels": 128,
+    "mode": "atomic",
+    "products": 3,
+    "status": "measured",
+    "precision_passed": true,
+    "max_abs_errors": [
+      7.632783294297951e-17,
+      1.3183898417423734e-16,
+      1.3877787807814457e-15
+    ],
+    "median_ms": 45.909889221191406,
+    "samples_ms": [
+      45.909889221191406,
+      45.72227096557617,
+      46.15119934082031,
+      45.836097717285156,
+      46.45920181274414,
+      46.0048942565918,
+      45.50156784057617
+    ],
+    "incremental_peak_bytes": 192054784
+  },
+  {
+    "gpu": "H100",
+    "tokens": 15000,
+    "query_tokens": 30000,
+    "mv_channels": 8,
+    "scalar_channels": 32,
+    "mode": "native",
+    "products": 3,
+    "status": "measured",
+    "precision_passed": true,
+    "max_abs_errors": [
+      2.0816681711721685e-17,
+      0.0,
+      0.0
+    ],
+    "median_ms": 50.457889556884766,
+    "samples_ms": [
+      50.39766311645508,
+      50.126976013183594,
+      50.61587142944336,
+      50.57158279418945,
+      50.62464141845703,
+      50.454559326171875,
+      50.457889556884766
+    ],
+    "incremental_peak_bytes": 143040512
+  },
+  {
+    "gpu": "H100",
+    "tokens": 15000,
+    "query_tokens": 30000,
+    "mv_channels": 8,
+    "scalar_channels": 32,
+    "mode": "buffered",
+    "products": 3,
+    "status": "measured",
+    "precision_passed": true,
+    "max_abs_errors": [
+      1.0061396160665481e-16,
+      1.0408340855860843e-16,
+      9.71445146547012e-16
+    ],
+    "median_ms": 40.84281539916992,
+    "samples_ms": [
+      41.039424896240234,
+      40.84281539916992,
+      40.83430480957031,
+      40.843902587890625,
+      40.83750534057617,
+      41.06224060058594,
+      40.81132888793945
+    ],
+    "incremental_peak_bytes": 7344334336
+  },
+  {
+    "gpu": "H100",
+    "tokens": 15000,
+    "query_tokens": 30000,
+    "mv_channels": 8,
+    "scalar_channels": 32,
+    "mode": "atomic",
+    "products": 3,
+    "status": "measured",
+    "precision_passed": true,
+    "max_abs_errors": [
+      7.979727989493313e-17,
+      1.1796119636642288e-16,
+      8.881784197001252e-16
+    ],
+    "median_ms": 58.08473587036133,
+    "samples_ms": [
+      58.18912124633789,
+      57.9488639831543,
+      58.08473587036133,
+      57.857662200927734,
+      58.05427169799805,
+      58.402976989746094,
+      58.13043212890625
+    ],
+    "incremental_peak_bytes": 146374656
+  },
+  {
+    "gpu": "H100",
+    "tokens": 15000,
+    "query_tokens": 30000,
+    "mv_channels": 16,
+    "scalar_channels": 64,
+    "mode": "native",
+    "products": 2,
+    "status": "measured",
+    "precision_passed": true,
+    "max_abs_errors": [
+      1.3877787807814457e-17,
+      0.0,
+      0.0
+    ],
+    "median_ms": 87.24105834960938,
+    "samples_ms": [
+      87.23900604248047,
+      87.31110382080078,
+      87.37494659423828,
+      87.00534057617188,
+      87.24713897705078,
+      87.24105834960938,
+      86.97427368164062
+    ],
+    "incremental_peak_bytes": 287447040
+  },
+  {
+    "gpu": "H100",
+    "tokens": 15000,
+    "query_tokens": 30000,
+    "mv_channels": 16,
+    "scalar_channels": 64,
+    "mode": "buffered",
+    "products": 2,
+    "status": "measured",
+    "precision_passed": true,
+    "max_abs_errors": [
+      9.933622934638064e-15,
+      1.3444106938820255e-14,
+      7.360778653264788e-14
+    ],
+    "median_ms": 50.561279296875,
+    "samples_ms": [
+      50.460289001464844,
+      50.592830657958984,
+      50.420833587646484,
+      50.43743896484375,
+      50.808799743652344,
+      50.73737716674805,
+      50.561279296875
+    ],
+    "incremental_peak_bytes": 7487300096
+  },
+  {
+    "gpu": "H100",
+    "tokens": 15000,
+    "query_tokens": 30000,
+    "mv_channels": 16,
+    "scalar_channels": 64,
+    "mode": "atomic",
+    "products": 2,
+    "status": "measured",
+    "precision_passed": true,
+    "max_abs_errors": [
+      9.9412936650084e-15,
+      1.3442805896213272e-14,
+      7.366329768387914e-14
+    ],
+    "median_ms": 105.8542709350586,
+    "samples_ms": [
+      106.23158264160156,
+      105.4648666381836,
+      105.8542709350586,
+      105.68208312988281,
+      105.5212173461914,
+      105.99100494384766,
+      105.90080261230469
+    ],
+    "incremental_peak_bytes": 289340416
+  },
+  {
+    "gpu": "H100",
+    "tokens": 15000,
+    "query_tokens": 30000,
+    "mv_channels": 32,
+    "scalar_channels": 128,
+    "mode": "native",
+    "products": 3,
+    "status": "measured",
+    "precision_passed": true,
+    "max_abs_errors": [
+      1.5612511283791264e-17,
+      0.0,
+      0.0
+    ],
+    "median_ms": 171.53782653808594,
+    "samples_ms": [
+      171.42189025878906,
+      171.5406036376953,
+      171.53782653808594,
+      171.6973419189453,
+      171.48915100097656,
+      171.57289123535156,
+      171.4349822998047
+    ],
+    "incremental_peak_bytes": 570132480
+  },
+  {
+    "gpu": "H100",
+    "tokens": 15000,
+    "query_tokens": 30000,
+    "mv_channels": 32,
+    "scalar_channels": 128,
+    "mode": "buffered",
+    "products": 3,
+    "status": "measured",
+    "precision_passed": true,
+    "max_abs_errors": [
+      9.71445146547012e-17,
+      1.1449174941446927e-16,
+      1.1657341758564144e-15
+    ],
+    "median_ms": 93.5513916015625,
+    "samples_ms": [
+      93.34857940673828,
+      93.5513916015625,
+      93.61302185058594,
+      94.09715270996094,
+      93.48544311523438,
+      93.54003143310547,
+      93.58761596679688
+    ],
+    "incremental_peak_bytes": 7772642816
+  },
+  {
+    "gpu": "H100",
+    "tokens": 15000,
+    "query_tokens": 30000,
+    "mv_channels": 32,
+    "scalar_channels": 128,
+    "mode": "atomic",
+    "products": 3,
+    "status": "measured",
+    "precision_passed": true,
+    "max_abs_errors": [
+      1.0061396160665481e-16,
+      1.491862189340054e-16,
+      1.304512053934559e-15
+    ],
+    "median_ms": 438.0619201660156,
+    "samples_ms": [
+      445.4327087402344,
+      438.0619201660156,
+      438.01190185546875,
+      441.9131774902344,
+      429.8072814941406,
+      437.939697265625,
+      440.96990966796875
+    ],
+    "incremental_peak_bytes": 575477760
+  },
+  {
+    "gpu": "L40S",
+    "tokens": 5000,
+    "query_tokens": 10000,
+    "mv_channels": 8,
+    "scalar_channels": 32,
+    "mode": "native",
+    "products": 3,
+    "status": "measured",
+    "precision_passed": true,
+    "max_abs_errors": [
+      3.469446951953614e-17,
+      0.0,
+      0.0
+    ],
+    "median_ms": 8.372063636779785,
+    "samples_ms": [
+      8.450048446655273,
+      8.406304359436035,
+      8.392704010009766,
+      8.371199607849121,
+      8.360960006713867,
+      8.364031791687012,
+      8.372063636779785
+    ],
+    "incremental_peak_bytes": 48172032
+  },
+  {
+    "gpu": "L40S",
+    "tokens": 5000,
+    "query_tokens": 10000,
+    "mv_channels": 8,
+    "scalar_channels": 32,
+    "mode": "buffered",
+    "products": 3,
+    "status": "measured",
+    "precision_passed": true,
+    "max_abs_errors": [
+      1.1449174941446927e-16,
+      1.1102230246251565e-16,
+      9.43689570931383e-16
+    ],
+    "median_ms": 10.874879837036133,
+    "samples_ms": [
+      10.900480270385742,
+      10.874879837036133,
+      10.819583892822266,
+      10.86348819732666,
+      10.899231910705566,
+      10.861599922180176,
+      10.890080451965332
+    ],
+    "incremental_peak_bytes": 848334848
+  },
+  {
+    "gpu": "L40S",
+    "tokens": 5000,
+    "query_tokens": 10000,
+    "mv_channels": 8,
+    "scalar_channels": 32,
+    "mode": "atomic",
+    "products": 3,
+    "status": "measured",
+    "precision_passed": true,
+    "max_abs_errors": [
+      8.326672684688674e-17,
+      1.249000902703301e-16,
+      1.2212453270876722e-15
+    ],
+    "median_ms": 7.387487888336182,
+    "samples_ms": [
+      7.387487888336182,
+      7.786431789398193,
+      7.764480113983154,
+      7.4279680252075195,
+      7.379744052886963,
+      7.383584022521973,
+      7.34716796875
+    ],
+    "incremental_peak_bytes": 49015296
+  },
+  {
+    "gpu": "L40S",
+    "tokens": 5000,
+    "query_tokens": 10000,
+    "mv_channels": 16,
+    "scalar_channels": 64,
+    "mode": "native",
+    "products": 2,
+    "status": "measured",
+    "precision_passed": true,
+    "max_abs_errors": [
+      1.3877787807814457e-17,
+      0.0,
+      0.0
+    ],
+    "median_ms": 13.89078426361084,
+    "samples_ms": [
+      13.97760009765625,
+      13.896479606628418,
+      13.89078426361084,
+      13.871871948242188,
+      13.880576133728027,
+      13.855968475341797,
+      13.900799751281738
+    ],
+    "incremental_peak_bytes": 95532032
+  },
+  {
+    "gpu": "L40S",
+    "tokens": 5000,
+    "query_tokens": 10000,
+    "mv_channels": 16,
+    "scalar_channels": 64,
+    "mode": "buffered",
+    "products": 2,
+    "status": "measured",
+    "precision_passed": true,
+    "max_abs_errors": [
+      1.494117329858824e-14,
+      2.2283390410660076e-14,
+      1.4045362095593816e-13
+    ],
+    "median_ms": 11.02847957611084,
+    "samples_ms": [
+      10.95680046081543,
+      11.05408000946045,
+      11.02847957611084,
+      11.040736198425293,
+      11.017248153686523,
+      11.0632963180542,
+      11.015935897827148
+    ],
+    "incremental_peak_bytes": 896631808
+  },
+  {
+    "gpu": "L40S",
+    "tokens": 5000,
+    "query_tokens": 10000,
+    "mv_channels": 16,
+    "scalar_channels": 64,
+    "mode": "atomic",
+    "products": 2,
+    "status": "measured",
+    "precision_passed": true,
+    "max_abs_errors": [
+      1.4948979554230135e-14,
+      2.227471679328019e-14,
+      1.4058892938706435e-13
+    ],
+    "median_ms": 12.721664428710938,
+    "samples_ms": [
+      12.758879661560059,
+      12.638848304748535,
+      12.654463768005371,
+      12.720576286315918,
+      12.748191833496094,
+      12.72652816772461,
+      12.721664428710938
+    ],
+    "incremental_peak_bytes": 97249280
+  },
+  {
+    "gpu": "L40S",
+    "tokens": 5000,
+    "query_tokens": 10000,
+    "mv_channels": 32,
+    "scalar_channels": 128,
+    "mode": "native",
+    "products": 3,
+    "status": "measured",
+    "precision_passed": true,
+    "max_abs_errors": [
+      1.3877787807814457e-17,
+      0.0,
+      0.0
+    ],
+    "median_ms": 25.915327072143555,
+    "samples_ms": [
+      25.915327072143555,
+      25.620479583740234,
+      26.35468864440918,
+      25.813823699951172,
+      25.53443145751953,
+      26.213151931762695,
+      25.977855682373047
+    ],
+    "incremental_peak_bytes": 191235072
+  },
+  {
+    "gpu": "L40S",
+    "tokens": 5000,
+    "query_tokens": 10000,
+    "mv_channels": 32,
+    "scalar_channels": 128,
+    "mode": "buffered",
+    "products": 3,
+    "status": "measured",
+    "precision_passed": true,
+    "max_abs_errors": [
+      1.2836953722228372e-16,
+      1.6653345369377348e-16,
+      9.43689570931383e-16
+    ],
+    "median_ms": 15.555583953857422,
+    "samples_ms": [
+      15.39788818359375,
+      15.540224075317383,
+      15.555583953857422,
+      15.51257610321045,
+      15.634271621704102,
+      15.976448059082031,
+      15.887359619140625
+    ],
+    "incremental_peak_bytes": 991374336
+  },
+  {
+    "gpu": "L40S",
+    "tokens": 5000,
+    "query_tokens": 10000,
+    "mv_channels": 32,
+    "scalar_channels": 128,
+    "mode": "atomic",
+    "products": 3,
+    "status": "measured",
+    "precision_passed": true,
+    "max_abs_errors": [
+      9.020562075079397e-17,
+      1.5612511283791264e-16,
+      1.4432899320127035e-15
+    ],
+    "median_ms": 45.54191970825195,
+    "samples_ms": [
+      46.082401275634766,
+      45.54191970825195,
+      45.468448638916016,
+      45.38230514526367,
+      45.25993728637695,
+      45.74879837036133,
+      45.72694396972656
+    ],
+    "incremental_peak_bytes": 192054784
+  },
+  {
+    "gpu": "L40S",
+    "tokens": 15000,
+    "query_tokens": 30000,
+    "mv_channels": 8,
+    "scalar_channels": 32,
+    "mode": "native",
+    "products": 3,
+    "status": "measured",
+    "precision_passed": true,
+    "max_abs_errors": [
+      3.8163916471489756e-17,
+      0.0,
+      0.0
+    ],
+    "median_ms": 60.99148941040039,
+    "samples_ms": [
+      61.02016067504883,
+      60.97100830078125,
+      60.97510528564453,
+      60.94745635986328,
+      61.0016975402832,
+      61.018943786621094,
+      60.99148941040039
+    ],
+    "incremental_peak_bytes": 143040512
+  },
+  {
+    "gpu": "L40S",
+    "tokens": 15000,
+    "query_tokens": 30000,
+    "mv_channels": 8,
+    "scalar_channels": 32,
+    "mode": "buffered",
+    "products": 3,
+    "status": "measured",
+    "precision_passed": true,
+    "max_abs_errors": [
+      8.673617379884035e-17,
+      1.1449174941446927e-16,
+      8.049116928532385e-16
+    ],
+    "median_ms": 111.29248046875,
+    "samples_ms": [
+      111.40300750732422,
+      111.36511993408203,
+      111.42649841308594,
+      111.1746597290039,
+      111.29248046875,
+      111.27398681640625,
+      111.28627014160156
+    ],
+    "incremental_peak_bytes": 7344334336
+  },
+  {
+    "gpu": "L40S",
+    "tokens": 15000,
+    "query_tokens": 30000,
+    "mv_channels": 8,
+    "scalar_channels": 32,
+    "mode": "atomic",
+    "products": 3,
+    "status": "measured",
+    "precision_passed": true,
+    "max_abs_errors": [
+      9.020562075079397e-17,
+      1.0755285551056204e-16,
+      8.049116928532385e-16
+    ],
+    "median_ms": 53.601505279541016,
+    "samples_ms": [
+      52.45600128173828,
+      53.519039154052734,
+      53.80633544921875,
+      53.601505279541016,
+      53.77449417114258,
+      53.6313591003418,
+      53.51078414916992
+    ],
+    "incremental_peak_bytes": 146374656
+  },
+  {
+    "gpu": "L40S",
+    "tokens": 15000,
+    "query_tokens": 30000,
+    "mv_channels": 16,
+    "scalar_channels": 64,
+    "mode": "native",
+    "products": 2,
+    "status": "measured",
+    "precision_passed": true,
+    "max_abs_errors": [
+      4.336808689942018e-17,
+      0.0,
+      0.0
+    ],
+    "median_ms": 103.8559341430664,
+    "samples_ms": [
+      103.65644836425781,
+      103.59606170654297,
+      103.59523010253906,
+      106.0157470703125,
+      104.73590087890625,
+      103.8559341430664,
+      104.12754821777344
+    ],
+    "incremental_peak_bytes": 287447040
+  },
+  {
+    "gpu": "L40S",
+    "tokens": 15000,
+    "query_tokens": 30000,
+    "mv_channels": 16,
+    "scalar_channels": 64,
+    "mode": "buffered",
+    "products": 2,
+    "status": "measured",
+    "precision_passed": true,
+    "max_abs_errors": [
+      9.826774810539618e-15,
+      1.3029074347192804e-14,
+      8.218772884482917e-14
+    ],
+    "median_ms": 119.66770935058594,
+    "samples_ms": [
+      119.818115234375,
+      119.63494110107422,
+      119.62889862060547,
+      119.77216339111328,
+      119.52025604248047,
+      119.66770935058594,
+      119.84588623046875
+    ],
+    "incremental_peak_bytes": 7487300096
+  },
+  {
+    "gpu": "L40S",
+    "tokens": 15000,
+    "query_tokens": 30000,
+    "mv_channels": 16,
+    "scalar_channels": 64,
+    "mode": "atomic",
+    "products": 2,
+    "status": "measured",
+    "precision_passed": true,
+    "max_abs_errors": [
+      9.815065427076775e-15,
+      1.3039482688048665e-14,
+      8.230222059424364e-14
+    ],
+    "median_ms": 95.46927642822266,
+    "samples_ms": [
+      95.62019348144531,
+      95.5301742553711,
+      95.63804626464844,
+      95.21392059326172,
+      95.39897918701172,
+      95.20137786865234,
+      95.46927642822266
+    ],
+    "incremental_peak_bytes": 289340416
+  },
+  {
+    "gpu": "L40S",
+    "tokens": 15000,
+    "query_tokens": 30000,
+    "mv_channels": 32,
+    "scalar_channels": 128,
+    "mode": "native",
+    "products": 3,
+    "status": "measured",
+    "precision_passed": true,
+    "max_abs_errors": [
+      5.724587470723463e-17,
+      0.0,
+      0.0
+    ],
+    "median_ms": 196.61415100097656,
+    "samples_ms": [
+      196.17491149902344,
+      196.61415100097656,
+      194.10447692871094,
+      196.74111938476562,
+      197.06675720214844,
+      196.7954864501953,
+      196.56069946289062
+    ],
+    "incremental_peak_bytes": 570132480
+  },
+  {
+    "gpu": "L40S",
+    "tokens": 15000,
+    "query_tokens": 30000,
+    "mv_channels": 32,
+    "scalar_channels": 128,
+    "mode": "buffered",
+    "products": 3,
+    "status": "measured",
+    "precision_passed": true,
+    "max_abs_errors": [
+      1.0408340855860843e-16,
+      1.3183898417423734e-16,
+      1.1102230246251565e-15
+    ],
+    "median_ms": 152.4172821044922,
+    "samples_ms": [
+      154.2625274658203,
+      150.33651733398438,
+      154.65977478027344,
+      154.78579711914062,
+      152.4172821044922,
+      151.9800262451172,
+      152.06809997558594
+    ],
+    "incremental_peak_bytes": 7772642816
+  },
+  {
+    "gpu": "L40S",
+    "tokens": 15000,
+    "query_tokens": 30000,
+    "mv_channels": 32,
+    "scalar_channels": 128,
+    "mode": "atomic",
+    "products": 3,
+    "status": "measured",
+    "precision_passed": true,
+    "max_abs_errors": [
+      9.71445146547012e-17,
+      1.457167719820518e-16,
+      1.5265566588595902e-15
+    ],
+    "median_ms": 387.225341796875,
+    "samples_ms": [
+      387.0456237792969,
+      387.6734924316406,
+      387.5301208496094,
+      386.8471374511719,
+      386.374755859375,
+      387.225341796875,
+      387.7525329589844
+    ],
+    "incremental_peak_bytes": 575477760
+  }
+]

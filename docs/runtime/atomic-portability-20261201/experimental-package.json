@@ -1,0 +1,8 @@
+{
+  "sha256": "4b481f8dcc2196e27092e032a4f9e44748a46093918f52a4473e9ebb7e3233ed",
+  "archive": "experimental-source.zip",
+  "files": 252,
+  "archive_sha256": "5f9bc2ac1774f44fcbbba8b5ddcef77ee3bbbc87c08f174cf70ed3d1b9035921",
+  "tools_archive": "experimental-tools.zip",
+  "tools_archive_sha256": "8a84bd899a47b0a908ee8e1697ecfb1b53e8ca6f3822bfc286ea76640f712894"
+}
