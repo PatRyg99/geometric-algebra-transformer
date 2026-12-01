@@ -1,0 +1,1856 @@
+{
+  "source": {
+    "sha256": "dfd689862f372f119ddae0d9e590ea63313aaa28fc654b26aece1b95890a0f7d",
+    "archive": "/home/rygielpt/VASCUL-AID/.runtime-benchmarks/gatr-20261128/abgatr-followup/hopper-portability-20261130/word-views-v1-source/dfd689862f372f119ddae0d9e590ea63313aaa28fc654b26aece1b95890a0f7d.zip",
+    "files": 248
+  },
+  "rows": [
+    {
+      "gpu": "H100",
+      "tokens": 5000,
+      "mv_channels": 16,
+      "scalar_channels": 64,
+      "dropout": 0.0,
+      "native_ms": 583.84987,
+      "off_ms": 250.834907,
+      "on_ms": 248.827413,
+      "native_over_off": 2.327626074787111,
+      "native_over_on": 2.346404935697338,
+      "off_over_on": 1.0080678168687145,
+      "off_over_on_ci95": [
+        1.0067689326497158,
+        1.0084680878792045
+      ],
+      "checks_per_arm": [
+        5387,
+        5387
+      ],
+      "precision_passed": true,
+      "calibration_seconds": 40.439291,
+      "temporary_reference_gib": 0.7450580596923828,
+      "selected_keys": 4,
+      "keys": 10,
+      "selected_half_views": 0,
+      "choices": [
+        {
+          "shape": [
+            4,
+            5000,
+            5000,
+            128
+          ],
+          "baseline": [
+            64,
+            64,
+            64,
+            4,
+            1,
+            4,
+            1,
+            0
+          ],
+          "selected": [
+            64,
+            128,
+            64,
+            4,
+            1,
+            4,
+            1,
+            0
+          ],
+          "selected_parameters": {
+            "block_m": 64,
+            "block_n": 128,
+            "block_k": 64,
+            "warps": 4,
+            "stages": 1,
+            "group": 4,
+            "split": 1,
+            "half_views": 0
+          },
+          "reason": "measured gain with full-output bitwise equality",
+          "measured": [
+            {
+              "config": [
+                64,
+                128,
+                64,
+                4,
+                1,
+                4,
+                1,
+                0
+              ],
+              "baseline_ms": 0.42263999581336975,
+              "ms": 0.4081920087337494,
+              "gain": 1.0353950757743626,
+              "phase": "tile"
+            }
+          ]
+        },
+        {
+          "shape": [
+            4,
+            5000,
+            160,
+            5000
+          ],
+          "baseline": [
+            128,
+            64,
+            32,
+            4,
+            1,
+            4,
+            1,
+            0
+          ],
+          "selected": [
+            64,
+            64,
+            32,
+            4,
+            1,
+            4,
+            1,
+            0
+          ],
+          "selected_parameters": {
+            "block_m": 64,
+            "block_n": 64,
+            "block_k": 32,
+            "warps": 4,
+            "stages": 1,
+            "group": 4,
+            "split": 1,
+            "half_views": 0
+          },
+          "reason": "measured gain with full-output bitwise equality",
+          "measured": [
+            {
+              "config": [
+                64,
+                64,
+                32,
+                4,
+                1,
+                4,
+                1,
+                0
+              ],
+              "baseline_ms": 0.7721280157566071,
+              "ms": 0.7204160094261169,
+              "gain": 1.0717807567487068,
+              "phase": "tile"
+            }
+          ]
+        },
+        {
+          "shape": [
+            4,
+            10000,
+            5000,
+            128
+          ],
+          "baseline": [
+            64,
+            64,
+            64,
+            4,
+            1,
+            4,
+            1,
+            0
+          ],
+          "selected": [
+            64,
+            128,
+            64,
+            4,
+            1,
+            4,
+            1,
+            0
+          ],
+          "selected_parameters": {
+            "block_m": 64,
+            "block_n": 128,
+            "block_k": 64,
+            "warps": 4,
+            "stages": 1,
+            "group": 4,
+            "split": 1,
+            "half_views": 0
+          },
+          "reason": "measured gain with full-output bitwise equality",
+          "measured": [
+            {
+              "config": [
+                64,
+                128,
+                64,
+                4,
+                1,
+                4,
+                1,
+                0
+              ],
+              "baseline_ms": 0.8246719837188721,
+              "ms": 0.7946239709854126,
+              "gain": 1.0378141282299815,
+              "phase": "tile"
+            }
+          ]
+        },
+        {
+          "shape": [
+            4,
+            10000,
+            160,
+            5000
+          ],
+          "baseline": [
+            128,
+            64,
+            32,
+            4,
+            1,
+            4,
+            1,
+            0
+          ],
+          "selected": [
+            64,
+            64,
+            32,
+            4,
+            1,
+            4,
+            1,
+            0
+          ],
+          "selected_parameters": {
+            "block_m": 64,
+            "block_n": 64,
+            "block_k": 32,
+            "warps": 4,
+            "stages": 1,
+            "group": 4,
+            "split": 1,
+            "half_views": 0
+          },
+          "reason": "measured gain with full-output bitwise equality",
+          "measured": [
+            {
+              "config": [
+                64,
+                64,
+                32,
+                4,
+                1,
+                4,
+                1,
+                0
+              ],
+              "baseline_ms": 1.4964479804039001,
+              "ms": 1.3359040021896362,
+              "gain": 1.1201762835885825,
+              "phase": "tile"
+            }
+          ]
+        }
+      ],
+      "proof": "word-views-v1-snellius/word-views-v1-p0.0/cells/5000-16/direct/trial-0",
+      "native_allocated_gib": 6.4014787673950195,
+      "native_reserved_gib": 6.88671875,
+      "native_forward_ms": 240.96853637695312,
+      "native_backward_ms": 330.0158996582031,
+      "native_optimizer_ms": 8.601951599121094,
+      "native_captures": 0,
+      "off_allocated_gib": 15.689192295074463,
+      "off_reserved_gib": 17.65625,
+      "off_forward_ms": 116.35833740234375,
+      "off_backward_ms": 122.76751708984375,
+      "off_optimizer_ms": 8.860608100891113,
+      "off_captures": 15,
+      "on_allocated_gib": 15.690049648284912,
+      "on_reserved_gib": 17.443359375,
+      "on_forward_ms": 113.98738861083984,
+      "on_backward_ms": 123.45449829101562,
+      "on_optimizer_ms": 8.84227180480957,
+      "on_captures": 15
+    },
+    {
+      "gpu": "H100",
+      "tokens": 5000,
+      "mv_channels": 16,
+      "scalar_channels": 64,
+      "dropout": 0.1,
+      "native_ms": 592.070807,
+      "off_ms": 249.42782,
+      "on_ms": 249.387239,
+      "native_over_off": 2.373715999281876,
+      "native_over_on": 2.374102257092633,
+      "off_over_on": 1.0001627228408427,
+      "off_over_on_ci95": [
+        0.997303228106423,
+        1.0036546175340328
+      ],
+      "checks_per_arm": [
+        5387,
+        5387
+      ],
+      "precision_passed": true,
+      "calibration_seconds": 70.633786,
+      "temporary_reference_gib": 0.7450580596923828,
+      "selected_keys": 4,
+      "keys": 10,
+      "selected_half_views": 0,
+      "choices": [
+        {
+          "shape": [
+            4,
+            5000,
+            5000,
+            128
+          ],
+          "baseline": [
+            64,
+            64,
+            64,
+            4,
+            1,
+            4,
+            1,
+            0
+          ],
+          "selected": [
+            64,
+            128,
+            64,
+            4,
+            1,
+            4,
+            1,
+            0
+          ],
+          "selected_parameters": {
+            "block_m": 64,
+            "block_n": 128,
+            "block_k": 64,
+            "warps": 4,
+            "stages": 1,
+            "group": 4,
+            "split": 1,
+            "half_views": 0
+          },
+          "reason": "measured gain with full-output bitwise equality",
+          "measured": [
+            {
+              "config": [
+                64,
+                128,
+                64,
+                4,
+                1,
+                4,
+                1,
+                0
+              ],
+              "baseline_ms": 0.4217119961977005,
+              "ms": 0.40806400775909424,
+              "gain": 1.0334457050342543,
+              "phase": "tile"
+            }
+          ]
+        },
+        {
+          "shape": [
+            4,
+            5000,
+            160,
+            5000
+          ],
+          "baseline": [
+            128,
+            64,
+            32,
+            4,
+            1,
+            4,
+            1,
+            0
+          ],
+          "selected": [
+            64,
+            64,
+            32,
+            4,
+            1,
+            4,
+            1,
+            0
+          ],
+          "selected_parameters": {
+            "block_m": 64,
+            "block_n": 64,
+            "block_k": 32,
+            "warps": 4,
+            "stages": 1,
+            "group": 4,
+            "split": 1,
+            "half_views": 0
+          },
+          "reason": "measured gain with full-output bitwise equality",
+          "measured": [
+            {
+              "config": [
+                64,
+                64,
+                32,
+                4,
+                1,
+                4,
+                1,
+                0
+              ],
+              "baseline_ms": 0.7762559950351715,
+              "ms": 0.7245439887046814,
+              "gain": 1.0713717967944767,
+              "phase": "tile"
+            }
+          ]
+        },
+        {
+          "shape": [
+            4,
+            10000,
+            5000,
+            128
+          ],
+          "baseline": [
+            64,
+            64,
+            64,
+            4,
+            1,
+            4,
+            1,
+            0
+          ],
+          "selected": [
+            64,
+            128,
+            64,
+            4,
+            1,
+            4,
+            1,
+            0
+          ],
+          "selected_parameters": {
+            "block_m": 64,
+            "block_n": 128,
+            "block_k": 64,
+            "warps": 4,
+            "stages": 1,
+            "group": 4,
+            "split": 1,
+            "half_views": 0
+          },
+          "reason": "measured gain with full-output bitwise equality",
+          "measured": [
+            {
+              "config": [
+                64,
+                128,
+                64,
+                4,
+                1,
+                4,
+                1,
+                0
+              ],
+              "baseline_ms": 0.8249120116233826,
+              "ms": 0.7919679880142212,
+              "gain": 1.0415976707489973,
+              "phase": "tile"
+            }
+          ]
+        },
+        {
+          "shape": [
+            4,
+            10000,
+            160,
+            5000
+          ],
+          "baseline": [
+            128,
+            64,
+            32,
+            4,
+            1,
+            4,
+            1,
+            0
+          ],
+          "selected": [
+            64,
+            64,
+            32,
+            4,
+            1,
+            4,
+            1,
+            0
+          ],
+          "selected_parameters": {
+            "block_m": 64,
+            "block_n": 64,
+            "block_k": 32,
+            "warps": 4,
+            "stages": 1,
+            "group": 4,
+            "split": 1,
+            "half_views": 0
+          },
+          "reason": "measured gain with full-output bitwise equality",
+          "measured": [
+            {
+              "config": [
+                64,
+                64,
+                32,
+                4,
+                1,
+                4,
+                1,
+                0
+              ],
+              "baseline_ms": 1.4974079728126526,
+              "ms": 1.3369280099868774,
+              "gain": 1.1200363532119806,
+              "phase": "tile"
+            }
+          ]
+        }
+      ],
+      "proof": "word-views-v1-snellius/word-views-v1-p0.1/cells/5000-16/direct/trial-0",
+      "native_allocated_gib": 6.58781099319458,
+      "native_reserved_gib": 7.265625,
+      "native_forward_ms": 246.1810302734375,
+      "native_backward_ms": 332.5804138183594,
+      "native_optimizer_ms": 8.873760223388672,
+      "native_captures": 0,
+      "off_allocated_gib": 16.455403327941895,
+      "off_reserved_gib": 17.9453125,
+      "off_forward_ms": 117.13292694091797,
+      "off_backward_ms": 120.81340789794922,
+      "off_optimizer_ms": 8.892000198364258,
+      "off_captures": 15,
+      "on_allocated_gib": 16.455959796905518,
+      "on_reserved_gib": 17.353515625,
+      "on_forward_ms": 116.88988494873047,
+      "on_backward_ms": 120.91462707519531,
+      "on_optimizer_ms": 9.145248413085938,
+      "on_captures": 15
+    },
+    {
+      "gpu": "H100",
+      "tokens": 5000,
+      "mv_channels": 32,
+      "scalar_channels": 128,
+      "dropout": 0.1,
+      "native_ms": 855.922762,
+      "off_ms": 429.052679,
+      "on_ms": 421.309659,
+      "native_over_off": 1.9949129882953138,
+      "native_over_on": 2.031576403995998,
+      "off_over_on": 1.0183784535545148,
+      "off_over_on_ci95": [
+        1.0152342878061724,
+        1.0205787257884722
+      ],
+      "checks_per_arm": [
+        5387,
+        5387
+      ],
+      "precision_passed": true,
+      "calibration_seconds": 58.417632,
+      "temporary_reference_gib": 0.7450580596923828,
+      "selected_keys": 4,
+      "keys": 8,
+      "selected_half_views": 0,
+      "choices": [
+        {
+          "shape": [
+            4,
+            5000,
+            5000,
+            256
+          ],
+          "baseline": [
+            64,
+            64,
+            64,
+            4,
+            1,
+            4,
+            1,
+            0
+          ],
+          "selected": [
+            128,
+            64,
+            64,
+            4,
+            2,
+            4,
+            1,
+            0
+          ],
+          "selected_parameters": {
+            "block_m": 128,
+            "block_n": 64,
+            "block_k": 64,
+            "warps": 4,
+            "stages": 2,
+            "group": 4,
+            "split": 1,
+            "half_views": 0
+          },
+          "reason": "measured gain with full-output bitwise equality",
+          "measured": [
+            {
+              "config": [
+                128,
+                64,
+                64,
+                4,
+                2,
+                4,
+                1,
+                0
+              ],
+              "baseline_ms": 0.7106559872627258,
+              "ms": 0.5922560095787048,
+              "gain": 1.1999135099840414,
+              "phase": "tile"
+            }
+          ]
+        },
+        {
+          "shape": [
+            4,
+            5000,
+            256,
+            5000
+          ],
+          "baseline": [
+            64,
+            128,
+            32,
+            4,
+            1,
+            1,
+            1,
+            0
+          ],
+          "selected": [
+            64,
+            64,
+            32,
+            4,
+            1,
+            1,
+            1,
+            0
+          ],
+          "selected_parameters": {
+            "block_m": 64,
+            "block_n": 64,
+            "block_k": 32,
+            "warps": 4,
+            "stages": 1,
+            "group": 1,
+            "split": 1,
+            "half_views": 0
+          },
+          "reason": "measured gain with full-output bitwise equality",
+          "measured": [
+            {
+              "config": [
+                64,
+                64,
+                32,
+                4,
+                1,
+                1,
+                1,
+                0
+              ],
+              "baseline_ms": 0.9820800125598907,
+              "ms": 0.9065600037574768,
+              "gain": 1.0833039274724248,
+              "phase": "tile"
+            }
+          ]
+        },
+        {
+          "shape": [
+            4,
+            5000,
+            256,
+            5000
+          ],
+          "baseline": [
+            64,
+            128,
+            32,
+            4,
+            1,
+            1,
+            1,
+            0
+          ],
+          "selected": [
+            64,
+            64,
+            32,
+            4,
+            1,
+            1,
+            1,
+            0
+          ],
+          "selected_parameters": {
+            "block_m": 64,
+            "block_n": 64,
+            "block_k": 32,
+            "warps": 4,
+            "stages": 1,
+            "group": 1,
+            "split": 1,
+            "half_views": 0
+          },
+          "reason": "measured gain with full-output bitwise equality",
+          "measured": [
+            {
+              "config": [
+                64,
+                64,
+                32,
+                4,
+                1,
+                1,
+                1,
+                0
+              ],
+              "baseline_ms": 0.9988320171833038,
+              "ms": 0.9013440012931824,
+              "gain": 1.1081585008057444,
+              "phase": "tile"
+            }
+          ]
+        },
+        {
+          "shape": [
+            4,
+            5000,
+            256,
+            10000
+          ],
+          "baseline": [
+            64,
+            128,
+            32,
+            4,
+            1,
+            1,
+            1,
+            0
+          ],
+          "selected": [
+            64,
+            64,
+            32,
+            4,
+            1,
+            1,
+            1,
+            0
+          ],
+          "selected_parameters": {
+            "block_m": 64,
+            "block_n": 64,
+            "block_k": 32,
+            "warps": 4,
+            "stages": 1,
+            "group": 1,
+            "split": 1,
+            "half_views": 0
+          },
+          "reason": "measured gain with full-output bitwise equality",
+          "measured": [
+            {
+              "config": [
+                64,
+                64,
+                32,
+                4,
+                1,
+                1,
+                1,
+                0
+              ],
+              "baseline_ms": 1.9105280041694641,
+              "ms": 1.7379519939422607,
+              "gain": 1.0992984908839414,
+              "phase": "tile"
+            }
+          ]
+        }
+      ],
+      "proof": "word-views-v1-snellius/word-views-v1-p0.1/cells/5000-32/direct/trial-0",
+      "native_allocated_gib": 13.165147304534912,
+      "native_reserved_gib": 14.728515625,
+      "native_forward_ms": 296.1637878417969,
+      "native_backward_ms": 554.6085815429688,
+      "native_optimizer_ms": 1.123744010925293,
+      "native_captures": 0,
+      "off_allocated_gib": 13.107636451721191,
+      "off_reserved_gib": 14.56640625,
+      "off_forward_ms": 174.6259765625,
+      "off_backward_ms": 242.19480895996094,
+      "off_optimizer_ms": 9.12707233428955,
+      "off_captures": 15,
+      "on_allocated_gib": 13.101680755615234,
+      "on_reserved_gib": 14.822265625,
+      "on_forward_ms": 174.12474060058594,
+      "on_backward_ms": 235.34620666503906,
+      "on_optimizer_ms": 9.037887573242188,
+      "on_captures": 15
+    },
+    {
+      "gpu": "L40S",
+      "tokens": 5000,
+      "mv_channels": 16,
+      "scalar_channels": 64,
+      "dropout": 0.0,
+      "native_ms": 695.853954,
+      "off_ms": 354.730569,
+      "on_ms": 351.451919,
+      "native_over_off": 1.9616407910985536,
+      "native_over_on": 1.9799406871356422,
+      "off_over_on": 1.0093288720953038,
+      "off_over_on_ci95": [
+        1.0067585126353622,
+        1.0119583959565552
+      ],
+      "checks_per_arm": [
+        5387,
+        5387
+      ],
+      "precision_passed": true,
+      "calibration_seconds": 59.821818,
+      "temporary_reference_gib": 0.7450580596923828,
+      "selected_keys": 6,
+      "keys": 10,
+      "selected_half_views": 2,
+      "choices": [
+        {
+          "shape": [
+            4,
+            5000,
+            5000,
+            128
+          ],
+          "baseline": [
+            64,
+            64,
+            64,
+            4,
+            1,
+            4,
+            1,
+            0
+          ],
+          "selected": [
+            128,
+            64,
+            64,
+            8,
+            1,
+            4,
+            1,
+            0
+          ],
+          "selected_parameters": {
+            "block_m": 128,
+            "block_n": 64,
+            "block_k": 64,
+            "warps": 8,
+            "stages": 1,
+            "group": 4,
+            "split": 1,
+            "half_views": 0
+          },
+          "reason": "measured gain with full-output bitwise equality",
+          "measured": [
+            {
+              "config": [
+                128,
+                64,
+                64,
+                8,
+                1,
+                4,
+                1,
+                0
+              ],
+              "baseline_ms": 0.8110080063343048,
+              "ms": 0.7536640167236328,
+              "gain": 1.0760869410482947,
+              "phase": "tile"
+            }
+          ]
+        },
+        {
+          "shape": [
+            4,
+            5000,
+            160,
+            5000
+          ],
+          "baseline": [
+            64,
+            64,
+            64,
+            4,
+            1,
+            1,
+            1,
+            0
+          ],
+          "selected": [
+            128,
+            64,
+            64,
+            8,
+            1,
+            1,
+            1,
+            0
+          ],
+          "selected_parameters": {
+            "block_m": 128,
+            "block_n": 64,
+            "block_k": 64,
+            "warps": 8,
+            "stages": 1,
+            "group": 1,
+            "split": 1,
+            "half_views": 0
+          },
+          "reason": "measured gain with full-output bitwise equality",
+          "measured": [
+            {
+              "config": [
+                128,
+                64,
+                64,
+                8,
+                1,
+                1,
+                1,
+                0
+              ],
+              "baseline_ms": 0.662992000579834,
+              "ms": 0.6103039979934692,
+              "gain": 1.08633075116596,
+              "phase": "tile"
+            }
+          ]
+        },
+        {
+          "shape": [
+            4,
+            5000,
+            128,
+            5000
+          ],
+          "baseline": [
+            64,
+            64,
+            64,
+            4,
+            1,
+            4,
+            1,
+            0
+          ],
+          "selected": [
+            64,
+            64,
+            64,
+            8,
+            2,
+            4,
+            1,
+            1
+          ],
+          "selected_parameters": {
+            "block_m": 64,
+            "block_n": 64,
+            "block_k": 64,
+            "warps": 8,
+            "stages": 2,
+            "group": 4,
+            "split": 1,
+            "half_views": 1
+          },
+          "reason": "measured gain with full-output bitwise equality",
+          "measured": [
+            {
+              "config": [
+                64,
+                64,
+                64,
+                8,
+                2,
+                4,
+                1,
+                1
+              ],
+              "baseline_ms": 0.7234560251235962,
+              "ms": 0.6162880063056946,
+              "gain": 1.1738927542340383,
+              "phase": "tile"
+            }
+          ]
+        },
+        {
+          "shape": [
+            4,
+            10000,
+            5000,
+            128
+          ],
+          "baseline": [
+            64,
+            64,
+            64,
+            4,
+            1,
+            4,
+            1,
+            0
+          ],
+          "selected": [
+            64,
+            128,
+            64,
+            8,
+            1,
+            4,
+            1,
+            0
+          ],
+          "selected_parameters": {
+            "block_m": 64,
+            "block_n": 128,
+            "block_k": 64,
+            "warps": 8,
+            "stages": 1,
+            "group": 4,
+            "split": 1,
+            "half_views": 0
+          },
+          "reason": "measured gain with full-output bitwise equality",
+          "measured": [
+            {
+              "config": [
+                64,
+                128,
+                64,
+                8,
+                1,
+                4,
+                1,
+                0
+              ],
+              "baseline_ms": 1.628159999847412,
+              "ms": 1.5022079944610596,
+              "gain": 1.0838445846718714,
+              "phase": "tile"
+            }
+          ]
+        },
+        {
+          "shape": [
+            4,
+            5000,
+            160,
+            10000
+          ],
+          "baseline": [
+            64,
+            64,
+            64,
+            4,
+            1,
+            1,
+            1,
+            0
+          ],
+          "selected": [
+            128,
+            64,
+            64,
+            8,
+            1,
+            1,
+            1,
+            0
+          ],
+          "selected_parameters": {
+            "block_m": 128,
+            "block_n": 64,
+            "block_k": 64,
+            "warps": 8,
+            "stages": 1,
+            "group": 1,
+            "split": 1,
+            "half_views": 0
+          },
+          "reason": "measured gain with full-output bitwise equality",
+          "measured": [
+            {
+              "config": [
+                128,
+                64,
+                64,
+                8,
+                1,
+                1,
+                1,
+                0
+              ],
+              "baseline_ms": 1.3014879822731018,
+              "ms": 1.1744639873504639,
+              "gain": 1.1081548657862197,
+              "phase": "tile"
+            }
+          ]
+        },
+        {
+          "shape": [
+            4,
+            5000,
+            128,
+            10000
+          ],
+          "baseline": [
+            64,
+            64,
+            64,
+            4,
+            1,
+            4,
+            1,
+            0
+          ],
+          "selected": [
+            64,
+            64,
+            64,
+            8,
+            2,
+            4,
+            1,
+            1
+          ],
+          "selected_parameters": {
+            "block_m": 64,
+            "block_n": 64,
+            "block_k": 64,
+            "warps": 8,
+            "stages": 2,
+            "group": 4,
+            "split": 1,
+            "half_views": 1
+          },
+          "reason": "measured gain with full-output bitwise equality",
+          "measured": [
+            {
+              "config": [
+                64,
+                64,
+                64,
+                8,
+                2,
+                4,
+                1,
+                1
+              ],
+              "baseline_ms": 1.4172160029411316,
+              "ms": 1.206272006034851,
+              "gain": 1.1748726620952405,
+              "phase": "tile"
+            }
+          ]
+        }
+      ],
+      "proof": "word-views-v1-eemcs/word-views-v1-p0.0/cells/5000-16/direct/trial-0",
+      "native_allocated_gib": 6.401191711425781,
+      "native_reserved_gib": 7.06640625,
+      "native_forward_ms": 277.86627197265625,
+      "native_backward_ms": 395.66131591796875,
+      "native_optimizer_ms": 16.00204849243164,
+      "native_captures": 0,
+      "off_allocated_gib": 15.683032035827637,
+      "off_reserved_gib": 17.4453125,
+      "off_forward_ms": 160.29469299316406,
+      "off_backward_ms": 174.023681640625,
+      "off_optimizer_ms": 17.461471557617188,
+      "off_captures": 15,
+      "on_allocated_gib": 15.680943489074707,
+      "on_reserved_gib": 17.291015625,
+      "on_forward_ms": 160.09829711914062,
+      "on_backward_ms": 170.6484832763672,
+      "on_optimizer_ms": 17.466367721557617,
+      "on_captures": 15
+    },
+    {
+      "gpu": "L40S",
+      "tokens": 5000,
+      "mv_channels": 16,
+      "scalar_channels": 64,
+      "dropout": 0.1,
+      "native_ms": 712.419072,
+      "off_ms": 358.96171,
+      "on_ms": 357.468392,
+      "native_over_off": 1.9846659188246012,
+      "native_over_on": 1.9929568262359825,
+      "off_over_on": 1.0041774826346044,
+      "off_over_on_ci95": [
+        0.9966246414357581,
+        1.013246638839743
+      ],
+      "checks_per_arm": [
+        5387,
+        5387
+      ],
+      "precision_passed": true,
+      "calibration_seconds": 103.773644,
+      "temporary_reference_gib": 0.7450580596923828,
+      "selected_keys": 6,
+      "keys": 10,
+      "selected_half_views": 2,
+      "choices": [
+        {
+          "shape": [
+            4,
+            5000,
+            5000,
+            128
+          ],
+          "baseline": [
+            64,
+            64,
+            64,
+            4,
+            1,
+            4,
+            1,
+            0
+          ],
+          "selected": [
+            64,
+            128,
+            64,
+            8,
+            1,
+            4,
+            1,
+            0
+          ],
+          "selected_parameters": {
+            "block_m": 64,
+            "block_n": 128,
+            "block_k": 64,
+            "warps": 8,
+            "stages": 1,
+            "group": 4,
+            "split": 1,
+            "half_views": 0
+          },
+          "reason": "measured gain with full-output bitwise equality",
+          "measured": [
+            {
+              "config": [
+                64,
+                128,
+                64,
+                8,
+                1,
+                4,
+                1,
+                0
+              ],
+              "baseline_ms": 0.807424008846283,
+              "ms": 0.7608320116996765,
+              "gain": 1.0612382187265246,
+              "phase": "tile"
+            }
+          ]
+        },
+        {
+          "shape": [
+            4,
+            5000,
+            160,
+            5000
+          ],
+          "baseline": [
+            64,
+            64,
+            64,
+            4,
+            1,
+            1,
+            1,
+            0
+          ],
+          "selected": [
+            128,
+            64,
+            64,
+            8,
+            1,
+            1,
+            1,
+            0
+          ],
+          "selected_parameters": {
+            "block_m": 128,
+            "block_n": 64,
+            "block_k": 64,
+            "warps": 8,
+            "stages": 1,
+            "group": 1,
+            "split": 1,
+            "half_views": 0
+          },
+          "reason": "measured gain with full-output bitwise equality",
+          "measured": [
+            {
+              "config": [
+                128,
+                64,
+                64,
+                8,
+                1,
+                1,
+                1,
+                0
+              ],
+              "baseline_ms": 0.664112001657486,
+              "ms": 0.6111040115356445,
+              "gain": 1.0867413551886815,
+              "phase": "tile"
+            }
+          ]
+        },
+        {
+          "shape": [
+            4,
+            5000,
+            128,
+            5000
+          ],
+          "baseline": [
+            64,
+            64,
+            64,
+            4,
+            1,
+            4,
+            1,
+            0
+          ],
+          "selected": [
+            64,
+            64,
+            64,
+            8,
+            2,
+            4,
+            1,
+            1
+          ],
+          "selected_parameters": {
+            "block_m": 64,
+            "block_n": 64,
+            "block_k": 64,
+            "warps": 8,
+            "stages": 2,
+            "group": 4,
+            "split": 1,
+            "half_views": 1
+          },
+          "reason": "measured gain with full-output bitwise equality",
+          "measured": [
+            {
+              "config": [
+                64,
+                64,
+                64,
+                8,
+                2,
+                4,
+                1,
+                1
+              ],
+              "baseline_ms": 0.7229440212249756,
+              "ms": 0.6144000291824341,
+              "gain": 1.1766666453238588,
+              "phase": "tile"
+            }
+          ]
+        },
+        {
+          "shape": [
+            4,
+            10000,
+            5000,
+            128
+          ],
+          "baseline": [
+            64,
+            64,
+            64,
+            4,
+            1,
+            4,
+            1,
+            0
+          ],
+          "selected": [
+            64,
+            128,
+            64,
+            8,
+            1,
+            4,
+            1,
+            0
+          ],
+          "selected_parameters": {
+            "block_m": 64,
+            "block_n": 128,
+            "block_k": 64,
+            "warps": 8,
+            "stages": 1,
+            "group": 4,
+            "split": 1,
+            "half_views": 0
+          },
+          "reason": "measured gain with full-output bitwise equality",
+          "measured": [
+            {
+              "config": [
+                64,
+                128,
+                64,
+                8,
+                1,
+                4,
+                1,
+                0
+              ],
+              "baseline_ms": 1.6127360463142395,
+              "ms": 1.4888960123062134,
+              "gain": 1.0831757442994323,
+              "phase": "tile"
+            }
+          ]
+        },
+        {
+          "shape": [
+            4,
+            5000,
+            160,
+            10000
+          ],
+          "baseline": [
+            64,
+            64,
+            64,
+            4,
+            1,
+            1,
+            1,
+            0
+          ],
+          "selected": [
+            128,
+            64,
+            64,
+            8,
+            1,
+            1,
+            1,
+            0
+          ],
+          "selected_parameters": {
+            "block_m": 128,
+            "block_n": 64,
+            "block_k": 64,
+            "warps": 8,
+            "stages": 1,
+            "group": 1,
+            "split": 1,
+            "half_views": 0
+          },
+          "reason": "measured gain with full-output bitwise equality",
+          "measured": [
+            {
+              "config": [
+                128,
+                64,
+                64,
+                8,
+                1,
+                1,
+                1,
+                0
+              ],
+              "baseline_ms": 1.2979199886322021,
+              "ms": 1.1745280027389526,
+              "gain": 1.105056657317241,
+              "phase": "tile"
+            }
+          ]
+        },
+        {
+          "shape": [
+            4,
+            5000,
+            128,
+            10000
+          ],
+          "baseline": [
+            64,
+            64,
+            64,
+            4,
+            1,
+            4,
+            1,
+            0
+          ],
+          "selected": [
+            64,
+            64,
+            64,
+            8,
+            2,
+            4,
+            1,
+            1
+          ],
+          "selected_parameters": {
+            "block_m": 64,
+            "block_n": 64,
+            "block_k": 64,
+            "warps": 8,
+            "stages": 2,
+            "group": 4,
+            "split": 1,
+            "half_views": 1
+          },
+          "reason": "measured gain with full-output bitwise equality",
+          "measured": [
+            {
+              "config": [
+                64,
+                64,
+                64,
+                8,
+                2,
+                4,
+                1,
+                1
+              ],
+              "baseline_ms": 1.4099200367927551,
+              "ms": 1.2042239904403687,
+              "gain": 1.1708121146774082,
+              "phase": "tile"
+            }
+          ]
+        }
+      ],
+      "proof": "word-views-v1-eemcs/word-views-v1-p0.1/cells/5000-16/direct/trial-0",
+      "native_allocated_gib": 6.58781099319458,
+      "native_reserved_gib": 7.265625,
+      "native_forward_ms": 289.86517333984375,
+      "native_backward_ms": 399.84112548828125,
+      "native_optimizer_ms": 16.266239166259766,
+      "native_captures": 0,
+      "off_allocated_gib": 16.45582628250122,
+      "off_reserved_gib": 17.697265625,
+      "off_forward_ms": 157.0966033935547,
+      "off_backward_ms": 180.4410858154297,
+      "off_optimizer_ms": 17.715295791625977,
+      "off_captures": 15,
+      "on_allocated_gib": 16.45735502243042,
+      "on_reserved_gib": 17.982421875,
+      "on_forward_ms": 158.90921020507812,
+      "on_backward_ms": 177.21139526367188,
+      "on_optimizer_ms": 17.860607147216797,
+      "on_captures": 15
+    },
+    {
+      "gpu": "L40S",
+      "tokens": 5000,
+      "mv_channels": 32,
+      "scalar_channels": 128,
+      "dropout": 0.1,
+      "native_ms": 1095.330561,
+      "off_ms": 631.994462,
+      "on_ms": 632.394207,
+      "native_over_off": 1.7331331631193945,
+      "native_over_on": 1.7320376260182913,
+      "off_over_on": 0.9993678863664859,
+      "off_over_on_ci95": [
+        0.9982320030961319,
+        1.0007275403631097
+      ],
+      "checks_per_arm": [
+        5387,
+        5387
+      ],
+      "precision_passed": true,
+      "calibration_seconds": 91.192645,
+      "temporary_reference_gib": 0.7450580596923828,
+      "selected_keys": 3,
+      "keys": 8,
+      "selected_half_views": 0,
+      "choices": [
+        {
+          "shape": [
+            4,
+            5000,
+            5000,
+            256
+          ],
+          "baseline": [
+            64,
+            64,
+            64,
+            4,
+            1,
+            4,
+            1,
+            0
+          ],
+          "selected": [
+            128,
+            64,
+            64,
+            8,
+            2,
+            4,
+            1,
+            0
+          ],
+          "selected_parameters": {
+            "block_m": 128,
+            "block_n": 64,
+            "block_k": 64,
+            "warps": 8,
+            "stages": 2,
+            "group": 4,
+            "split": 1,
+            "half_views": 0
+          },
+          "reason": "measured gain with full-output bitwise equality",
+          "measured": [
+            {
+              "config": [
+                128,
+                64,
+                64,
+                8,
+                2,
+                4,
+                1,
+                0
+              ],
+              "baseline_ms": 1.343999981880188,
+              "ms": 1.1694079637527466,
+              "gain": 1.1492994947350608,
+              "phase": "tile"
+            }
+          ]
+        },
+        {
+          "shape": [
+            4,
+            5000,
+            320,
+            5000
+          ],
+          "baseline": [
+            64,
+            64,
+            64,
+            4,
+            1,
+            4,
+            1,
+            0
+          ],
+          "selected": [
+            128,
+            64,
+            64,
+            8,
+            1,
+            4,
+            1,
+            0
+          ],
+          "selected_parameters": {
+            "block_m": 128,
+            "block_n": 64,
+            "block_k": 64,
+            "warps": 8,
+            "stages": 1,
+            "group": 4,
+            "split": 1,
+            "half_views": 0
+          },
+          "reason": "measured gain with full-output bitwise equality",
+          "measured": [
+            {
+              "config": [
+                128,
+                64,
+                64,
+                8,
+                1,
+                4,
+                1,
+                0
+              ],
+              "baseline_ms": 1.6179199814796448,
+              "ms": 1.5063040256500244,
+              "gain": 1.0740992216239043,
+              "phase": "tile"
+            }
+          ]
+        },
+        {
+          "shape": [
+            4,
+            5000,
+            320,
+            10000
+          ],
+          "baseline": [
+            64,
+            64,
+            64,
+            4,
+            1,
+            4,
+            1,
+            0
+          ],
+          "selected": [
+            128,
+            64,
+            64,
+            8,
+            1,
+            4,
+            1,
+            0
+          ],
+          "selected_parameters": {
+            "block_m": 128,
+            "block_n": 64,
+            "block_k": 64,
+            "warps": 8,
+            "stages": 1,
+            "group": 4,
+            "split": 1,
+            "half_views": 0
+          },
+          "reason": "measured gain with full-output bitwise equality",
+          "measured": [
+            {
+              "config": [
+                128,
+                64,
+                64,
+                8,
+                1,
+                4,
+                1,
+                0
+              ],
+              "baseline_ms": 3.081696033477783,
+              "ms": 2.9655039310455322,
+              "gain": 1.0391812336567317,
+              "phase": "tile"
+            }
+          ]
+        }
+      ],
+      "proof": "word-views-v1-eemcs/word-views-v1-p0.1/cells/5000-32/direct/trial-0",
+      "native_allocated_gib": 13.160936832427979,
+      "native_reserved_gib": 14.732421875,
+      "native_forward_ms": 368.33642578125,
+      "native_backward_ms": 720.952392578125,
+      "native_optimizer_ms": 0.8600959777832031,
+      "native_captures": 0,
+      "off_allocated_gib": 13.026277542114258,
+      "off_reserved_gib": 14.896484375,
+      "off_forward_ms": 240.60488891601562,
+      "off_backward_ms": 370.8580017089844,
+      "off_optimizer_ms": 17.41414451599121,
+      "off_captures": 15,
+      "on_allocated_gib": 13.026277542114258,
+      "on_reserved_gib": 14.896484375,
+      "on_forward_ms": 240.7452850341797,
+      "on_backward_ms": 370.234375,
+      "on_optimizer_ms": 17.813568115234375,
+      "on_captures": 15
+    }
+  ],
+  "local_tests": [
+    {
+      "file": "word-views-final-v2-unit.xml",
+      "tests": 36,
+      "errors": 0,
+      "failures": 0
+    },
+    {
+      "file": "word-views-cli-unit.xml",
+      "tests": 21,
+      "errors": 0,
+      "failures": 0
+    },
+    {
+      "file": "word-views-dropout-unit.xml",
+      "tests": 7,
+      "errors": 0,
+      "failures": 0
+    }
+  ]
+}

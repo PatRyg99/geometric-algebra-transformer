@@ -1,0 +1,122 @@
+[
+  {
+    "path": "word-views-v1-snellius/word-views-v1-p0.0/cells/5000-16/direct/trial-0/candidate/precision.json",
+    "checks": 5387,
+    "passed": true,
+    "maximum_absolute": 4.86522912979126e-06,
+    "fp32_tolerance": {
+      "atol": 1e-05,
+      "rtol": 1.3e-06
+    }
+  },
+  {
+    "path": "word-views-v1-snellius/word-views-v1-p0.1/cells/5000-16/direct/trial-0/candidate/precision.json",
+    "checks": 5387,
+    "passed": true,
+    "maximum_absolute": 4.723668098449707e-06,
+    "fp32_tolerance": {
+      "atol": 1e-05,
+      "rtol": 1.3e-06
+    }
+  },
+  {
+    "path": "word-views-v1-snellius/word-views-v1-p0.1/cells/5000-32/direct/trial-0/candidate/precision.json",
+    "checks": 5387,
+    "passed": true,
+    "maximum_absolute": 2.384185791015625e-06,
+    "fp32_tolerance": {
+      "atol": 1e-05,
+      "rtol": 1.3e-06
+    }
+  },
+  {
+    "path": "word-views-v1-snellius/word-views-v1-controls/p0.1-32/off/precision.json",
+    "checks": 5387,
+    "passed": true,
+    "maximum_absolute": 2.384185791015625e-06,
+    "fp32_tolerance": {
+      "atol": 1e-05,
+      "rtol": 1.3e-06
+    }
+  },
+  {
+    "path": "word-views-v1-snellius/word-views-v1-controls/p0.0-16/off/precision.json",
+    "checks": 5387,
+    "passed": true,
+    "maximum_absolute": 4.86522912979126e-06,
+    "fp32_tolerance": {
+      "atol": 1e-05,
+      "rtol": 1.3e-06
+    }
+  },
+  {
+    "path": "word-views-v1-snellius/word-views-v1-controls/p0.1-16/off/precision.json",
+    "checks": 5387,
+    "passed": true,
+    "maximum_absolute": 4.723668098449707e-06,
+    "fp32_tolerance": {
+      "atol": 1e-05,
+      "rtol": 1.3e-06
+    }
+  },
+  {
+    "path": "word-views-v1-eemcs/word-views-v1-p0.0/cells/5000-16/direct/trial-0/candidate/precision.json",
+    "checks": 5387,
+    "passed": true,
+    "maximum_absolute": 4.813075065612793e-06,
+    "fp32_tolerance": {
+      "atol": 1e-05,
+      "rtol": 1.3e-06
+    }
+  },
+  {
+    "path": "word-views-v1-eemcs/word-views-v1-p0.1/cells/5000-32/direct/trial-0/candidate/precision.json",
+    "checks": 5387,
+    "passed": true,
+    "maximum_absolute": 2.473592758178711e-06,
+    "fp32_tolerance": {
+      "atol": 1e-05,
+      "rtol": 1.3e-06
+    }
+  },
+  {
+    "path": "word-views-v1-eemcs/word-views-v1-p0.1/cells/5000-16/direct/trial-0/candidate/precision.json",
+    "checks": 5387,
+    "passed": true,
+    "maximum_absolute": 5.910173058509827e-06,
+    "fp32_tolerance": {
+      "atol": 1e-05,
+      "rtol": 1.3e-06
+    }
+  },
+  {
+    "path": "word-views-v1-eemcs/word-views-v1-controls/p0.1-32/off/precision.json",
+    "checks": 5387,
+    "passed": true,
+    "maximum_absolute": 2.473592758178711e-06,
+    "fp32_tolerance": {
+      "atol": 1e-05,
+      "rtol": 1.3e-06
+    }
+  },
+  {
+    "path": "word-views-v1-eemcs/word-views-v1-controls/p0.0-16/off/precision.json",
+    "checks": 5387,
+    "passed": true,
+    "maximum_absolute": 4.798173904418945e-06,
+    "fp32_tolerance": {
+      "atol": 1e-05,
+      "rtol": 1.3e-06
+    }
+  },
+  {
+    "path": "word-views-v1-eemcs/word-views-v1-controls/p0.1-16/off/precision.json",
+    "checks": 5387,
+    "passed": true,
+    "maximum_absolute": 5.904585123062134e-06,
+    "fp32_tolerance": {
+      "atol": 1e-05,
+      "rtol": 1.3e-06
+    }
+  }
+]

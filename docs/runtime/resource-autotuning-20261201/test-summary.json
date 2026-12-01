@@ -1,0 +1,57 @@
+[
+  {
+    "file": "word-views-final-v2-unit.xml",
+    "name": "pytest",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "0",
+    "tests": "36",
+    "time": "30.827",
+    "timestamp": "2026-12-01T01:47:52.625375",
+    "hostname": "maroilles"
+  },
+  {
+    "file": "word-views-cli-unit.xml",
+    "name": "pytest",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "0",
+    "tests": "21",
+    "time": "2.633",
+    "timestamp": "2026-12-01T02:03:13.298417",
+    "hostname": "maroilles"
+  },
+  {
+    "file": "word-views-dropout-unit.xml",
+    "name": "pytest",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "0",
+    "tests": "7",
+    "time": "4.386",
+    "timestamp": "2026-12-01T02:02:41.086053",
+    "hostname": "maroilles"
+  },
+  {
+    "file": "word-views-v1-snellius/word-views-v1-unit.xml",
+    "name": "pytest",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "0",
+    "tests": "36",
+    "time": "73.605",
+    "timestamp": "2026-12-01T01:50:16.033356",
+    "hostname": "gcn98.local.snellius.surf.nl"
+  },
+  {
+    "file": "word-views-v1-eemcs/word-views-v1-unit.xml",
+    "name": "pytest",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "0",
+    "tests": "36",
+    "time": "135.660",
+    "timestamp": "2026-12-01T01:51:50.482966",
+    "hostname": "hpc-node12"
+  }
+]
