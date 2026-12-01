@@ -240,6 +240,12 @@ def summarize(pairs, tokens, width, args):
     row["optimized_library_graph_records"] = sum(
         p[1].get("library_graph_statistics", {}).get("captured_records", 0) for p in pairs
     )
+    row["optimized_library_block_graph_records"] = sum(
+        p[1].get("library_block_graph_statistics", {}).get("captured_records", 0) for p in pairs
+    )
+    row["optimized_total_library_graph_records"] = (
+        row["optimized_library_graph_records"] + row["optimized_library_block_graph_records"]
+    )
     return row
 
 

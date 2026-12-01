@@ -49,7 +49,8 @@ def test_never_hides_precision_or_runtime_failures_with_checkpoint_retry(status)
     assert calls == [False]
 
 
-def test_medians_means_and_peak_memory_are_distinct_metrics():
+@pytest.mark.parametrize("block_records", [0, 7])
+def test_medians_means_and_peak_memory_are_distinct_metrics(block_records):
     def worker(values, allocated, reserved):
         return dict(
             samples=[
@@ -62,6 +63,7 @@ def test_medians_means_and_peak_memory_are_distinct_metrics():
             runtime_stack_supported=True,
             runtime_statistics=dict(compensated=dict(compensated_backward=3, cached_forward=2)),
             library_graph_statistics=dict(captured_records=5),
+            library_block_graph_statistics=dict(captured_records=block_records),
         )
 
     pairs = [
@@ -81,6 +83,8 @@ def test_medians_means_and_peak_memory_are_distinct_metrics():
     assert row["optimized_attention_forward_calls"] == 4
     assert row["optimized_attention_backward_calls"] == 6
     assert row["optimized_library_graph_records"] == 10
+    assert row["optimized_library_block_graph_records"] == 2 * block_records
+    assert row["optimized_total_library_graph_records"] == 10 + 2 * block_records
     assert row["optimized_native_platform_calls"] == 0
 
 
