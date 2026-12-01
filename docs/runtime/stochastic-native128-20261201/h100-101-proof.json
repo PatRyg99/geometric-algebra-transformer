@@ -1,0 +1,10 @@
+{
+  "updates": 101,
+  "passed": true,
+  "timing_valid": false,
+  "checks": 450460,
+  "reference": "/gpfs/home2/prygiel/VASCUL-AID/.runtime-benchmarks/hopper-portability-20261130/stochastic-native128-v1-probe/trajectory-101-15k16-p01/updates",
+  "initial_final_checks": 5411,
+  "seed": 6119,
+  "data_variants": 3
+}

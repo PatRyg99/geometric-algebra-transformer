@@ -1,0 +1,57 @@
+<!doctype html><meta charset="utf-8"><title>Stochastic native VJP128 controls</title>
+<style>body{font:16px/1.5 system-ui;max-width:1180px;margin:36px auto;padding:0 20px;color:#17212b}img{max-width:100%}table{border-collapse:collapse;font-size:14px;width:100%}td,th{padding:9px;border-bottom:1px solid #ddd;text-align:left}pre{background:#eee;padding:15px}</style>
+<h1>Stochastic attention fallback — 1 December 2026</h1>
+<p><b>Validated experimental option; cross-GPU performance qualification remains pending.</b>
+The installed production library has not activated this candidate. The consistent 2–3× target is unmet.</p>
+<p>When a whole stochastic block cannot admit a centered probability cache, the existing policy keeps
+128-feature attention entirely native. The candidate optionally keeps native forward and uses the
+existing guarded compensated VJP. It preserves the 64-feature native policy, the existing 256-feature
+VJP, cache-fit choices, module interfaces and state-dict keys. The optional context argument is
+<code>native_stochastic_vjp=True</code>; default None reads an environment setting that defaults false.
+First-use logs include the requested policy and actual attention choice.</p>
+<img src="controls.svg"><table><tr><th>Anchors</th><th>Dropout</th><th>Native ms</th><th>Off / on / off repeat ms</th><th>Increment</th><th>On vs native</th><th>Allocated GiB, off → on</th></tr><tr><td>15,000</td><td>0.1</td><td>2462.96</td><td>1707.97 / 1312.68 / 1708.23</td><td>1.301×</td><td>1.876×</td><td>19.234 → 19.115</td></tr><tr><td>5,000</td><td>0.1</td><td>589.56</td><td>273.84 / 272.53 / 270.70</td><td>1.005×</td><td>2.163×</td><td>16.453 → 16.453</td></tr><tr><td>15,000</td><td>0.0</td><td>2472.27</td><td>1330.15 / 1331.70 / 1329.19</td><td>0.999×</td><td>1.856×</td><td>18.542 → 18.542</td></tr></table>
+<p>At 15k and dropout 0.1, the on arm is about 1.30× faster than both bracketing off controls,
+with a slightly smaller allocated peak. The 5k/dropout-0.1 and 15k/dropout-0.0 cases are inactive
+controls and statistical ties; their timing differences are not attributed to the option.</p>
+<img src="phases.svg"><p>Phase durations use CUDA events; medians need not sum to the wall-clock median.</p>
+<h2>Validation</h2><p>Regular AB-GATr, 16 MV/64 scalar channels, four heads, no extra queries, prepared
+synthetic fixture, application runtime optimization and CUDA graphs on in both arms, no checkpointing.
+FP32 highest precision and cuBLAS TF32 off, matched phase/update seeds, 3 warmups and 15 timed steps.
+Initial/final outputs, parameter gradients, parameters, optimizer tensors and RNG use the existing strict
+FP32 tolerance (atol=1e-5, rtol=1.3e-6); integer/RNG comparisons are exact. No tolerance was widened.</p>
+<ul><li>39 unit tests and all nine benchmark arms pass, totaling 48,483 benchmark tensor comparisons.</li><li>RTX6000 numerical qualification: 450,460 per-update and 5,411 initial/final checks. <a href="rtx-101-proof.json">Proof</a>.</li><li>H100 15k numerical qualification: 450,460 per-update and 5,411 initial/final checks. <a href="h100-101-proof.json">Proof</a>.</li>
+<li>The local 101-update run forces the modern stochastic planner on SM75 for numerical qualification;
+its timings are invalid for production RTX performance. Hardware properties are never falsified.</li>
+<li>The H100 allocation lasted 1,096 seconds and also completed the separate 15k 101-update check.
+Long-run checks use three changing input fixtures and compare every update. Their timings are invalid.</li></ul>
+<p>Intervals in the JSON are within-run bootstraps, not independent trial or cross-machine uncertainty.
+The 5k and dropout-0 controls expose inactive switches. Mask audits are separate timing-invalid checks.
+BF16 has no new performance qualification from this experiment.</p>
+<h2>FLOPs and memory</h2><p>The attention formula is unchanged. For one region, its five principal
+backward matrix products have a logical cost of 2H×Nq×Nk×(3Dqk+2Dv) FLOPs, excluding normalization,
+guards and reductions. This implementation decomposes QK and dP into three half-precision products,
+and the qualified dV/dQ/dK family into two: 2H×Nq×Nk×(7Dqk+5Dv) tensor-product FLOPs.
+At H=4, Dqk=128, Dv=160, Nq=Nk=15,000, these are 1.2672 TFLOPs logically and 3.0528 TFLOPs of
+compensated matrix products. An all-three-product compensated version would execute 3.8016 TFLOPs
+for those products: the two-product selection saves 19.70% within that comparison.</p>
+<p>This is not a measured FLOP reduction against the previous fused native backend; native instruction
+counts are not equated with the ideal logical formula. Kernel implementation and data movement account
+for the measured latency change. Outputs, accumulation, master weights and optimizer tensors stay FP32;
+ordinary AMP is not enabled. The pre-existing numerical guards retain native fallback.</p>
+<p>The word VJP uses quadratic temporary score storage, rather than native fused attention's linear tape.
+A 30k×15k four-head FP32 score buffer is 6.706 GiB; its storage is reused for probabilities and score
+adjoints. Consequently no general memory reduction is claimed. The measured complete-model allocated
+peak happens to fall from 19.234 to 19.115 GiB in the large dropout-0.1 control.</p>
+<h2>Reproduction</h2><p><a href="results.csv">CSV</a> · <a href="results.json">JSON with controls and statistics</a> ·
+<a href="experimental-source.zip">Frozen source/tests/license</a> · <a href="experimental-tools.zip">Frozen runner</a> ·
+<a href="experimental-package.json">Archive hashes</a> · <a href="run-study.sh">Launcher</a>.</p>
+<pre>unzip experimental-source.zip -d library
+unzip experimental-tools.zip -d tools
+export AB_ROOT=/absolute/path/to/application
+export NATIVE_ROOT=/absolute/path/to/pristine-qualcomm-gatr
+bash run-study.sh</pre>
+<p>This experimental performance runner requires SM80 or newer. The launcher prints GPU metadata first.
+The runner starts with fresh native/off/on/off controls at 15k
+and dropout 0.1, then expands only after a repeat-controlled increment above 2%. It records peak allocated
+and reserved VRAM. Tested stack: PyTorch 2.5.1, Triton 3.1.0, xFormers 0.0.29.post1.
+No user experiment file is modified.</p>

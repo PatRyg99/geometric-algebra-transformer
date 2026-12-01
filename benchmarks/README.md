@@ -343,3 +343,12 @@ including 63.70% in attention backward. The report includes raw kernel tables
 and explains why changes to the other modules alone cannot deliver the target
 in that configuration. These diagnostic kernel sums are separate from normal
 wall-clock benchmark samples.
+
+The [stochastic fallback follow-up](../docs/runtime/stochastic-native128-20261201/report.html)
+qualifies an experimental native-forward/guarded-backward option for the
+128-feature family when its centered cache cannot fit. H100 15k, 16/64 training
+with dropout 0.1 falls from 1.708 to 1.313 seconds (1.30× incremental; 1.88× over
+fresh native), with all benchmark checks and a separate 101-update H100
+trajectory passing. The 5k and dropout-0 controls are inactive ties. The report
+includes a frozen reproduction bundle; this option is not activated in the
+installed production library while cross-device qualification continues.
