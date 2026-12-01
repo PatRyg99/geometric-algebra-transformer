@@ -1,0 +1,39 @@
+[
+  {
+    "deterministic": false,
+    "passed": false,
+    "checks": 23237,
+    "failed_tensors": 495,
+    "rng_matches": true,
+    "masks_match": true,
+    "failed_categories": {
+      "parameters": 491,
+      "outputs": 4
+    },
+    "backends": [
+      {
+        "name": "fa2B@v2.5.7-pt",
+        "declared_deterministic": false,
+        "calls": 300
+      }
+    ],
+    "timing_valid": false
+  },
+  {
+    "deterministic": true,
+    "passed": true,
+    "checks": 23237,
+    "failed_tensors": 0,
+    "rng_matches": true,
+    "masks_match": true,
+    "failed_categories": {},
+    "backends": [
+      {
+        "name": "cutlassB-pt",
+        "declared_deterministic": true,
+        "calls": 300
+      }
+    ],
+    "timing_valid": false
+  }
+]

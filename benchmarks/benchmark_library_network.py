@@ -36,6 +36,12 @@ def parser():
     p.add_argument("--warmup", type=int, default=3)
     p.add_argument("--checkpoint-blocks", action="store_true")
     p.add_argument("--dtype", choices=("float32", "bfloat16"), default="float32")
+    p.add_argument(
+        "--deterministic",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="Set PyTorch deterministic algorithms in both workers; unset inherits the process setting",
+    )
     p.add_argument("--dropout", type=float, default=0.0)
     p.add_argument("--seed", type=int, default=6119)
     p.add_argument(
@@ -142,6 +148,8 @@ def worker(a):
     torch.set_float32_matmul_precision("highest")
     torch.backends.cuda.matmul.allow_tf32 = False
     torch.backends.cudnn.allow_tf32 = False
+    if a.deterministic is not None:
+        torch.use_deterministic_algorithms(a.deterministic)
     if a.worker == "candidate" and a.candidate_hook:
         import hashlib
         import importlib
@@ -543,6 +551,7 @@ def worker(a):
         timing_valid=not a.audit_dropout_masks,
         data_variants=a.data_variants,
         bf16_hardware=torch.cuda.is_bf16_supported(including_emulation=False),
+        deterministic_algorithms=torch.are_deterministic_algorithms_enabled(),
         validation_archive=str(archive.resolve()),
         parameters=sum(p.numel() for p in model.parameters()),
         samples=samples,

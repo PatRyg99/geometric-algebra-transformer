@@ -171,7 +171,10 @@ def test_training_dropout_is_included_in_figure_title(tmp_path):
 
 
 @pytest.mark.parametrize("early_guards", [False, True])
-def test_worker_archive_roots_cannot_overwrite_another_cell(tmp_path, monkeypatch, early_guards):
+@pytest.mark.parametrize("deterministic", [None, False, True])
+def test_worker_archive_roots_cannot_overwrite_another_cell(
+    tmp_path, monkeypatch, early_guards, deterministic
+):
     monkeypatch.syspath_prepend(str(path.parent))
     commands = []
 
@@ -196,12 +199,31 @@ def test_worker_archive_roots_cannot_overwrite_another_cell(tmp_path, monkeypatc
         cache_reserve_mb=8192,
         checkpoint="never",
         early_guards=early_guards,
+        deterministic=deterministic,
     )
     for n, w in ((1000, 8), (5000, 8), (5000, 16)):
         assert bench.run_case(args, {}, n, w)["status"] == "oom"
     roots = [command[command.index("--tensor-archive-root") + 1] for command in commands]
     assert len(set(roots)) == 3
     assert all(("--early-guards" in command) == early_guards for command in commands)
+    assert all(("--deterministic" in command) == (deterministic is True) for command in commands)
+    assert all(
+        ("--no-deterministic" in command) == (deterministic is False) for command in commands
+    )
+
+
+@pytest.mark.parametrize(
+    "option,expected", [([], None), (["--deterministic"], True), (["--no-deterministic"], False)]
+)
+def test_worker_determinism_is_explicit_and_unset_preserves_wrappers(option, expected):
+    worker_path = path.with_name("benchmark_library_network.py")
+    spec = importlib.util.spec_from_file_location("network_bench_flags", worker_path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    args = module.parser().parse_args(
+        ["--native-root", "/tmp/native", "--out", "/tmp/out", *option]
+    )
+    assert args.deterministic is expected
 
 
 @pytest.mark.parametrize("ampere", [False, True])

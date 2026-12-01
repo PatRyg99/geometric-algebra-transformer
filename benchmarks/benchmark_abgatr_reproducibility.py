@@ -329,6 +329,10 @@ def run_case(args, env, tokens, width):
                 if args.application_cuda_graphs:
                     command.append("--application-cuda-graphs")
                 command += ["--dropout", str(getattr(args, "dropout", 0.0))]
+                if getattr(args, "deterministic", None) is not None:
+                    command.append(
+                        "--deterministic" if args.deterministic else "--no-deterministic"
+                    )
                 if getattr(args, "library_block_graphs", False):
                     command.append("--library-block-graphs")
                 if getattr(args, "stochastic_block_graphs", False):
@@ -578,6 +582,12 @@ def main():
     p.add_argument("--trials", type=int, default=1)
     p.add_argument("--data-variants", type=int, default=1)
     p.add_argument("--dtype", choices=("float32", "bfloat16"), default="float32")
+    p.add_argument(
+        "--deterministic",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="Use the same explicit deterministic-algorithm setting in Native and optimized workers",
+    )
     p.add_argument("--dropout", type=float, default=0.0)
     p.add_argument("--seed", type=int, default=6119)
     p.add_argument(
